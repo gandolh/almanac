@@ -189,3 +189,11 @@ the "a side panel without swipe is a positioned Dialog" call above. No
 `SwipeArea`, which would fight the swipe on the view. Native text, date and
 time inputs and selects stay native (Q16). `Button` and tooltips stay as
 they were (decision 4 of the brief). Styling moved to Tailwind afterwards (above).
+
+## Gray neutrals instead of olive-tinted ones
+_2026-11-29_, brief 09. The owner asked for gray backgrounds instead of beige. The ground, surface, field,
+hairline and divider take the same cool grays as the estate's other gray apps. Control and outline sit
+between those roles, so each became a gray at its old WCAG luminance, which keeps every pairing's contrast.
+The scrim and the light shadows use `rgb(17 19 22)` instead of the olive `rgb(26 27 20)`. This overrides
+the approved redesign's olive neutrals ([redesign.md](redesign.md)). Text, the moss accent, the now line
+and the calendar colours stay.

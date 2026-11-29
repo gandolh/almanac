@@ -15,6 +15,12 @@ proposed. Three recorded lines change; the old line stays here as history.
   them) and the look is Almanac's: olive-tinted neutrals, raised cards, a moss
   accent that marks only the chosen view and day, Create, links and focus (never
   an event), Sofia Sans with Sofia Sans Condensed for every date and time.
+  Since 2026-11-29 (brief 09) the neutrals are cool grays instead of
+  olive-tinted ones, because the owner asked for gray backgrounds instead of
+  beige: ground `#eceef1`/`#111316`, surface `#ffffff`/`#1d2024`, field
+  `#e2e5e9`/`#0b0c0e`, hairline and divider `#d5d9df`/`#34383e`, control
+  `#e1e4e7`/`#2a2c2f`, outline `#7e8084`/`#7e8184`. The moss accent, text and
+  calendar colours stay.
   Google's palette, Roboto, the level shadows and the red now dot are gone.
 - **The calendar colours differ by theme.** Was (2026-11-11): "The calendar
   colours are data and look the same in both themes, so the text on an event is

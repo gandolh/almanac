@@ -500,3 +500,9 @@ before) and turned healthy on scratch data. Ready for deploy: `node cli.ts alman
 ## [2026-11-29] brief | 09 The page sits on gray, not beige
 
 Filed from the owner's ask of 2026-11-29: the neutral tokens move to the estate's cool grays; text and accent stay.
+
+Built the same day. The neutrals are cool grays now: ground, surface, field and hairline come from the shared
+table, and control and outline keep their old luminance. The page to surface gap is 5.2 (light) and 5.6
+(dark) OKLCH points. The bar colour follows the ground in `web/index.html` and `web/src/layout/theme.ts`.
+Shots are in `verify/2026-11-29-gray-not-beige/`. Ships with `node cli.ts almanac deploy`. See
+[briefs/done/09-the-page-sits-on-gray-not-beige.md](briefs/done/09-the-page-sits-on-gray-not-beige.md).
