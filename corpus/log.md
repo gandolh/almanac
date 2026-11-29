@@ -496,3 +496,7 @@ Built. `deps` runs `npm ci -w @almanac/server --include-workspace-root` (368 →
 `deps` stage image 973 → 891 MB), and every stage is on `node:24.22.1-alpine`. The final image is 267 MB (265
 before) and turned healthy on scratch data. Ready for deploy: `node cli.ts almanac server`. See
 [briefs/done/08-the-images-build-stage-installs-only-the-server.md](briefs/done/08-the-images-build-stage-installs-only-the-server.md).
+
+## [2026-11-29] brief | 09 The page sits on gray, not beige
+
+Filed from the owner's ask of 2026-11-29: the neutral tokens move to the estate's cool grays; text and accent stay.
