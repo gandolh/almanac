@@ -506,3 +506,7 @@ table, and control and outline keep their old luminance. The page to surface gap
 (dark) OKLCH points. The bar colour follows the ground in `web/index.html` and `web/src/layout/theme.ts`.
 Shots are in `verify/2026-11-29-gray-not-beige/`. Ships with `node cli.ts almanac deploy`. See
 [briefs/done/09-the-page-sits-on-gray-not-beige.md](briefs/done/09-the-page-sits-on-gray-not-beige.md).
+
+## [2026-12-01] brief | Brief 10: Find the AI tells in Almanac's UI text
+
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/10-find-the-ai-tells-in-the-ui-text.md](briefs/todo/10-find-the-ai-tells-in-the-ui-text.md).
