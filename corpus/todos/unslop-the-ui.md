@@ -40,7 +40,5 @@ and on its six owner calls. No brief is filed yet. Deploy: `node cli.ts almanac 
 
 ### Web manifest
 
-| File and line | Today | Fix | Rule |
-|---|---|---|---|
-| `web/public/manifest.webmanifest:9` | `"theme_color": "#EDEDE8"` | `"theme_color": "#ECEEF1"` | Drift from the 2026-11-29 gray ruling (`corpus/wiki/decisions.md`) |
-| `web/public/manifest.webmanifest:10` | `"background_color": "#EDEDE8"` | `"background_color": "#ECEEF1"` | Same |
+Fixed on 2026-12-01 outside this pass, as a follow-up to brief 09: `web/public/manifest.webmanifest` now has
+`"theme_color"` and `"background_color"` at `#ECEEF1`. It ships with brief 09's deploy.
