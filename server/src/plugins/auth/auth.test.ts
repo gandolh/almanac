@@ -12,13 +12,6 @@ import {
 } from "../../testing/testApp.js";
 import { currentUserId } from "./guard.js";
 
-/**
- * Signing in and the guard, through the real app: the plugin's `/auth/*`
- * routes, its session guard, and Almanac's origin guard. The tests don't
- * rely on Almanac's own routes: a test that needs one adds it to the test
- * app before the first request.
- */
-
 let t: TestApp | undefined;
 afterEach(async () => {
   await t?.close();
@@ -31,7 +24,6 @@ async function signedIn(env: NodeJS.ProcessEnv = {}): Promise<SignedInTestApp> {
   return app;
 }
 
-/** A test app with two routes of the kind the app's features add: a write, and one that says who is asking. */
 async function withRoutes(): Promise<TestApp> {
   t = await startTestApp();
   t.app.post("/api/test/write", async (_request, reply) => reply.code(201).send({ written: true }));
@@ -39,7 +31,6 @@ async function withRoutes(): Promise<TestApp> {
   return t;
 }
 
-/** The plugin's own routes that need no session (the plugin adds them to `PUBLIC_ROUTES` itself). */
 const AUTH_PUBLIC = [
   "POST /auth/login",
   "POST /auth/logout",
@@ -48,11 +39,6 @@ const AUTH_PUBLIC = [
   "GET /auth/ward/callback",
 ];
 
-/**
- * Every route the app serves, as `"METHOD /pattern"`, read from Fastify's own
- * listing, so a route added later is in it without touching this test.
- * HEAD (GET's twin) and OPTIONS (always public, and never given a handler) are left out.
- */
 function routesOf(app: FastifyInstance): string[] {
   const routes: string[] = [];
   const stack: string[] = [];
@@ -70,7 +56,6 @@ function routesOf(app: FastifyInstance): string[] {
   return routes;
 }
 
-/** A Ward client key in the shape `createWardClient` reads (base64url of a private Ed25519 JWK), made now, for a test only. */
 function testClientKey(): string {
   const { privateKey } = generateKeyPairSync("ed25519");
   return Buffer.from(JSON.stringify({ ...privateKey.export({ format: "jwk" }), kid: "test-key" })).toString(
@@ -78,7 +63,6 @@ function testClientKey(): string {
   );
 }
 
-/** The five settings, as Ward's local seed writes them. Nothing listens at the issuer (the discard port on loopback). */
 function wardSettings(): NodeJS.ProcessEnv {
   return {
     WARD_OIDC_ISSUER: "http://127.0.0.1:9/ward-api/oidc",
@@ -108,7 +92,6 @@ describe("the guard", () => {
     t = await startTestApp(env());
     const routes = routesOf(t.app);
     const guarded = routes.filter((route) => !PUBLIC_ROUTES.includes(route) && !AUTH_PUBLIC.includes(route));
-    // The listing is read right: the plugin's guarded routes are in it.
     expect(guarded).toEqual(expect.arrayContaining(authRoutes));
     for (const route of guarded) {
       const [method = "", pattern = ""] = route.split(" ");
@@ -364,7 +347,6 @@ describe("Sign in with Ward", () => {
     expect((await app.inject({ method: "GET", url: "/auth/session" })).json()).toMatchObject({
       ward: { enabled: true, linked: false },
     });
-    // Nothing answers at the issuer: the button's first request says so, and local sign-in kept working.
     const start = await app.app.inject({ method: "POST", url: "/auth/ward/start", payload: { returnTo: "/almanac/" } });
     expect(start.statusCode).toBe(503);
     expect(start.json()).toEqual({ error: "ward_unavailable" });
@@ -380,7 +362,6 @@ describe("Sign in with Ward", () => {
     const wrong = await link({ currentPassword: "not the password" });
     expect(wrong.statusCode).toBe(401);
     expect(wrong.json()).toEqual({ error: "invalid_credentials" });
-    // Right password: the link starts, and only Ward (nothing listens at the issuer) is missing.
     const right = await link({ currentPassword: app.owner.password });
     expect(right.statusCode).toBe(503);
     expect(right.json()).toEqual({ error: "ward_unavailable" });
@@ -431,7 +412,6 @@ describe("changing the username", () => {
     const res = await rename(app, "Renamed");
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ user: { id: before, username: "Renamed" } });
-    // The session carries on; nothing is keyed by the old name.
     expect((await app.inject({ method: "GET", url: "/auth/session" })).json()).toMatchObject({
       user: { id: before, username: "Renamed" },
     });
@@ -457,7 +437,6 @@ describe("changing the username", () => {
         body: { error: "username_taken" },
       });
     }
-    // The owner's own name is still the owner's.
     expect((await app.inject({ method: "GET", url: "/auth/session" })).json()).toMatchObject({
       user: { username: app.owner.username },
     });
@@ -471,7 +450,6 @@ describe("changing the username", () => {
   });
 });
 
-/** A user's id by name, read from the app's database. */
 async function userIdOf(app: TestApp, username: string): Promise<string> {
   const db = openDb(databasePath(app.dataDir));
   try {

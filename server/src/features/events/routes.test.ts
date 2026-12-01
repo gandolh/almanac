@@ -45,7 +45,6 @@ async function create(payload: object, inject = t.inject): Promise<Occurrence> {
   return occurrenceSchema.parse(res.json());
 }
 
-/** The row as stored, read on a second connection. */
 function storedRow(id: number) {
   const db = openDb(databasePath(t.dataDir));
   try {
@@ -127,7 +126,6 @@ describe("POST /api/events", () => {
   });
 
   it("moves a series' start to the first day it repeats on", async () => {
-    // Friday 16 October, weekly on Monday and Wednesday: the first is Monday the 19th, at the same time.
     const series = await create({
       ...standup(),
       repeat: { freq: "weekly", byDay: ["WE", "MO"], end: { type: "never" } },
@@ -311,7 +309,6 @@ describe("PATCH /api/events/:id", () => {
   });
 
   it("makes a one-off a series in the display time zone it is in now, and keeps that zone on the row", async () => {
-    // Friday 05:00 in Bucharest, where it was made; Thursday 22:00 in New York, where the user is now.
     const event = await create({ ...standup(), start: "2026-10-16T02:00:00Z", end: "2026-10-16T03:00:00Z" });
     await t.inject({ method: "PATCH", url: "/api/settings", payload: { timeZone: "America/New_York" } });
     const res = await t.inject({
@@ -322,7 +319,6 @@ describe("PATCH /api/events/:id", () => {
     expect(res.statusCode, res.body).toBe(200);
     expect(res.json()).toMatchObject({ start: "2026-10-16T02:00:00Z", repeat: { freq: "weekly", byDay: ["TH"] } });
     expect(storedRow(event.eventId)).toMatchObject({ tzid: "America/New_York", rrule: "FREQ=WEEKLY;BYDAY=TH" });
-    // Still 22:00 on Thursdays once New York's summer time ends on 1 November.
     const after = await t.inject({
       method: "GET",
       url: "/api/occurrences?from=2026-11-02T00:00:00Z&to=2026-11-09T00:00:00Z",
@@ -373,8 +369,6 @@ describe("DELETE /api/events/:id", () => {
 });
 
 describe("a weekly series with chosen days", () => {
-  // The repeat's `byDay` is sorted on the way in by a `.transform()`; a reply needs the transform-free
-  // stored schema, or zod throws on encoding and the reply is a 500.
   const gym = () => ({
     ...standup(),
     title: "Gym",
@@ -451,7 +445,6 @@ describe("another user", () => {
 describe("reminders", () => {
   const holiday = () => ({ calendarId, title: "Name day", allDay: true, start: "2026-10-16", end: "2026-10-17" });
 
-  /** The occurrences of October 2026 in Bucharest, as the views read them back. */
   async function october(): Promise<Occurrence[]> {
     const from = encodeURIComponent("2026-10-01T00:00:00+03:00");
     const to = encodeURIComponent("2026-11-01T00:00:00+02:00");

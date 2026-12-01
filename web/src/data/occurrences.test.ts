@@ -86,7 +86,6 @@ describe("the writes", () => {
     });
     expect(created).toEqual(standup);
     expect(calls[0]).toMatchObject({ url: "/almanac-api/api/events", method: "POST" });
-    // Trimmed, defaulted and in the wire's form, as the schema leaves it.
     expect(calls[0]?.body).toEqual({
       calendarId: 3,
       title: "Standup",

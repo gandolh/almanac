@@ -3,12 +3,6 @@ import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/**
- * `web/public/sw.js`, the push-only worker, run as it is against a stand-in
- * `self`: its handlers are what it registered, and the registration and the
- * windows are fakes that record what the worker asked of them.
- */
-
 const SOURCE = readFileSync(fileURLToPath(new URL("../../public/sw.js", import.meta.url)), "utf8");
 const SCOPE = "https://almanac.example/almanac/";
 
@@ -58,7 +52,6 @@ beforeEach(() => {
   runInNewContext(SOURCE, { self, URL });
 });
 
-/** Dispatch `type` and wait for what the worker handed `waitUntil`. */
 async function dispatch(type: string, event: Record<string, unknown>): Promise<void> {
   let pending: Promise<unknown> = Promise.resolve();
   handlers.get(type)?.({ ...event, waitUntil: (promise: Promise<unknown>) => (pending = promise) });

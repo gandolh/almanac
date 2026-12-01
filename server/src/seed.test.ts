@@ -7,12 +7,6 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { startTestApp, type TestApp } from "./testing/testApp.js";
 
-/**
- * `npm run seed` itself, as the owner runs it: a child process through tsx,
- * with the values in its environment and no terminal (stdin is a pipe). The
- * passwords are made up per test.
- */
-
 const SERVER_DIR = fileURLToPath(new URL("../", import.meta.url));
 
 interface Run {
@@ -24,7 +18,6 @@ function seed(env: NodeJS.ProcessEnv): Promise<Run> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ["--import", "tsx", "src/seed.ts"], {
       cwd: SERVER_DIR,
-      // Empty values are "set", so a developer's own .env can't fill them in.
       env: { PATH: process.env.PATH, SEED_USERNAME: "", SEED_PASSWORD: "", ...env },
       stdio: ["pipe", "pipe", "pipe"],
     });

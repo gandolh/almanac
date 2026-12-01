@@ -1,18 +1,8 @@
 import type { Occurrence } from "@almanac/shared";
 import { RANGE_DASH, Temporal, formatDayLong, formatTime, zonedOf } from "../dates";
 
-/** " · " between a day and its times. */
 const DOT = " · ";
 
-/**
- * When an occurrence happens, in `timeZone`, as the details popover and
- * quick create write it:
- *
- * - "Friday, 16 October · 10:00 – 11:00" (an end at the next midnight counts as the same day);
- * - "Friday, 16 October, 22:00 – Saturday, 17 October, 02:00";
- * - "Friday, 16 October · All day";
- * - "Friday, 16 October – Sunday, 18 October" (all-day over several days; the end date is exclusive).
- */
 export function whenText(occurrence: Pick<Occurrence, "allDay" | "start" | "end">, timeZone: string): string {
   if (occurrence.allDay) {
     const first = Temporal.PlainDate.from(occurrence.start);
@@ -32,10 +22,6 @@ export function whenText(occurrence: Pick<Occurrence, "allDay" | "start" | "end"
   return `${formatDayLong(startDay)}, ${formatTime(start)}${RANGE_DASH}${formatDayLong(endDay)}, ${formatTime(end)}`;
 }
 
-/**
- * `whenText` in two lines, as the details popover writes it: the date first, the time on its own line.
- * "Wednesday, 11 November" over "11:00 – 12:00" (or "All day"); an event that spans days keeps its one line, as `whenText` writes it.
- */
 export function whenLines(
   occurrence: Pick<Occurrence, "allDay" | "start" | "end">,
   timeZone: string,

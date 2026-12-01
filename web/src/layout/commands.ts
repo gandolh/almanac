@@ -1,15 +1,7 @@
-/**
- * Commands a key or a button can run without knowing who answers: the event
- * editor registers "create" (the `c` key), the search box
- * "focusSearch" (the `/` key). The newest registration of a name answers;
- * when it goes, the one before it answers again.
- */
-
 export type CommandName = "create" | "focusSearch";
 
 const handlers = new Map<CommandName, (() => void)[]>();
 
-/** Answer `name` with `fn` until the returned function is called (an effect's cleanup). */
 export function registerCommand(name: CommandName, fn: () => void): () => void {
   const list = handlers.get(name) ?? [];
   list.push(fn);
@@ -21,7 +13,6 @@ export function registerCommand(name: CommandName, fn: () => void): () => void {
   };
 }
 
-/** Run `name`; false when nothing answers it yet. */
 export function runCommand(name: CommandName): boolean {
   const fn = handlers.get(name)?.at(-1);
   if (!fn) return false;

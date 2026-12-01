@@ -3,140 +3,62 @@ import type { Db } from "../../db/open.js";
 import { ApiError } from "../../lib/api-error.js";
 import { eventSearchText, foldSearchText } from "./search-text.js";
 
-/**
- * The events store: the only module that runs SQL on `events` (it reads
- * `calendars` only to check a calendar is the user's). Every method is scoped
- * by the user: another user's id is the same as no such event.
- *
- * It stores one-off events, series (a row with `rrule`) and exceptions (a row
- * with `seriesId` and `originalStart`), but knows nothing about repeating:
- * expanding (`expand.ts`) and the edit scopes (`service.ts`) sit beside it, built on the
- * low-level writes at the end of the interface. Inputs are already validated
- * (`eventInputSchema`); the store sets `search_text` and the times on every
- * write.
- */
 export interface EventStore {
   get(userId: string, id: number): EventRecord | undefined;
-  /**
-   * A one-off event, or a series when `rrule` is given. Throws a `not_found`
-   * `ApiError` for a calendar that is not the user's.
-   */
   create(userId: string, event: NewEvent): EventRecord;
-  /**
-   * Changes what is given and keeps the rest; `tzid`, `rrule`, `exdates` and
-   * the series link stay (`setRrule` changes the first two). `undefined`
-   * when the user has no such event. Throws a `not_found` `ApiError` for a
-   * calendar that is not the user's.
-   */
   update(userId: string, id: number, changes: Partial<EventContent>): EventRecord | undefined;
-  /** `false` when the user has no such event. A series takes its exceptions with it (cascade). */
   remove(userId: string, id: number): boolean;
-  /** Rows with no `rrule` (one-off events and exceptions) overlapping the range, by id. */
   listInRange(userId: string, range: EventRange): EventRecord[];
-  /** Series rows (`rrule` set) that start before the range ends, by id. Whether they reach into it is `expandSeries`'s to work out. */
   listSeries(userId: string, range: EventRange): EventRecord[];
-  /** A series' exceptions wherever they are, by `originalStart`. */
   listExceptions(userId: string, seriesId: number): EventRecord[];
-  /** Every row whose title, location or notes contain `query`, case and diacritics folded (`foldSearchText`), by id. */
   search(userId: string, query: string): EventRecord[];
-  /** Every row the user has (one-off events, series and exceptions), by id: the calendar feed writes them all. */
   listAll(userId: string): EventRecord[];
 
-  // Low-level writes for the edit scopes (`features/events/service.ts`). Each is one statement; the caller holds the transaction.
-
-  /** Replaces a series' excluded occurrence keys (stored de-duplicated, sorted). `undefined` when there is no such event. */
   setExdates(userId: string, id: number, exdates: readonly string[]): EventRecord | undefined;
-  /**
-   * Sets or clears a row's `rrule`, and with `tzid` the zone its wall-clock
-   * times belong to (a one-off that becomes a series takes the display time
-   * zone). `undefined` when there is no such event. An exception cannot have
-   * one (the schema refuses it).
-   */
   setRrule(userId: string, id: number, rrule: string | null, tzid?: string): EventRecord | undefined;
-  /**
-   * Stores an exception: the occurrence `originalStart` of the series, as
-   * `content`, in the series' `tzid`. `undefined` when the user has no such
-   * series (no row, or a row without `rrule`). Throws a `not_found`
-   * `ApiError` for a calendar that is not the user's, and the database's
-   * unique error when the occurrence already has an exception (update that
-   * one instead).
-   */
   insertException(
     userId: string,
     seriesId: number,
     originalStart: string,
     content: EventContent,
   ): EventRecord | undefined;
-  /**
-   * Points an exception at another of the user's series and occurrence key
-   * ("this and following" moves the exceptions after the split to
-   * the new series). `undefined` when the user has no such exception or no
-   * such series. Throws the database's unique error when that series already
-   * has an exception for the key.
-   */
   moveException(userId: string, id: number, seriesId: number, originalStart: string): EventRecord | undefined;
-  /**
-   * Readies the user's calendar `calendarId` to be deleted, which takes its
-   * rows with it (the cascade), so that what stays still adds up: an
-   * exception in another calendar whose series is in this one becomes a
-   * one-off (no series link), and an exception in this one whose series is
-   * in another has its occurrence key added to that series' excluded dates,
-   * so the occurrence doesn't come back. Answers the ids of the series it
-   * excluded occurrences from. The caller holds the transaction and deletes
-   * the calendar next.
-   */
   releaseCalendar(userId: string, calendarId: number): number[];
 }
 
-/** What an event is: the fields the API sends, as `eventInputSchema` leaves them. */
 export interface EventContent {
   calendarId: number;
   title: string;
   location: string;
   notes: string;
   allDay: boolean;
-  /** An instant (`2026-10-16T07:00:00Z`) for a timed event, a date for an all-day one. */
   start: string;
-  /** As `start`. Exclusive for an all-day event: a one-day event on the 16th ends on the 17th. */
   end: string;
-  /** The reminder: minutes before the start, or before 00:00 of the start date for an all-day event. Null is none. */
   reminderMinutes: number | null;
 }
 
-/** A new row: its content, the zone its wall-clock times belong to (the user's display time zone), and `rrule` for a series. */
 export interface NewEvent extends EventContent {
   tzid: string;
   rrule?: string | null;
 }
 
-/** A stored row. */
 export interface EventRecord extends EventContent {
   id: number;
   tzid: string;
-  /** Set on a series only. */
   rrule: string | null;
-  /** A series' deleted occurrences, as occurrence keys. Empty on everything else. */
   exdates: string[];
-  /** Set on an exception only, both together. */
   seriesId: number | null;
   originalStart: string | null;
-  /** UTC ISO timestamps. */
   createdAt: string;
   updatedAt: string;
 }
 
-/**
- * A range the views ask for: the instants `[from, to)` as epoch ms, and the
- * same range as the dates it covers in the user's display time zone, which
- * all-day rows are matched on (`allDayRange` in `@almanac/shared`).
- */
 export interface EventRange {
   from: number;
   to: number;
   dates: DateRange;
 }
 
-/** An `events` row as the selects return it: camelCase aliases, the timing columns and JSON still raw. */
 interface EventRow {
   id: number;
   calendarId: number;
@@ -187,7 +109,6 @@ function toRecord(row: EventRow): EventRecord {
   };
 }
 
-/** The named parameters for the content columns: one timing pair set, the other NULL, and the folded search text. */
 function contentParams(content: EventContent): Record<string, unknown> {
   return {
     calendarId: content.calendarId,
@@ -234,7 +155,6 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     "UPDATE events SET series_id = ?, original_start = ?, updated_at = ? WHERE user_id = ? AND id = ? AND series_id IS NOT NULL",
   );
 
-  // Both columns at once, as the CHECK wants them; NULLs never collide in the unique (series_id, original_start) index.
   const detachFromCalendar = db.prepare<[string, string, number, string, number]>(`
     UPDATE events SET series_id = NULL, original_start = NULL, updated_at = ?
     WHERE user_id = ? AND calendar_id <> ?
@@ -245,7 +165,6 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     WHERE exception.user_id = ? AND exception.calendar_id = ? AND series.calendar_id <> ?
     ORDER BY exception.series_id, exception.original_start`);
 
-  // Timed and all-day rows apart, so each half uses its own index.
   const timedInRange = db.prepare<[string, number, number], EventRow>(
     `${SELECT} WHERE user_id = ? AND rrule IS NULL AND all_day = 0 AND start_at < ? AND end_at > ? ORDER BY id`,
   );
@@ -270,7 +189,6 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     return row && toRecord(row);
   }
 
-  /** `get` for a row that was just written in the same transaction. */
   function reread(userId: string, id: number): EventRecord {
     const event = get(userId, id);
     if (!event) throw new Error(`Event ${id} vanished inside its own transaction.`);
@@ -350,7 +268,6 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
 
   function search(userId: string, query: string): EventRecord[] {
     const needle = foldSearchText(query);
-    // instr with an empty needle matches every row: a query of only accents finds nothing.
     if (needle === "") return [];
     return searchRows.all(userId, needle).map(toRecord);
   }

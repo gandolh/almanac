@@ -11,13 +11,6 @@ import { dayPath, reminderPayload } from "./message.js";
 import { createSentLog } from "./sent-log.js";
 import { SENT_KEEP_MS, createReminders, type Reminders } from "./timer.js";
 
-/**
- * The reminders with a fake clock. Events are made through the API,
- * as the event form makes them; the reminders run on a second connection to
- * the same database, with a stand-in push service that records what it was
- * asked to send. The app's own timer is off.
- */
-
 let t: SignedInTestApp;
 let db: Db;
 let calendarId: number;
@@ -39,7 +32,6 @@ function userId(username: string): string {
   return (db.prepare("SELECT id FROM auth_users WHERE username = ?").get(username) as { id: string }).id;
 }
 
-/** A browser subscribed for the user (made up, never sent to: the push service here is a stand-in). */
 function subscribe(username: string): void {
   createPushSubscriptionStore(db).save(userId(username), {
     endpoint: `https://fcm.googleapis.com/fcm/send/${username}`,
@@ -48,7 +40,6 @@ function subscribe(username: string): void {
   });
 }
 
-/** The reminders as a process started at the clock's time would run them. */
 function start(): Reminders {
   return createReminders({
     events: createEventStore(db),
@@ -62,7 +53,6 @@ function start(): Reminders {
   });
 }
 
-/** Ticks at each of `times` in turn. */
 async function tickAt(reminders: Reminders, ...times: number[]): Promise<void> {
   for (const time of times) {
     clock = time;
@@ -70,7 +60,6 @@ async function tickAt(reminders: Reminders, ...times: number[]): Promise<void> {
   }
 }
 
-/** Creates the event through the API, on the owner's calendar, or with `inject` on that user's first one. */
 async function create(payload: object, inject?: SignedInTestApp["inject"]): Promise<Occurrence> {
   let calendar = calendarId;
   if (inject !== undefined) {
@@ -162,7 +151,6 @@ describe("a timed event", () => {
 });
 
 describe("a weekly series", () => {
-  // Mondays 10:00 in Bucharest, across the end of summer time on 25 October.
   const standup = {
     title: "Standup",
     allDay: false,
@@ -239,7 +227,6 @@ describe("an all-day event", () => {
   });
 
   it("the day before sends at 09:00 the day before in the user's zone, either side of a clock change", async () => {
-    // Summer time ends at 04:00 on Sunday 25 October 2026: 09:00 is 06:00Z on the 24th and 07:00Z on the 25th.
     await create(nameDay("2026-10-25", "2026-10-26", 900));
     await create(nameDay("2026-10-26", "2026-10-27", 900));
     clock = at("2026-10-24T05:50:00Z");
@@ -296,7 +283,6 @@ describe("sending once", () => {
     clock = DENTIST_DUE - MINUTE;
     const reminders = start();
     await tickAt(reminders, DENTIST_DUE, DENTIST_DUE);
-    // A second process over the same window, on the same database.
     clock = DENTIST_DUE - MINUTE;
     await tickAt(start(), DENTIST_DUE);
     expect(titles()).toEqual(["Dentist, 14:30"]);
@@ -311,12 +297,10 @@ describe("sending once", () => {
       end: "2026-10-27T16:00:00+02:00",
       reminderMinutes: 10,
     });
-    // Started 5 minutes after the dentist's reminder fell due (12:20Z): it goes out on the first tick.
     clock = DENTIST_DUE + 5 * MINUTE;
     await tickAt(start(), DENTIST_DUE + 6 * MINUTE);
     expect(titles()).toEqual(["Dentist, 14:30"]);
 
-    // Started 30 minutes after Late's fell due (12:50Z): too stale to send.
     sent = [];
     const lateDue = at("2026-10-27T12:50:00Z");
     clock = lateDue + 30 * MINUTE;
@@ -418,7 +402,6 @@ describe("the message", () => {
   };
 
   it("says the time on the day, and tomorrow from the day before, in the user's zone", () => {
-    // 00:30 on 1 January in Bucharest, two hours before: 22:30 on 31 December.
     expect(reminderPayload(occurrence, at("2026-12-31T20:30:00Z"), "Europe/Bucharest", "/almanac/")).toEqual({
       title: "Dentist, tomorrow at 00:30",
       body: "",

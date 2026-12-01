@@ -42,7 +42,7 @@ describe("the weekday toggles of Custom days…", () => {
     const user = userEvent.setup();
     const { onChange } = setup(["MO", "WE"]);
     expect(screen.getAllByRole("button").filter((day) => day.tabIndex === 0)).toHaveLength(1);
-    await user.tab(); // the Repeat list
+    await user.tab();
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Monday" }));
     await user.keyboard("{ArrowRight}");

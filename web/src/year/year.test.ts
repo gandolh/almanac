@@ -41,7 +41,6 @@ function occurrence(id: string, extra: Partial<Occurrence> = {}): Occurrence {
   };
 }
 
-/** An all-day occurrence; `end` is the day after the last day. */
 function allDay(id: string, start: string, end: string, extra: Partial<Occurrence> = {}): Occurrence {
   return occurrence(id, { allDay: true, start, end, ...extra });
 }
@@ -57,7 +56,6 @@ function marked(occurrences: Occurrence[], calendars: Calendar[] = [work], timeZ
 
 describe("coveredSpan", () => {
   it("puts a timed occurrence on the display time zone's days, not UTC's", () => {
-    // 21:30 UTC is 00:30 the next day in Bucharest (UTC+3 in October).
     const late = { allDay: false, start: "2026-10-16T21:30:00Z", end: "2026-10-16T22:30:00Z" };
     expect(coveredSpan(late, BUCHAREST)).toEqual({
       first: Temporal.PlainDate.from("2026-10-17"),
@@ -70,10 +68,8 @@ describe("coveredSpan", () => {
   });
 
   it("ends a timed occurrence the minute before its exclusive end", () => {
-    // 22:00 to 00:00 local: the day that starts at the end isn't reached.
     const toMidnight = { allDay: false, start: "2026-10-16T19:00:00Z", end: "2026-10-16T21:00:00Z" };
     expect(coveredSpan(toMidnight, BUCHAREST).last.toString()).toBe("2026-10-16");
-    // 23:00 to 02:00: both.
     const overnight = { allDay: false, start: "2026-10-16T20:00:00Z", end: "2026-10-16T23:00:00Z" };
     expect(coveredSpan(overnight, BUCHAREST)).toEqual({
       first: Temporal.PlainDate.from("2026-10-16"),
@@ -266,7 +262,6 @@ describe("DayList", () => {
     );
   }
 
-  /** The `time` and `name` text of each row, in order. */
   function rows(html: string): string[] {
     return [...html.matchAll(/<span class="[^"]*">([^<]*)<\/span><span class="[^"]*">([^<]*)<\/span><\/button>/g)].map(
       (m) => `${m[1]} ${m[2]}`,
@@ -312,7 +307,6 @@ describe("DayList", () => {
 });
 
 describe("YearView", () => {
-  // Before anything is fetched: the twelve months, in order, each name a button that labels its grid.
   const html = renderToStaticMarkup(
     createElement(YearView, { year: 2026, onOpenDay: () => undefined, onOpenMonth: () => undefined }),
   );

@@ -20,23 +20,14 @@ import { viewRoute } from "../router";
 import { normalizeQuery, searchEvents } from "./search-api";
 
 export interface SearchResultsProps {
-  /** `?q=` from the address, as typed; may be empty. */
   query: string;
 }
 
-/**
- * The search results: one raised card with the matches grouped by the date they start
- * on, the date at left, then each event's calendar colour, its time, its
- * title and location, and under the title how it repeats. A click opens the
- * day. Searching again after every change to the events (`onOccurrencesChanged`),
- * keeping the list on screen meanwhile.
- */
 export function SearchResults({ query }: SearchResultsProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
   const q = normalizeQuery(query);
   const [answer, setAnswer] = useState<Answer | null>(null);
-  // Bumped by a change to the events and by Try again: search once more.
   const [round, setRound] = useState(0);
 
   useEffect(() => onOccurrencesChanged(() => setRound((n) => n + 1)), []);
@@ -47,7 +38,6 @@ export function SearchResults({ query }: SearchResultsProps) {
     searchEvents(q, { signal: controller.signal }).then(
       (results) => setAnswer({ query: q, outcome: { kind: "results", results } }),
       (error: unknown) => {
-        // A search that was replaced (or this page left): nobody is waiting for it.
         if (controller.signal.aborted) return;
         setAnswer({
           query: q,
@@ -60,14 +50,12 @@ export function SearchResults({ query }: SearchResultsProps) {
 
   if (q === "") return <ResultsMessage>Search your events by title, location or notes.</ResultsMessage>;
 
-  // An answer to an earlier query doesn't count: the new one is still on its way.
   const outcome = answer?.query === q ? answer.outcome : null;
   if (outcome === null) return <ResultsMessage role="status">Searching…</ResultsMessage>;
   if (outcome.kind === "error") {
     return (
       <ResultsMessage role="alert">
         <span>{outcome.error.message}</span>
-        {/* A query the server refuses won't do better the second time. */}
         {outcome.error.code !== "validation" && (
           <Button
             onClick={() => {
@@ -84,7 +72,6 @@ export function SearchResults({ query }: SearchResultsProps) {
   return <ResultsView query={q} results={outcome.results} timeZone={timeZone} calendars={calendars} />;
 }
 
-/** What a search has come to: the matches, or why not. The query it answers is kept to tell a stale answer from a current one. */
 interface Answer {
   query: string;
   outcome: { kind: "results"; results: readonly Occurrence[] } | { kind: "error"; error: ApiError };
@@ -106,19 +93,13 @@ function ResultsMessage({ role, children }: { role?: "status" | "alert"; childre
   );
 }
 
-// --- The list ---------------------------------------------------------------------------------
-
 export interface ResultsViewProps {
-  /** The search these answer, as it was sent. */
   query: string;
   results: readonly Occurrence[];
-  /** The display time zone: the dates and times are read in it. */
   timeZone: string;
-  /** To colour each result; one whose calendar isn't in the list yet gets a neutral dot. */
   calendars: readonly Calendar[];
 }
 
-/** The answer to a search, without fetching it (for tests): "No results for …", or the days. */
 export function ResultsView({ query, results, timeZone, calendars }: ResultsViewProps) {
   if (results.length === 0) {
     return <ResultsMessage role="status">{`No results for "${query}".`}</ResultsMessage>;
@@ -198,22 +179,12 @@ function ResultRow({ occurrence, day, calendar, timeZone }: ResultRowProps) {
   );
 }
 
-// --- Grouping and wording (pure) -----------------------------------------------------------------
-
-/** The matches that start on one date. */
 export interface SearchDay {
-  /** `2026-10-16`. */
   key: string;
   date: Temporal.PlainDate;
-  /** All-day first, then by start time. */
   items: Occurrence[];
 }
 
-/**
- * The results by the date each starts on in `timeZone`, the dates in order.
- * Within a date all-day events come first, then the rest by start time
- * (`compareOccurrences`, as a day view lists them).
- */
 export function groupResults(results: readonly Occurrence[], timeZone: string): SearchDay[] {
   const days: SearchDay[] = [];
   for (const occurrence of [...results].sort(compareOccurrences(timeZone))) {
@@ -225,12 +196,10 @@ export function groupResults(results: readonly Occurrence[], timeZone: string): 
   return days;
 }
 
-/** A group's date: "16 Oct 2026, Fri". */
 export function dateLabel(date: Temporal.PlainDate): string {
   return `${formatDate(date)}, ${weekdayShort(date.dayOfWeek)}`;
 }
 
-/** "All day", or "10:00 – 11:00" read in `timeZone`. */
 export function timeText(occurrence: Pick<Occurrence, "allDay" | "start" | "end">, timeZone: string): string {
   if (occurrence.allDay) return "All day";
   return `${formatTime(zonedOf(occurrence.start, timeZone))}${RANGE_DASH}${formatTime(zonedOf(occurrence.end, timeZone))}`;

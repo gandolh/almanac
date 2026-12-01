@@ -4,14 +4,12 @@ import { MAX_LINE_OCTETS, escapeText, foldLine, joinLines } from "./ics.js";
 /** RFC 5545 3.1: a line break followed by one space or tab is removed. */
 const unfold = (text: string) => text.replace(/\r\n[ \t]/g, "");
 
-/** The inverse of `escapeText` for what it writes. */
 const unescape = (value: string) =>
   value.replace(/\\([\\;,nN])/g, (_, char: string) => (/n/i.test(char) ? "\n" : char));
 
 describe("escapeText", () => {
   it("escapes a backslash, a semicolon and a comma", () => {
     expect(escapeText("a\\b;c,d")).toBe("a\\\\b\\;c\\,d");
-    // The backslash first, so the ones added for ; and , aren't doubled.
     expect(escapeText("\\;")).toBe("\\\\\\;");
   });
 
@@ -46,7 +44,6 @@ describe("foldLine", () => {
   });
 
   it("counts octets, and never splits a character's UTF-8 bytes", () => {
-    // "ș" is two octets and "👋" four: a fold falls before them, not inside.
     for (const char of ["ș", "—", "👋"]) {
       for (let pad = 60; pad <= 76; pad++) {
         const line = `DESCRIPTION:${"x".repeat(pad - 12)}${char.repeat(30)}`;
@@ -54,7 +51,6 @@ describe("foldLine", () => {
         for (const [index, part] of parts.entries()) {
           expect(Buffer.byteLength(part, "utf8")).toBeLessThanOrEqual(MAX_LINE_OCTETS);
           if (index > 0) expect(part.startsWith(" ")).toBe(true);
-          // A split character would decode to U+FFFD.
           expect(Buffer.from(part, "utf8").toString("utf8")).toBe(part);
           expect(part).not.toContain("�");
         }

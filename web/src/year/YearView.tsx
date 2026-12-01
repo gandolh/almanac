@@ -11,13 +11,6 @@ import { Temporal, dateKey, instantRange, monthName, sameDate, visibleRange, typ
 import { DayList } from "./DayList";
 import { markedDays } from "./days";
 
-/**
- * The columns follow the width of the view, not the window's, so they keep up when the left column is hidden
- * or shown. A year-size month is 7 x --size-year-cell (224 px) wide; the widths below add the column gap
- * (24 px) to that: 2 x 224 + 24, 3 x 224 + 2 x 24, 4 x 224 + 3 x 24. A container query can't read a token,
- * so they are written out. Under 472 px (one column, a phone) the cell is a deliberate override of the
- * token: the months grow to fill the width, up to 44 px a day, so the days are easy to hit.
- */
 const MONTHS_CLASS = [
   "grid grid-cols-[minmax(0,1fr)] justify-items-center gap-x-6 gap-y-5",
   "@min-[472px]/year:grid-cols-[repeat(2,minmax(0,1fr))] @min-[720px]/year:grid-cols-[repeat(3,minmax(0,1fr))] @min-[968px]/year:grid-cols-[repeat(4,minmax(0,1fr))]",
@@ -26,30 +19,14 @@ const MONTHS_CLASS = [
 
 export interface YearViewProps {
   year: number;
-  /** A day was chosen: the shell opens the day view on it. */
   onOpenDay(date: Temporal.PlainDate): void;
-  /** A month's name was chosen: the shell opens the month view on its 1st. */
   onOpenMonth(date: Temporal.PlainDate): void;
 }
 
-/** 1 January to 1 January. */
 function yearSpan(year: number): DateSpan {
   return visibleRange("year", Temporal.PlainDate.from({ year, month: 1, day: 1 }));
 }
 
-/**
- * The year on one page, on one raised card, with a dot under every day that has events.
- *
- * - Twelve `MonthGrid`s, four across on a wide screen and fewer as the room
- *   shrinks; a month's name opens that month.
- * - The year's occurrences come from `GET /api/occurrences` for 1 January to
- *   1 January in the display time zone, fetched again after a write
- *   anywhere, and when the year or the time zone changes. A day is marked
- *   when a shown calendar's occurrence is on it (a multi-day event marks
- *   each of its days), as in the month view.
- * - A click on a day opens its list beside it; an event in the list, or
- *   "Open day", goes to the day view.
- */
 export function YearView({ year, onOpenDay, onOpenMonth }: YearViewProps) {
   const today = useToday();
   const { timeZone } = useSettings();
@@ -59,7 +36,6 @@ export function YearView({ year, onOpenDay, onOpenMonth }: YearViewProps) {
   const titleId = useId();
   const [picked, setPicked] = useState<{ date: Temporal.PlainDate; anchor: Element } | null>(null);
 
-  // The list closes when the year or the zone moves on (and stays closed on coming back).
   const place = `${year}/${timeZone}`;
   const [shownAt, setShownAt] = useState(place);
   if (shownAt !== place) {
@@ -73,7 +49,6 @@ export function YearView({ year, onOpenDay, onOpenMonth }: YearViewProps) {
   );
 
   const pickDay = (date: Temporal.PlainDate) => {
-    // A second click on the open day closes it (the popover leaves a press on its anchor to us).
     if (picked && sameDate(picked.date, date)) {
       setPicked(null);
       return;
@@ -129,7 +104,6 @@ interface YearMonthProps {
   onOpenMonth(date: Temporal.PlainDate): void;
 }
 
-/** One month: its name, a button that opens it, over its days. */
 function YearMonth({ month, today, marked, onPickDay, onOpenMonth }: YearMonthProps) {
   const titleId = useId();
   return (
@@ -147,16 +121,10 @@ function YearMonth({ month, today, marked, onPickDay, onOpenMonth }: YearMonthPr
   );
 }
 
-/**
- * The occurrences overlapping `year` in `timeZone`. The last answer stays
- * while the next is fetched (a dot doesn't blink out on every edit); a
- * failure is a toast with Retry.
- */
 function useYearOccurrences(year: number, timeZone: string): readonly Occurrence[] {
   const [occurrences, setOccurrences] = useState<readonly Occurrence[]>([]);
   const [version, setVersion] = useState(0);
 
-  // A write anywhere: fetch again.
   useEffect(() => onOccurrencesChanged(() => setVersion((current) => current + 1)), []);
 
   useEffect(() => {
@@ -167,7 +135,6 @@ function useYearOccurrences(year: number, timeZone: string): readonly Occurrence
         if (!controller.signal.aborted) setOccurrences(found);
       },
       (error: unknown) => {
-        // Superseded by a newer request, or signed out (the login page takes over).
         if (controller.signal.aborted || isApiError(error, "signed_out")) return;
         showToast(isApiError(error) ? error.message : "Your events couldn't be loaded.", {
           type: "error",

@@ -1,20 +1,7 @@
 import type { Db } from "../../db/open.js";
 
-/**
- * The reminders already sent: `reminders_sent`, keyed by the event
- * row and the occurrence's start, so a reminder goes once whichever tick or
- * process sees it first. For an occurrence a series generates the row is the
- * series and the start its key; a one-off or an exception is its own row.
- * Rows go with their event, and the timer drops them after a few days.
- */
 export interface SentLog {
-  /**
-   * Claims a reminder before it is sent: true when this call recorded it,
-   * false when it was recorded already. Claiming first is what keeps two
-   * ticks, or two processes, from both sending it.
-   */
   claim(eventId: number, occurrenceStart: string, at: number): boolean;
-  /** Drops what was sent before `before` (epoch ms). Answers how many went. */
   prune(before: number): number;
 }
 

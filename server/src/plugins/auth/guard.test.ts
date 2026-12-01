@@ -5,7 +5,6 @@ import { crossOriginWrite, currentUserId } from "./guard.js";
 
 const ORIGIN = "http://localhost:5177";
 
-/** Just the parts of a request the two functions read. */
 function request(parts: { method?: string; headers?: Record<string, string>; auth?: unknown }): FastifyRequest {
   return { method: "GET", headers: {}, auth: null, ...parts } as unknown as FastifyRequest;
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { envValue, withVapidLines } from "./env-file.js";
 
-// Stand-ins, not keys.
 const LINES = {
   VAPID_PUBLIC_KEY: "public-stand-in",
   VAPID_PRIVATE_KEY: "private-stand-in",

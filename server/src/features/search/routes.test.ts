@@ -69,7 +69,6 @@ describe("GET /api/search", () => {
     expect(titles(await search("meet"))).toEqual(["Meet first", "Meet day", "Meet early", "Meet late"]);
   });
 
-  /** One-day all-day events, `count` in a row from `first`, stored on a second connection. */
   function addRun(title: string, first: string, count: number): void {
     const db = openDb(databasePath(t.dataDir));
     try {
@@ -98,7 +97,6 @@ describe("GET /api/search", () => {
 
   const run = (first: string, count: number) => Array.from({ length: count }, (_, i) => addDays(first, i));
 
-  // Long past and far ahead: whatever day the tests run, the first are over and the rest to come.
   it("answers the 50 upcoming ones closest to now when there are more, by date", async () => {
     addRun("Run past", "2020-01-01", 5);
     addRun("Run ahead", "2040-01-01", 60);
@@ -116,7 +114,6 @@ describe("GET /api/search", () => {
     const db = openDb(databasePath(t.dataDir));
     try {
       const userId = (db.prepare("SELECT id FROM auth_users WHERE username = 'owner'").get() as { id: string }).id;
-      // All-day to the year 9999, daily: no write takes it now (EVENT_LENGTH_MAX_DAYS), but a row from before may be there.
       createEventStore(db).create(userId, {
         calendarId,
         title: "Run forever",
@@ -153,7 +150,6 @@ describe("GET /api/search", () => {
 
 describe("GET /api/search for series", () => {
   const weekly = { freq: "weekly", end: { type: "never" } };
-  /** Monday 5 January 2026, 10:00 in Bucharest: long before now, every week since. */
   const mondays = { title: "Standup", start: "2026-01-05T08:00:00Z", end: "2026-01-05T09:00:00Z", repeat: weekly };
 
   it("shows a series once, as its next occurrence", async () => {
@@ -168,7 +164,6 @@ describe("GET /api/search for series", () => {
     });
     expect(next?.id).toBe(`s${series.eventId}:${next?.originalStart}`);
     const start = Date.parse(next?.start ?? "");
-    // The first Monday 10:00 that has not ended: within a week of now, still in its hour or after it.
     expect(Date.parse(next?.end ?? "")).toBeGreaterThan(Date.now() - 60_000);
     expect(start).toBeLessThan(Date.now() + 7 * 86_400_000);
     expect(new Date(start).getUTCDay()).toBe(1);

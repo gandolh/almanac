@@ -1,17 +1,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { isTypingTarget } from "./shortcuts";
 
-/**
- * The phone's ‹ ›: a quick horizontal swipe across the view, as in Google's
- * app (the phone's top bar has no room for the buttons). Touch only; a
- * mostly vertical move is a scroll and is left alone. A view that uses
- * horizontal drags itself marks that element `data-no-swipe`.
- */
-
-const MIN_DISTANCE = 60; // px
+const MIN_DISTANCE = 60;
 const MAX_MS = 600;
 
-/** Which way a finished touch steps: `1` (swiped left, next), `-1` (swiped right, previous), or `null`. */
 export function swipeStep(dx: number, dy: number, ms: number): 1 | -1 | null {
   if (ms > MAX_MS || Math.abs(dx) < MIN_DISTANCE || Math.abs(dx) < 2 * Math.abs(dy)) return null;
   return dx < 0 ? 1 : -1;

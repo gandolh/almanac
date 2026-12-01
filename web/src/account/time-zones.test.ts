@@ -14,8 +14,8 @@ import {
   zoneLabel,
 } from "./time-zones";
 
-const WINTER = Date.UTC(2026, 0, 15, 12); // 15 January 2026
-const SUMMER = Date.UTC(2026, 6, 15, 12); // 15 July 2026
+const WINTER = Date.UTC(2026, 0, 15, 12);
+const SUMMER = Date.UTC(2026, 6, 15, 12);
 
 describe("formatOffset", () => {
   it("writes the sign, two-digit hours and minutes", () => {
@@ -45,7 +45,7 @@ describe("offsets and labels", () => {
     expect(offsetMinutesAt("Asia/Kolkata", WINTER)).toBe(330);
     expect(offsetMinutesAt("Asia/Kolkata", SUMMER)).toBe(330);
     expect(offsetMinutesAt("Asia/Kathmandu", WINTER)).toBe(345);
-    expect(offsetMinutesAt("Australia/Sydney", WINTER)).toBe(660); // January is summer there
+    expect(offsetMinutesAt("Australia/Sydney", WINTER)).toBe(660);
     expect(offsetMinutesAt("Australia/Sydney", SUMMER)).toBe(600);
     expect(offsetMinutesAt("Australia/Lord_Howe", WINTER)).toBe(660);
     expect(offsetMinutesAt("Australia/Lord_Howe", SUMMER)).toBe(630);
@@ -109,7 +109,6 @@ describe("normalize", () => {
 });
 
 describe("matchesZone", () => {
-  // Zones named outright, not taken from the runtime's list: Node lists "Asia/Calcutta" where a browser lists "Asia/Kolkata".
   const ZONES = [
     "Europe/Bucharest",
     "Europe/London",
@@ -194,7 +193,6 @@ describe("ZoneList", () => {
   const render = (selected: string, shown = entries) =>
     renderToStaticMarkup(createElement(ZoneList, { entries: shown, selected, onSelect: () => undefined }));
 
-  // The radios are Base UI's: `<span role="radio">` over a hidden input. Their Tab stop and arrow keys are set once mounted, and are checked in the browser.
   const radios = (html: string) => [...html.matchAll(/<span[^>]*role="radio"[^>]*>/g)].map((match) => match[0]);
 
   it("shows each zone as its label over its name, the chosen one ticked", () => {

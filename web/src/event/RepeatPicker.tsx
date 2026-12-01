@@ -14,23 +14,12 @@ import {
 import { cn } from "../lib/cn";
 import { ERROR, HINT, INPUT, SELECT, SELECT_WIDE } from "./looks";
 
-/**
- * How an event repeats (glossary: series), Google's way: a list of presets
- * worded for the start date ("Weekly on Friday", "Monthly on day 16",
- * "Annually on 16 October"), "Custom days…" with a toggle for each weekday,
- * and, once it repeats, how it ends: never, on a date, or after a number of
- * times. Built on the shared repeat types; `editor-state.ts` holds the logic.
- */
 export interface RepeatPickerProps {
   repeat: RepeatDraft;
-  /** The date the preset labels follow. */
   labelDate: string;
-  /** The event's start date, for what a choice starts from. */
   startDate: string;
   timeZone: string;
-  /** What the repeat comes to ("Weekly on Monday, Wednesday, until 1 Dec 2026"); shown under the picker for custom days and for a repeat that ends. */
   summary?: string | null;
-  /** What is wrong with the repeat, under the picker. */
   error?: string;
   onChange: (next: RepeatDraft) => void;
 }
@@ -40,7 +29,6 @@ const END_LABELS: Record<RepeatEndKind, string> = { never: "Never", until: "On",
 export function RepeatPicker({ repeat, labelDate, startDate, timeZone, summary, error, onChange }: RepeatPickerProps) {
   const noteId = useId();
   const repeating = repeat.preset !== "none";
-  // The list already says "Weekly on Friday"; the summary earns its line when there is more to say.
   const detail = summary && (repeat.preset === "custom" || repeat.end !== "never") ? summary : null;
   const note = error ?? detail;
   return (
@@ -66,7 +54,6 @@ export function RepeatPicker({ repeat, labelDate, startDate, timeZone, summary, 
           className="flex flex-wrap gap-1"
           value={repeat.days}
           onValueChange={(days) => {
-            // Base UI says which days are pressed now; `toggleDay` keeps the week order and the last day.
             const changed = WEEKDAYS.find((day) => days.includes(day) !== repeat.days.includes(day));
             if (changed) onChange(toggleDay(repeat, changed));
           }}

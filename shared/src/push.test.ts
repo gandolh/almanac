@@ -7,7 +7,6 @@ import {
   pushSubscriptionInputSchema,
 } from "./push.js";
 
-// Shaped like a browser's PushSubscription.toJSON(); not a real subscription.
 const endpoint = "https://fcm.googleapis.com/fcm/send/not-a-real-endpoint";
 const keys = { p256dh: `B${"A".repeat(86)}`, auth: "A".repeat(22) };
 

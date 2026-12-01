@@ -31,7 +31,6 @@ function occurrence(
   };
 }
 
-// 07:00, 09:30 and 11:00 in Bucharest (UTC+2 on 11 November).
 const RUN = occurrence("a", "Run", "2026-11-11T05:00:00Z", "2026-11-11T05:45:00Z");
 const STANDUP = occurrence("b", "Team standup", "2026-11-11T07:30:00Z", "2026-11-11T08:00:00Z");
 const REVIEW = occurrence("c", "Design review", "2026-11-11T09:00:00Z", "2026-11-11T10:00:00Z", { location: "Room 2" });

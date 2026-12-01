@@ -55,48 +55,19 @@ import { TimeField } from "./TimeField";
 import { cn } from "../lib/cn";
 import { CHECK, CHECK_BOX, ERROR, INPUT, LABEL, NOTES, SELECT_CALENDAR, SELECT_WIDE, TITLE } from "./looks";
 
-/**
- * The event form (glossary: event form), Google's full editor: a dialog,
- * the whole screen on a phone, with the title, when it starts and ends, All
- * day, the reminder, how it repeats, which calendar, where, and notes. Save, Cancel and,
- * when editing, Delete.
- *
- * - A new event starts as `seed` says (the next full hour for an hour when
- *   it says nothing); an edit starts from the occurrence.
- * - A change to the start moves the end with it. An end before the start is
- *   refused under the times, and Save won't go past it.
- * - Saving a series' occurrence asks the edit scope first; when the repeat
- *   changed, "This event" isn't offered. The server's refusals show under
- *   the field they are about, and the form stays open with what was typed.
- *   A delete that fails says so above the buttons too, not in a toast the
- *   dialog would cover.
- * - It opens once the display time zone is known: its fields are wall-clock
- *   times in that zone, drafted once, so drafting them in the default zone
- *   while the settings load would save other instants than were shown.
- *   The settings load with the shell, so the wait is hardly ever seen; if
- *   they fail, the default zone is the zone, as everywhere else.
- * - Backing out of the scope question, or a save or delete that fails, puts
- *   the focus back on the button that started it (it was disabled meanwhile,
- *   so the focus had fallen to the page).
- */
 export interface EventFormProps {
-  /** A new event: what opened the form. */
   seed?: FormSeed;
-  /** An existing occurrence to edit; then `seed` is ignored. */
   occurrence?: Occurrence;
-  /** Closes the form: after a save, a delete, or on Cancel and Esc. */
   onClose: () => void;
 }
 
 export function EventForm(props: EventFormProps) {
   const { timeZone, status } = useSettings();
-  // The zone the form drafts in, once it is known; the form keeps it while it is open.
   const [zone, setZone] = useState(status === "loading" ? null : timeZone);
   if (zone === null && status !== "loading") setZone(timeZone);
   return zone === null ? null : <EventFormDialog {...props} timeZone={zone} />;
 }
 
-/** The form itself, for a known display time zone (for tests, which have no settings). */
 export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFormProps & { timeZone: string }) {
   const { calendars } = useCalendars();
   const [draft, setDraft] = useState<EventDraft>(() =>
@@ -114,19 +85,16 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
   const deleteId = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
-  // The button whose save or delete is under way; it gets the focus back if the form is still open after.
   const busyButton = useRef<string | null>(null);
   useEffect(() => {
     if (busy || busyButton.current === null) return;
     document.getElementById(busyButton.current)?.focus();
     busyButton.current = null;
   }, [busy]);
-  // An error above the buttons is scrolled to when it appears: on a phone it can be a screen away.
   const showError = useCallback((node: HTMLElement | null) => node?.scrollIntoView({ block: "nearest" }), []);
 
   const calendarId = draft.calendarId ?? pickCalendar(calendars, lastCalendar);
   const problems = problemsOf(draft);
-  // Typing a date passes through gaps; the order of the times is the one thing said while typing.
   const timesKnown = wireTimesOf(draft, timeZone) !== null;
   const shown: DraftProblems = attempted ? problems : { end: timesKnown ? problems.end : undefined };
   const place = failure === null ? null : errorPlace(failure);
@@ -138,7 +106,6 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
     setDeleteFailure(null);
     setAttempted(true);
     if (hasProblems(problems)) {
-      // The fields mark themselves invalid on the next render; then the first one gets the focus.
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
@@ -168,7 +135,6 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
           let scope: EditScope | null = null;
           if (occurrence.seriesId !== null) {
             scope = await askScope(scopeQuestion(changes));
-            // Backed out: the form stays as it is.
             if (scope === null) {
               setBusy(false);
               return;
@@ -212,10 +178,7 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
       onClose={onClose}
       title={occurrence ? "Edit event" : "New event"}
       size="large"
-      // Hung from 16 px under the top of the window, as the board draws it, not centred. On a phone the
-      // fields sit on a card over the page ground, between the surface title band and footer.
       className="max-md:bg-ground md:mt-4 md:mb-auto max-md:[&>div>footer]:bg-surface max-md:[&>div>header]:border-b max-md:[&>div>header]:border-hairline max-md:[&>div>header]:bg-surface"
-      // A form with typing in it: a stray press on the backdrop must not lose it.
       dismissOnBackdrop={false}
       footer={
         <>
@@ -409,7 +372,6 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
   );
 }
 
-/** The rows' icons: 20 px, in the column the rows keep for them. */
 const ICON = 20;
 
 function Row({
@@ -420,7 +382,6 @@ function Row({
 }: {
   icon: ReactNode;
   label: string;
-  /** The row's controls carry their own labels (Starts, Ends): its name is for the screen reader only. */
   hideLabel?: boolean;
   children: ReactNode;
 }) {
@@ -437,17 +398,13 @@ function Row({
   );
 }
 
-// --- The calendar picker (quick create has it too) -------------------------------------------------
-
 export interface CalendarSelectProps {
   calendars: readonly Calendar[];
-  /** The chosen calendar's id; `null` while the calendars load. */
   value: number | null;
   onChange: (id: number) => void;
   label?: string;
 }
 
-/** A calendar's colour square beside a list of the user's calendars. */
 export function CalendarSelect({ calendars, value, onChange, label = "Calendar" }: CalendarSelectProps) {
   const current = calendars.find((calendar) => calendar.id === value);
   const swatch = current ? ({ "--calendar-color": calendarColor(current) } as CSSProperties) : undefined;

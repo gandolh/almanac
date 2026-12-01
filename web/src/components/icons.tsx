@@ -1,15 +1,7 @@
 import type { ReactNode, SVGProps } from "react";
 
-/**
- * The app's icons, on a 24-unit grid in one stroke (2, round caps), coloured
- * by `currentColor`. Decorative: the control around each one carries the
- * name. 24 px unless `size` says otherwise; the event editor and the details
- * popover draw theirs at 20.
- */
-
 export type IconProps = Omit<SVGProps<SVGSVGElement>, "children"> & { size?: number };
 
-/** The frame every icon draws in; for an icon that is needed in one place only. */
 export function Icon({ size = 24, strokeWidth = 2, children, ...rest }: IconProps & { children: ReactNode }) {
   return (
     <svg
@@ -30,7 +22,6 @@ export function Icon({ size = 24, strokeWidth = 2, children, ...rest }: IconProp
   );
 }
 
-/** Three lines: the button that shows or hides the left column. */
 export function MenuIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -55,7 +46,6 @@ export function ChevronRightIcon(props: IconProps) {
   );
 }
 
-/** A small caret, for a button that opens a menu. */
 export function CaretDownIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -64,7 +54,6 @@ export function CaretDownIcon(props: IconProps) {
   );
 }
 
-/** The Create button's plus. */
 export function PlusIcon(props: IconProps) {
   return (
     <Icon strokeWidth={2.4} {...props}>
@@ -106,7 +95,6 @@ export function BackIcon(props: IconProps) {
   );
 }
 
-/** A calendar page: which calendar an event is on. */
 export function CalendarIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -116,14 +104,10 @@ export function CalendarIcon(props: IconProps) {
   );
 }
 
-/** The same page, a finer line: the phone's Today button, with the day's number laid over it by the caller. */
 export function CalendarPageIcon(props: IconProps) {
   return <CalendarIcon strokeWidth={1.8} {...props} />;
 }
 
-// --- Events: the event form's rows and the details popover --------------------------
-
-/** When an event happens. */
 export function ClockIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -133,7 +117,6 @@ export function ClockIcon(props: IconProps) {
   );
 }
 
-/** A bell: the event's reminder. */
 export function BellIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -143,7 +126,6 @@ export function BellIcon(props: IconProps) {
   );
 }
 
-/** How it repeats. */
 export function RepeatIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -152,7 +134,6 @@ export function RepeatIcon(props: IconProps) {
   );
 }
 
-/** Where: a map pin. */
 export function PlaceIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -162,7 +143,6 @@ export function PlaceIcon(props: IconProps) {
   );
 }
 
-/** The notes: lines of text. */
 export function NotesIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -171,7 +151,6 @@ export function NotesIcon(props: IconProps) {
   );
 }
 
-/** A pencil: Edit. */
 export function EditIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -181,7 +160,6 @@ export function EditIcon(props: IconProps) {
   );
 }
 
-/** A bin: Delete. */
 export function DeleteIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -190,12 +168,6 @@ export function DeleteIcon(props: IconProps) {
   );
 }
 
-/**
- * Almanac's mark, the home-screen icon's calendar page without its square
- * ground (public/icon.svg draws the same page): a header band with two rings
- * and a grid of days, one of them today. Coloured from the tokens by
- * utilities.
- */
 export function AppMark({ size = 40 }: { size?: number }) {
   return (
     <svg

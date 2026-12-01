@@ -20,28 +20,13 @@ import { whenText } from "./occurrence-text";
 import { ICON_BUTTON } from "../components/looks";
 import { ERROR, TITLE } from "./looks";
 
-/**
- * Quick create (glossary: quick create), Google's small popover beside a
- * selection in a view: a title, the time as text, the calendar, Save, and
- * "More options" to carry on in the event form with what was typed.
- *
- * Enter saves (an empty title saves as "(No title)"). Esc, the ✕ and a
- * press outside discard. The caller closes it however it ends, and must
- * let go of the view's selection then (`releaseSelection`). A new `init`
- * for the same span (its selection pressed again) keeps what was typed and
- * puts the focus back in the title.
- */
 export interface QuickCreateProps {
   init: QuickCreateInit;
-  /** Discarded: Esc, ✕, or a press outside. */
   onClose: () => void;
-  /** Saved; the views fetch again by themselves. */
   onSaved: () => void;
-  /** "More options": open the event form with this. */
   onMoreOptions: (seed: FormSeed) => void;
 }
 
-/** Quick create's icons: 20 px, in the 20 px column the rows keep for them. */
 const ICON = 20;
 
 const ROW_CLASS = "m-0 flex items-center gap-3 text-meta leading-body text-ink";
@@ -61,7 +46,6 @@ export function QuickCreate(props: QuickCreateProps) {
   );
 }
 
-/** The popover's contents, without the popover (for tests). */
 export function QuickCreateForm({ init, onClose, onSaved, onMoreOptions }: QuickCreateProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
@@ -74,7 +58,6 @@ export function QuickCreateForm({ init, onClose, onSaved, onMoreOptions }: Quick
   const titleRef = useRef<HTMLInputElement>(null);
   const calendarId = chosen ?? pickCalendar(calendars, lastCalendar);
 
-  // The popover puts the focus in the title when it opens; a press on the selection since may have taken it.
   const initShown = useRef(init);
   useEffect(() => {
     if (initShown.current === init) return;
@@ -97,7 +80,6 @@ export function QuickCreateForm({ init, onClose, onSaved, onMoreOptions }: Quick
       rememberCalendar(calendarId);
       onSaved();
     } catch (error) {
-      // Stays open with what was typed.
       setFailure(isApiError(error) ? error.message : "The event couldn't be saved. Try again.");
       setBusy(false);
     }

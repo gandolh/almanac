@@ -10,7 +10,6 @@ import {
   type NotificationsView,
 } from "./Notifications";
 
-// Base UI's dialog portal needs a DOM; this renders the dialog in place.
 vi.mock("@base-ui/react/dialog", () => import("../components/ui/dialog-stub"));
 
 const panel = (props: NotificationsPanelProps) => renderToStaticMarkup(createElement(NotificationsPanel, props));
@@ -23,7 +22,6 @@ const ready = (over: Partial<Extract<NotificationsView, { kind: "ready" }>> = {}
   ...over,
 });
 
-/** The markup's text, tags dropped and entities as they read. */
 const text = (html: string) =>
   html
     .replace(/<[^>]+>/g, " ")

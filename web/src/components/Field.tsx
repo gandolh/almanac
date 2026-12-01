@@ -1,10 +1,5 @@
 import { useId, type InputHTMLAttributes, type Ref } from "react";
 
-/**
- * The error mark beside a field or form error: a 24-unit grid, round caps,
- * coloured by `currentColor`. An error is
- * danger-coloured and semibold, with this mark and always its words. Decorative; the text says it.
- */
 export function AlertIcon({ size = 18 }: { size?: number }) {
   return (
     <svg
@@ -36,17 +31,11 @@ const INPUT_CLASS = [
 
 export interface AuthFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className"> {
   label: string;
-  /** What is wrong with the value, under the field; marks it invalid. */
   error?: string;
-  /** A quiet note under the field, when there is no error. */
   hint?: string;
   ref?: Ref<HTMLInputElement>;
 }
 
-/**
- * A label over a filled field: the login page's fields, the password
- * dialog's, the time zone search and the new-calendar name.
- */
 export function AuthField({ label, error, hint, ref, ...input }: AuthFieldProps) {
   const id = useId();
   const noteId = `${id}-note`;

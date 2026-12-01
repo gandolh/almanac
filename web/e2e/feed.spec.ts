@@ -1,8 +1,6 @@
 import { expect, FEED_TOKENS, test } from "./fixtures";
 import { OPEN } from "./helpers";
 
-/** The account menu's Calendar feed…, against the stubbed API, whose feed keeps its state for the page. */
-
 const [FIRST = "", SECOND = ""] = FEED_TOKENS;
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
@@ -28,11 +26,9 @@ test("turning the feed on shows the link once, to copy", async ({ app: page }) =
   await expect(dialog.getByRole("status")).toHaveText("Copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(FIRST);
 
-  // A press beside the dialog doesn't close it: the link would be gone.
   await page.mouse.click(8, 400);
   await expect(link).toBeVisible();
 
-  // Closed and opened again, the feed is on and the link is gone for good.
   await dialog.getByRole("button", { name: "Done" }).click();
   await OPEN.feed(page);
   await expect(toggle).toBeChecked();
@@ -52,7 +48,6 @@ test("a new link asks first, then replaces the old one", async ({ app: page }) =
   await dialog.getByRole("button", { name: "New link" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Make a new link?" });
   await expect(confirm).toContainText("The old link stops working at once.");
-  // Cancel has focus, and keeps the link.
   await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
   await confirm.getByRole("button", { name: "Cancel" }).click();
   await expect(link).toHaveValue(new RegExp(FIRST));

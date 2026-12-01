@@ -7,11 +7,8 @@ import { findDue, type Window } from "./due.js";
 import { reminderPayload } from "./message.js";
 import type { SentLog } from "./sent-log.js";
 
-/** How often the timer looks for due reminders. */
 export const TICK_MS = 60_000;
-/** A reminder more than this late is dropped, not sent: after a restart, or a server that was asleep. */
 export const STALE_MS = 15 * 60_000;
-/** How long the sent log keeps a row. */
 export const SENT_KEEP_MS = 3 * 86_400_000;
 
 export interface ReminderDeps {
@@ -20,29 +17,15 @@ export interface ReminderDeps {
   subscriptions: PushSubscriptionStore;
   sentLog: SentLog;
   push: PushService;
-  /** The web app's base path, for the day a notification opens. */
   webBase: string;
   log: Pick<FastifyBaseLogger, "info" | "warn" | "error">;
-  /** The clock, epoch ms. Tests hand in a fake one. */
   now?: () => number;
 }
 
 export interface Reminders {
-  /**
-   * Sends every reminder due since the last tick (at most `STALE_MS` back;
-   * the first tick looks back that far from when this was made) to every
-   * browser the user turned notifications on in, each once. Resolves to how
-   * many reminders it sent.
-   */
   tick(): Promise<{ sent: number }>;
 }
 
-/**
- * Due reminders. Only users with a push subscription are looked
- * at: nobody else could be told. Each reminder is claimed in the sent log
- * before it goes out, so a failed push is not retried, as no other push
- * is either.
- */
 export function createReminders(deps: ReminderDeps): Reminders {
   const now = deps.now ?? Date.now;
   let lastTo = now() - STALE_MS;
@@ -69,17 +52,9 @@ export function createReminders(deps: ReminderDeps): Reminders {
 }
 
 export interface ReminderTimer {
-  /** Stops the timer and waits for a tick that is running. */
   stop(): Promise<void>;
 }
 
-/**
- * Runs `reminders.tick` every `TICK_MS` (the first a minute after starting,
- * covering the quarter of an hour before the start too). A tick still
- * running when the next is due is left to finish and the next skipped; a
- * tick that fails is logged and the next one tries again from the same point.
- * The interval doesn't keep the process alive.
- */
 export function startReminderTimer(
   reminders: Reminders,
   log: Pick<FastifyBaseLogger, "error">,

@@ -1,27 +1,11 @@
 import type { ReactNode } from "react";
 
-/**
- * Links in an event's location and notes made clickable, as Google does:
- * every `http://` or `https://` address becomes a link that opens in a new
- * tab (`rel="noopener noreferrer"`). Nothing else is a link: no `javascript:`,
- * no `mailto:`, no bare `example.com`. The text stays text (React escapes it),
- * so nothing typed into an event can inject HTML.
- */
-
-/** One run of the text: plain, or a link with the address it opens. */
 export type TextPart = { text: string; href?: undefined } | { text: string; href: string };
 
-// From the scheme to the first space or character that can't be part of an address in running text.
 const ADDRESS = /\bhttps?:\/\/[^\s<>"'`]+/gi;
-// Punctuation that ends the sentence rather than the address: "see https://example.com."
 const SENTENCE_END = ".,;:!?";
 const OPENER_OF: Readonly<Record<string, string>> = { ")": "(", "]": "[", "}": "{" };
 
-/**
- * The address without the sentence's punctuation on its end. A closing
- * bracket goes too, unless the address opened it:
- * "(https://example.com)" loses the `)`, https://en.wikipedia.org/wiki/Foo_(bar) keeps it.
- */
 function trimAddress(candidate: string): string {
   let address = candidate;
   while (address.length > 0) {
@@ -41,7 +25,6 @@ function count(text: string, char: string): number {
   return found;
 }
 
-/** A real http(s) URL, as the browser will open it, or `null`. */
 function safeHref(address: string): string | null {
   try {
     const url = new URL(address);
@@ -51,7 +34,6 @@ function safeHref(address: string): string | null {
   }
 }
 
-/** `text` cut into plain runs and links, in order; joined back together they are `text` again. */
 export function findLinks(text: string): TextPart[] {
   const parts: TextPart[] = [];
   let plainFrom = 0;
@@ -68,7 +50,6 @@ export function findLinks(text: string): TextPart[] {
   return parts;
 }
 
-/** The text with its links as `<a>` elements; line breaks are kept by the caller's `white-space: pre-wrap`. */
 export function linkify(text: string): ReactNode[] {
   return findLinks(text).map((part, index) =>
     part.href === undefined ? (

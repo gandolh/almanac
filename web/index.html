@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <meta name="description" content="A personal calendar." />
-    <!-- The ground of the light theme, as the manifest's; the script below and layout/theme.ts change both metas with the theme. -->
     <meta name="theme-color" content="#ECEEF1" />
-    <!-- The saved theme before the first paint, so a dark choice never flashes light; light on a first visit.
-         The colours are --color-ground's two values in styles/index.css (a test keeps them equal). -->
     <script>
       (function () {
         var theme = "light";
@@ -25,7 +22,6 @@
         document.querySelector('meta[name="theme-color"]').content = dark ? "#111316" : "#ECEEF1";
       })();
     </script>
-    <!-- The home-screen icon. No offline: the service worker is for Web Push only and caches nothing (corpus/wiki/decisions.md). -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" sizes="any" type="image/svg+xml" />

@@ -4,7 +4,6 @@ import { describeRepeat, repeatToRRule, rruleToRepeat, startDate, weekdayOf } fr
 
 const BUCHAREST = "Europe/Bucharest";
 const never: RepeatEnd = { type: "never" };
-/** Friday 16 October 2026, 10:00 in Bucharest (UTC+3). */
 const FRIDAY_TEN = "2026-10-16T07:00:00Z";
 
 describe("startDate and weekdayOf", () => {
@@ -40,7 +39,6 @@ describe("repeatToRRule", () => {
   });
 
   it("follows the start's date in the series' zone, not in UTC", () => {
-    // 16 October 00:30 in Bucharest is still the 15th in UTC.
     const start = "2026-10-15T21:30:00Z";
     expect(rule({ freq: "weekly", end: never }, start)).toBe("FREQ=WEEKLY;BYDAY=FR");
     expect(rule({ freq: "monthly", end: never }, start)).toBe("FREQ=MONTHLY;BYMONTHDAY=16");
@@ -55,16 +53,13 @@ describe("repeatToRRule", () => {
   it("ends on a date as the last second of that date in the zone, in UTC, for a timed series", () => {
     const until = (date: string, zone = BUCHAREST) =>
       rule({ freq: "daily", end: { type: "until", date } }, FRIDAY_TEN, zone);
-    // Winter time (UTC+2), summer time (UTC+3), and the day summer time ends.
     expect(until("2026-12-01")).toBe("FREQ=DAILY;UNTIL=20261201T215959Z");
     expect(until("2026-07-01")).toBe("FREQ=DAILY;UNTIL=20260701T205959Z");
     expect(until("2026-10-25")).toBe("FREQ=DAILY;UNTIL=20261025T215959Z");
     expect(until("2026-11-01", "America/New_York")).toBe("FREQ=DAILY;UNTIL=20261102T045959Z");
     expect(until("2026-12-01", "UTC")).toBe("FREQ=DAILY;UNTIL=20261201T235959Z");
     expect(until("2026-12-01", "Pacific/Kiritimati")).toBe("FREQ=DAILY;UNTIL=20261201T095959Z");
-    // Santiago's clocks go back from midnight to 23:00 on 4 April: 23:59:59 happens twice, the later one counts.
     expect(until("2026-04-04", "America/Santiago")).toBe("FREQ=DAILY;UNTIL=20260405T035959Z");
-    // The last date the schema takes (REPEAT_UNTIL_MAX), in a zone behind UTC, still has a four-digit year.
     expect(until("9998-12-31", "Pacific/Pago_Pago")).toBe("FREQ=DAILY;UNTIL=99990101T105959Z");
   });
 

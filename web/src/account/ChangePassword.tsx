@@ -7,27 +7,11 @@ import {
   type AuthError,
 } from "../../vendor/ward/ward-auth-react.js";
 import { accountMessage } from "../auth/messages";
-// The hooks below need the client set up; the session module does that when it loads.
 import "../auth/session";
 import { Button } from "../components/Button";
 import { Dialog } from "../components/ui/Dialog";
 import { AlertIcon, AuthField } from "../components/Field";
 import { ERROR_NOTE, ERROR_NOTE_TEXT } from "../components/looks";
-
-/**
- * The account menu's "Change password":
- * a small `components/ui/Dialog`, so focus stays in the form until it is done or
- * cancelled.
- *
- * - With a password: the current one, the new one twice. Every other session
- *   ends; this one stays.
- * - Without one (a user made by "Sign in with Ward"): Ward confirms it's them
- *   first (Ward asks for the Ward password even when signed in there), then
- *   the new password twice. The round trip comes back to home with
- *   `?ward=reauthenticated`, and the dialog opens itself again on that.
- */
-
-// --- Open and closed, from outside React -------------------------------------------
 
 let open = false;
 let returnFocus: HTMLElement | null = null;
@@ -46,16 +30,12 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** Show the dialog (the account menu's action). Focus goes back to what had it, the account button, on close. */
 export function openChangePassword(): void {
   if (open) return;
   returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   setOpen(true);
 }
 
-// --- Checking the new password before it is sent ----------------------------------
-
-/** The library's rule (MIN_PASSWORD_LENGTH); the server checks it again. */
 const MIN_PASSWORD_LENGTH = 8;
 
 export interface PasswordEntry {
@@ -66,7 +46,6 @@ export interface PasswordEntry {
 
 export type PasswordProblems = Partial<Record<keyof PasswordEntry, string>>;
 
-/** What is wrong with the entry, field by field; empty when it can be sent. `current` is only asked for when the user has a password. */
 export function checkPasswords(entry: PasswordEntry, needsCurrent: boolean): PasswordProblems {
   const problems: PasswordProblems = {};
   if (needsCurrent && entry.current === "") problems.current = "Enter your current password.";
@@ -75,9 +54,6 @@ export function checkPasswords(entry: PasswordEntry, needsCurrent: boolean): Pas
   return problems;
 }
 
-// --- The dialog --------------------------------------------------------------------
-
-/** Mount once inside the auth gate (`App.tsx`). Renders nothing while closed. */
 export function ChangePasswordDialog() {
   const isOpen = useSyncExternalStore(
     subscribe,
@@ -87,7 +63,6 @@ export function ChangePasswordDialog() {
   const { result, clear } = useWardResult();
   const confirmed = result === "reauthenticated";
 
-  // Back from confirming with Ward: carry on where the dialog left off.
   useEffect(() => {
     if (confirmed) setOpen(true);
   }, [confirmed]);
@@ -127,7 +102,6 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
   let title = "Change password";
   let body;
   let footer;
-  // Either hook: setting a first password refreshes the session, and `hasPassword` is true by the time it is done.
   if (change.done || local.done) {
     title = local.done ? "Password set" : "Password changed";
     body = (
@@ -199,17 +173,13 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
 }
 
 interface PasswordFormProps {
-  /** The form's id, so the dialog footer's button can submit it. */
   id: string;
-  /** For password managers: which account the new password belongs to. */
   username: string;
   needsCurrent: boolean;
   intro?: string;
   pending: boolean;
   failure: AuthError | null;
-  /** Resolves true when the password was saved. */
   onSubmit: (entry: PasswordEntry) => Promise<boolean>;
-  /** A field changed: the last failure no longer applies. */
   onEdit: () => void;
 }
 
@@ -240,14 +210,12 @@ function PasswordForm(props: PasswordFormProps) {
       return;
     }
     void onSubmit(entry).then((saved) => {
-      // Refused: the current password goes, for another go at it (it is the usual culprit).
       if (saved || !needsCurrent) return;
       setEntry((value) => ({ ...value, current: "" }));
       currentRef.current?.focus();
     });
   };
 
-  // A wrong current password is that field's problem; anything else is the form's.
   const wrongCurrent = failure?.code === "invalid_credentials";
   const currentError = problems.current ?? (failure !== null && wrongCurrent ? accountMessage(failure) : undefined);
   const blockFailure = failure !== null && !wrongCurrent ? accountMessage(failure) : null;

@@ -227,7 +227,6 @@ describe("listInRange", () => {
     const across = store.create(ana, { ...timed("2026-10-15T20:00:00Z", "2026-10-15T22:00:00Z"), tzid: ZONE });
     const inside = store.create(ana, { ...timed("2026-10-16T07:00:00Z", "2026-10-16T08:00:00Z"), tzid: ZONE });
     const atEnd = store.create(ana, { ...timed("2026-10-16T21:00:00Z", "2026-10-16T22:00:00Z"), tzid: ZONE });
-    // 16 October in Bucharest: 2026-10-15T21:00Z to 2026-10-16T21:00Z.
     const found = store.listInRange(ana, range("2026-10-15T21:00:00Z", "2026-10-16T21:00:00Z"));
     expect(found.map((event) => event.id)).toEqual([across.id, inside.id]);
     expect([before.id, atEnd.id].some((id) => found.some((event) => event.id === id))).toBe(false);
@@ -320,7 +319,6 @@ describe("the low-level writes the edit scopes build on", () => {
         timed("2026-10-26T11:00:00Z", "2026-10-26T12:00:00Z"),
       ),
     ).toThrow(/UNIQUE/);
-    // The schema keeps an rrule off an exception.
     expect(() => store.setRrule(ana, exception?.id ?? 0, "FREQ=DAILY")).toThrow(/CHECK/);
   });
 
@@ -359,7 +357,6 @@ describe("the low-level writes the edit scopes build on", () => {
       start: "2026-10-27T08:00:00Z",
     });
     expect(store.listExceptions(ana, series.id)).toEqual([]);
-    // Not to a one-off, not another user's, not a row that is not an exception.
     const oneOff = store.create(ana, { ...allDay("2026-10-16", "2026-10-17"), tzid: ZONE });
     expect(store.moveException(ana, id, oneOff.id, "2026-10-16")).toBeUndefined();
     expect(store.moveException(ion, id, other.id, "2026-11-16T08:00:00Z")).toBeUndefined();

@@ -1,19 +1,3 @@
-// Demo data for the README images. Run it against a SCRATCH database only,
-// never against data/ in a checkout you use:
-//
-//   ALMANAC_USER=demo ALMANAC_PASSWORD=... node docs/images/demo-seed.mjs [api]
-//
-// Start the server with DATA_DIR pointing at a scratch folder, create the user
-// there first (`npm run seed -w @almanac/server`), then run this. [api] is the
-// API without the browser prefix, http://127.0.0.1:8809 by default. Everything
-// goes through the same /api routes the app uses.
-//
-// It adds three calendars to the user's "Personal" one, a few repeating
-// events, made-up birthdays across the year and one-off events around the
-// current week, so the month, week and year views look lived-in on any day
-// you run it. Times are wall-clock times in the display zone, Europe/Bucharest.
-// To start over, stop the server and delete the scratch folder.
-
 const api = process.argv[2] ?? "http://127.0.0.1:8809";
 const { ALMANAC_USER: username, ALMANAC_PASSWORD: password } = process.env;
 if (!username || !password) {
@@ -40,26 +24,20 @@ async function call(method, path, body) {
   return response.status === 204 ? undefined : response.json();
 }
 
-// --- dates -----------------------------------------------------------------
-
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 
-// Today in the display zone, as a UTC-midnight Date used only for its fields.
 const [ty, tm, td] = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(new Date()).split("-").map(Number);
 const today = new Date(Date.UTC(ty, tm - 1, td));
-// Monday of the current week; every one-off below is placed from here.
 const monday = new Date(today);
 monday.setUTCDate(today.getUTCDate() - ((today.getUTCDay() + 6) % 7));
 
-/** The day `days` after this week's Monday. */
 function day(days) {
   const d = new Date(monday);
   d.setUTCDate(monday.getUTCDate() + days);
   return d;
 }
 
-/** The zone's offset from UTC at an instant, in minutes. */
 function offsetAt(ms) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-US", {
@@ -77,7 +55,6 @@ function offsetAt(ms) {
   return (Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) - ms) / 60000;
 }
 
-/** A wall-clock time on a day, in the display zone, as an instant. */
 function at(d, hhmm) {
   const [h, m] = hhmm.split(":").map(Number);
   const wall = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m);
@@ -88,8 +65,6 @@ function at(d, hhmm) {
 
 const nextDay = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
 const plusDays = (d, n) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n));
-
-// --- calendars ---------------------------------------------------------------
 
 const { calendars } = await call("GET", "/api/calendars");
 const personal = calendars.find((c) => c.name === "Personal") ?? calendars[0];
@@ -126,8 +101,6 @@ async function allDay(calendar, title, d, days = 1, extra = {}) {
   count++;
 }
 
-// --- repeating events ----------------------------------------------------------
-
 const never = { type: "never" };
 await timed(work, "Team stand-up", day(-35), "09:30", "09:45", {
   location: "Room 2",
@@ -144,7 +117,6 @@ await allDay(personal, "Pay rent", new Date(Date.UTC(ty, 0, 5)), 1, {
   repeat: { freq: "monthly", end: never },
 });
 
-// Birthdays spread over the year, so the year view has dots in every season.
 for (const [title, month, date] of [
   ["Ana's birthday", 1, 12],
   ["Theo's birthday", 4, 3],
@@ -156,8 +128,6 @@ for (const [title, month, date] of [
   });
 }
 
-// --- one-offs earlier in the year ------------------------------------------------
-
 for (const month of [0, 3, 6]) {
   const d = new Date(Date.UTC(ty, month, 14));
   if (d < monday) await timed(work, "Quarterly planning", d, "10:00", "12:00");
@@ -166,8 +136,6 @@ const holiday = new Date(Date.UTC(ty, 6, 6));
 if (holiday < monday) await allDay(personal, "Holiday by the sea", holiday, 8, { location: "Sample Bay" });
 const race = new Date(Date.UTC(ty, 4, 17));
 if (race < monday) await timed(sport, "10 km fun run", race, "08:00", "10:00");
-
-// --- around the current week -----------------------------------------------------
 
 await timed(work, "Design review", day(-14), "14:00", "15:00");
 await timed(personal, "Dentist", day(-12), "08:00", "08:45", { location: "Sample Dental Clinic" });

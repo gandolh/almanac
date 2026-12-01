@@ -18,17 +18,10 @@ import { CalendarRow, checkCalendarName, LAST_CALENDAR_REASON } from "./Calendar
 import { ColorPicker } from "./ColorPicker";
 import { ICON_BUTTON_SMALL } from "../components/looks";
 
-/** The words for a failed call: the connection's own when there is none, else `fallback`. */
 function reason(error: unknown, fallback: string): string {
   return isApiError(error, "network") ? error.message : fallback;
 }
 
-/**
- * The left column's "My calendars" card (corpus/wiki/features.md "Calendars"):
- * each calendar with its show/hide checkbox and a ⋮ menu to rename, recolour
- * or delete it, and a "+" to make a new one. Every change shows at once
- * (data/calendars.ts) and is undone, with a toast, when the server refuses.
- */
 export function CalendarList() {
   const { calendars, status, create, update, remove, refresh } = useCalendars();
   const [creating, setCreating] = useState(false);
@@ -41,11 +34,9 @@ export function CalendarList() {
   const deleteCalendar = async (calendar: Calendar) => {
     try {
       await remove(calendar.id);
-      // Its events went with it: views showing them fetch again.
       notifyOccurrencesChanged();
       showToast(`"${calendar.name}" deleted`);
     } catch (error) {
-      // The server refuses the last calendar (409 conflict): the same words as the disabled Delete.
       const isLast = isApiError(error) && (error.code === "conflict" || error.status === 409);
       showToast(isLast ? LAST_CALENDAR_REASON : reason(error, "Couldn't delete the calendar. Try again."), {
         type: "error",
@@ -104,13 +95,11 @@ export function CalendarList() {
 }
 
 interface NewCalendarDialogProps {
-  /** The colours the user's calendars already have: the form starts on the next one. */
   usedColors: readonly CalendarColor[];
   onCreate: (body: CalendarCreate) => Promise<void>;
   onClose: () => void;
 }
 
-/** "+": a name and a colour. Mounted means open, so each opening starts fresh. */
 function NewCalendarDialog({ usedColors, onCreate, onClose }: NewCalendarDialogProps) {
   const formId = useId();
   const [name, setName] = useState("");

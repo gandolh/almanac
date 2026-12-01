@@ -22,7 +22,6 @@ function record(fields: Partial<EventRecord> & Pick<EventRecord, "id" | "title" 
   };
 }
 
-/** The standup: weekdays at 09:30 in Bucharest, one deleted occurrence and one moved. */
 const SERIES = record({
   id: 3,
   title: "Team standup",
@@ -81,7 +80,6 @@ const ALL_DAY_EXCEPTION = record({
 
 const unfold = (text: string) => text.replace(/\r\n[ \t]/g, "");
 
-/** The `VEVENT`s, unfolded, as arrays of lines. */
 function vevents(text: string): string[][] {
   const lines = unfold(text).split("\r\n");
   const found: string[][] = [];
@@ -105,7 +103,6 @@ describe("feedCalendar", () => {
     expect(text.endsWith("END:VCALENDAR\r\n")).toBe(true);
     expect(text.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
     for (const line of text.split("\r\n")) expect(Buffer.byteLength(line, "utf8")).toBeLessThanOrEqual(75);
-    // The display zone, and no other: the only timed series is in it, and an all-day series has no zone.
     expect(unfold(text).match(/^TZID:.*$/gm)).toEqual(["TZID:Europe/Bucharest"]);
     expect(text).toContain("X-WR-TIMEZONE:Europe/Bucharest\r\n");
     expect(text).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT1H\r\n");
@@ -148,7 +145,6 @@ describe("feedCalendar", () => {
       "DTEND;TZID=Europe/Bucharest:20261005T100000",
       "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
       "EXDATE;TZID=Europe/Bucharest:20261022T093000",
-      // After the clocks go back, 09:30 in Bucharest is 07:30 UTC.
       "EXDATE;TZID=Europe/Bucharest:20261029T093000",
       "DTSTAMP:20261002T093000Z",
       "CREATED:20261001T080000Z",
@@ -187,7 +183,6 @@ describe("feedCalendar", () => {
     expect(feed([...rows].reverse())).toBe(feed(rows));
     const renamed: EventRecord = { ...ONE_OFF, title: "Renamed", updatedAt: "2026-11-01T00:00:00.000Z" };
     expect(uidOf(renamed)).toBe(uidOf(ONE_OFF));
-    // An id SQLite hands out again after the newest row went is another event.
     expect(uidOf({ ...ONE_OFF, createdAt: "2026-11-01T00:00:00.000Z" })).not.toBe(uidOf(ONE_OFF));
   });
 

@@ -23,7 +23,6 @@ describe("the reminder timer", () => {
     expect(tick).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(tick).toHaveBeenCalledTimes(1);
-    // Still running a minute later: that tick is skipped.
     await vi.advanceTimersByTimeAsync(TICK_MS);
     expect(tick).toHaveBeenCalledTimes(1);
     release();

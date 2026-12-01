@@ -1,9 +1,3 @@
-/**
- * The text layer of an iCalendar file (RFC 5545 section 3): escaping a TEXT
- * value, folding a content line at 75 octets, and joining lines with CRLF.
- * Pure: the components are `calendar.ts`'s.
- */
-
 /** The longest a content line may be, in octets, before its line break (RFC 5545 3.1). */
 export const MAX_LINE_OCTETS = 75;
 
@@ -54,7 +48,6 @@ export function foldLine(line: string): string {
   return folded;
 }
 
-/** Unfolded content lines as the file: each folded, each ended by CRLF. */
 export function joinLines(lines: readonly string[]): string {
   return lines.map((line) => `${foldLine(line)}\r\n`).join("");
 }

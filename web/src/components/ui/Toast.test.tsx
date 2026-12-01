@@ -29,7 +29,6 @@ describe("Toast", () => {
     show("Calendar deleted");
     expect(await screen.findByText("Calendar deleted")).toBeTruthy();
     await waitFor(() => expect(screen.queryByText("Event deleted")).toBeNull());
-    // Each toast is a dialog; its Dismiss button is out of the accessibility tree until F6 reaches the region.
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(screen.getAllByLabelText("Dismiss")).toHaveLength(1);
   });
@@ -60,7 +59,6 @@ describe("Toast", () => {
     show("Couldn't save", { type: "error", duration: 30 });
     await screen.findAllByText("Couldn't save");
     await new Promise((resolve) => setTimeout(resolve, 200));
-    // A high-priority toast is announced through a second, hidden copy.
     expect(screen.getAllByText("Couldn't save").length).toBeGreaterThan(0);
   });
 });

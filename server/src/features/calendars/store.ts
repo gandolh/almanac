@@ -10,35 +10,15 @@ import {
 import type { Db } from "../../db/open.js";
 import { ApiError } from "../../lib/api-error.js";
 
-/**
- * The calendars store: the only module that runs SQL on `calendars`. Every
- * method is scoped by the user: another user's id is the same as no such
- * calendar.
- *
- * Inputs are already parsed with the shared schemas; the store applies the
- * defaults and sets the position and the times.
- */
 export interface CalendarStore {
-  /** The user's calendars, by position. */
   list(userId: string): Calendar[];
   get(userId: string, id: number): Calendar | undefined;
-  /** Goes last. Left out, the colour is the first one the user's calendars don't have. */
   create(userId: string, input: CalendarCreate): Calendar;
-  /** `undefined` when the user has no such calendar. */
   update(userId: string, id: number, patch: CalendarPatch): Calendar | undefined;
-  /**
-   * `false` when the user has no such calendar. Its events go with it
-   * (cascade), exceptions of its series in other calendars included: the
-   * route goes through `removeCalendar` (`features/events/service.ts`), which
-   * detaches those first. Throws a `conflict` `ApiError` for the user's last
-   * calendar: a user always has one to put events on.
-   */
   remove(userId: string, id: number): boolean;
-  /** Creates "Personal" in blue when the user has no calendar (a new user). True when it did. */
   ensureDefault(userId: string): boolean;
 }
 
-/** A `calendars` row as the selects return it: camelCase aliases, `visible` still 0/1. */
 type CalendarRow = Omit<Calendar, "visible" | "color"> & { visible: number; color: string };
 
 const SELECT = `
@@ -72,7 +52,6 @@ export function createCalendarStore(db: Db, now: () => Date = () => new Date()):
     return row && toCalendar(row);
   }
 
-  /** `get` for a row that was just written in the same transaction. */
   function reread(userId: string, id: number): Calendar {
     const calendar = get(userId, id);
     if (!calendar) throw new Error(`Calendar ${id} vanished inside its own transaction.`);

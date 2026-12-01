@@ -1,7 +1,6 @@
 import { expect, SCREENS, stubApi, test } from "./fixtures";
 import { focusRing, OPEN } from "./helpers";
 
-/** Tab from the top of the page, up to `stops` times, and say which stops show no ring. */
 async function ringless(page: import("@playwright/test").Page, stops: number): Promise<string[]> {
   const missing: string[] = [];
   for (let stop = 0; stop < stops; stop += 1) {

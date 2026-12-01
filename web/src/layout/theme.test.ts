@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-/** A `matchMedia` whose "(prefers-color-scheme: dark)" answer the test can change. */
 function mockSystem(initiallyDark: boolean) {
   let dark = initiallyDark;
   const listeners = new Set<() => void>();
@@ -34,7 +33,6 @@ function page() {
   };
 }
 
-/** A fresh copy of the module, which reads the stored choice when it loads, as a page load does. */
 async function load() {
   vi.resetModules();
   return import("./theme");
@@ -140,7 +138,6 @@ describe("the colours", () => {
     const html = readFileSync(resolve(here, "../../index.html"), "utf8").toLowerCase();
     expect(html).toContain(`<meta name="theme-color" content="${THEME_COLORS.light}"`);
     expect(html).toContain(`dark ? "${THEME_COLORS.dark}" : "${THEME_COLORS.light}"`);
-    // The same key as the store's.
     const { THEME_KEY } = await load();
     expect(html).toContain(`getitem("${THEME_KEY}")`);
   });

@@ -6,7 +6,6 @@ const PHONES = [
   { width: 360, height: 800 },
 ] as const;
 
-/** Whether the page is wider than the window: a horizontal scroll bar. */
 async function overflow(page: import("@playwright/test").Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }

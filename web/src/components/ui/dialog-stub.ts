@@ -1,21 +1,11 @@
 import { createElement, type ReactNode } from "react";
 
-/**
- * Base UI's `Dialog` for the static-markup tests. Its portal waits for a DOM
- * node, so `renderToStaticMarkup` sees nothing of an open dialog; this one
- * renders the parts in place, so a test can read what the dialog holds. The
- * behaviour (focus, Esc, the backdrop) is Base UI's and is checked in the
- * browser. A test file that renders a dialog says:
- *
- *   vi.mock("@base-ui/react/dialog", () => import("../components/ui/dialog-stub"));
- */
 interface PartProps {
   children?: ReactNode;
   className?: string;
   [prop: string]: unknown;
 }
 
-/** The attributes worth seeing in markup: the class, ids, `aria-*`, `data-*`. Callbacks and refs are Base UI's. */
 function attributes({ className, ...rest }: PartProps): Record<string, unknown> {
   const kept = Object.entries(rest).filter(
     ([name, value]) =>
@@ -38,7 +28,6 @@ export const Dialog = {
   Close: part("button", { type: "button" }),
 };
 
-/** The same parts for `@base-ui/react/alert-dialog`: `vi.mock("@base-ui/react/alert-dialog", () => import("../components/ui/dialog-stub"))`. */
 export const AlertDialog = {
   ...Dialog,
   Popup: part("div", { role: "alertdialog" }),

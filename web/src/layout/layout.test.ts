@@ -192,9 +192,7 @@ describe("MiniMonth", () => {
     expect(html).toContain(">November 2026</h2>");
     expect(html).toContain('aria-label="Previous month"');
     expect(html).toContain('aria-label="Next month"');
-    // Monday first.
     expect(html.indexOf('abbr="Monday"')).toBeLessThan(html.indexOf('abbr="Sunday"'));
-    // The shown date is marked; today (in October) is still drawn, as a day of the month before.
     expect(html).toMatch(/data-date="2026-11-03"[^>]*data-selected="true"/);
     expect(html).toMatch(/data-date="2026-10-26"[^>]*data-outside="true"/);
   });

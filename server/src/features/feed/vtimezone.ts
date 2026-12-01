@@ -1,36 +1,14 @@
 import { Temporal } from "temporal-polyfill";
 
-/**
- * A `VTIMEZONE` for an IANA zone, from the runtime's own zone data (Temporal's
- * transitions), so the feed never carries a table of its own to go stale.
- *
- * RFC 5545 wants one for every `TZID` a feed uses. Calendar apps that know the
- * IANA name (Android's, Google's, Apple's, Thunderbird's) use their own data
- * for it; this is for the rest, and for validators. The shape is the one
- * Google Calendar exports: the zone's current rules as a yearly `RRULE` per
- * change ("the last Sunday of March at 03:00"), started in 1970.
- *
- * The rules are read from `year`'s transitions and checked against the next
- * few years. A zone whose changes follow no weekday rule (one that moves with
- * a lunar calendar) gets its transitions listed one by one instead, from the
- * year before `year` to ten years after. A zone without summer time gets one
- * `STANDARD` observance.
- */
-
-/** How many years after `year` a derived rule must predict before it is trusted. */
 const YEARS_CHECKED = 4;
 
-/** How far the listed transitions reach, for a zone without a weekday rule. */
 const YEARS_LISTED_BEFORE = 1;
 const YEARS_LISTED_AFTER = 10;
 
 const WEEKDAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const;
 
-/** One change of offset, as an observance needs it. */
 interface Change {
-  /** `DAYLIGHT` when the offset grows, `STANDARD` when it shrinks. */
   kind: "DAYLIGHT" | "STANDARD";
-  /** The wall-clock time the change happens at, read in the offset before it. */
   at: Temporal.PlainDateTime;
   from: number;
   to: number;
@@ -38,12 +16,10 @@ interface Change {
 
 const pad = (value: number, width = 2) => String(value).padStart(width, "0");
 
-/** `19700329T030000`: a wall-clock time with no zone. */
 export function formatLocal(at: Temporal.PlainDateTime): string {
   return `${pad(at.year, 4)}${pad(at.month)}${pad(at.day)}T${pad(at.hour)}${pad(at.minute)}${pad(at.second)}`;
 }
 
-/** An offset in nanoseconds as `+0200`, with seconds only when it has them. */
 export function formatOffset(nanoseconds: number): string {
   const total = Math.round(nanoseconds / 1e9);
   const sign = total < 0 ? "-" : "+";
@@ -52,7 +28,6 @@ export function formatOffset(nanoseconds: number): string {
   return `${sign}${pad(Math.floor(abs / 3600))}${pad(Math.floor(abs / 60) % 60)}${seconds === 0 ? "" : pad(seconds)}`;
 }
 
-/** The changes of offset in the zone during `year` (by the zone's own calendar), in order. */
 function changesIn(tzid: string, year: number): Change[] {
   let at = Temporal.ZonedDateTime.from({ year, month: 1, day: 1, timeZone: tzid });
   const end = at.add({ years: 1 });
@@ -74,7 +49,6 @@ function changesIn(tzid: string, year: number): Change[] {
   }
 }
 
-/** A yearly rule for a change: its month and its weekday counted from the start of the month, or `-1` for the last. */
 interface YearlyRule {
   month: number;
   week: number;
@@ -87,7 +61,6 @@ function ruleOf(change: Change): YearlyRule {
   return { month: at.month, week: last ? -1 : Math.ceil(at.day / 7), weekday: WEEKDAYS[at.dayOfWeek - 1] ?? "SU" };
 }
 
-/** The date the rule falls on in `year`. */
 function dateOf(rule: YearlyRule, year: number): Temporal.PlainDate {
   const weekday = WEEKDAYS.indexOf(rule.weekday) + 1;
   if (rule.week === -1) {
@@ -100,7 +73,6 @@ function dateOf(rule: YearlyRule, year: number): Temporal.PlainDate {
   return first.add({ days: ((weekday - first.dayOfWeek + 7) % 7) + 7 * (rule.week - 1) });
 }
 
-/** Whether `rules` (one per change in the reference year) give exactly `year`'s changes. */
 function predicts(rules: readonly YearlyRule[], reference: readonly Change[], actual: readonly Change[]): boolean {
   if (actual.length !== reference.length) return false;
   return actual.every((change, index) => {
@@ -116,12 +88,10 @@ function predicts(rules: readonly YearlyRule[], reference: readonly Change[], ac
   });
 }
 
-/** The observance lines for a change, without `BEGIN` and `END`. */
 function offsets(change: Pick<Change, "from" | "to">): string[] {
   return [`TZOFFSETFROM:${formatOffset(change.from)}`, `TZOFFSETTO:${formatOffset(change.to)}`];
 }
 
-/** The `VTIMEZONE` for `tzid`, as unfolded content lines, its rules read from `year`. */
 export function vtimezoneLines(tzid: string, year: number): string[] {
   const lines = ["BEGIN:VTIMEZONE", `TZID:${tzid}`, `X-LIC-LOCATION:${tzid}`];
   const reference = changesIn(tzid, year);
@@ -157,12 +127,10 @@ export function vtimezoneLines(tzid: string, year: number): string[] {
       );
     });
   } else {
-    // Each change on its own: no rule would reproduce them.
     const listed: Change[] = [];
     for (let y = year - YEARS_LISTED_BEFORE; y <= year + YEARS_LISTED_AFTER; y++) listed.push(...changesIn(tzid, y));
     const first = listed[0];
     if (first !== undefined) {
-      // What held before the first listed change, so times before it have an offset too.
       lines.push(
         "BEGIN:STANDARD",
         "DTSTART:19700101T000000",

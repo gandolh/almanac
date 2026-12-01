@@ -20,24 +20,13 @@ import { occurrencesOn } from "../year/days";
 import { DayRows } from "./DayRows";
 
 export interface WeekAgendaProps {
-  /** The date the week view is on: the chosen day. */
   date: Temporal.PlainDate;
   today: Temporal.PlainDate;
-  /** A chip was tapped: the week view on that day. */
   onNavigate: (view: View, date: Temporal.PlainDate) => void;
 }
 
-/** The most ticks a chip draws; the rest are in the agenda below. */
 const TICKS_MAX = 6;
 
-/**
- * The phone's week: a sticky strip of seven day chips (the weekday, the date
- * and a tick in the calendar's colour for each event), and under it one card
- * per day of the week, so the screen answers "what's on this week" without a
- * tap. The chosen day is the address's date; tapping a chip moves the address
- * to that day and the agenda scrolls to its card. A row opens the event's
- * details as a bottom sheet. The time grid stays in the Day view.
- */
 export function WeekAgenda({ date, today, onNavigate }: WeekAgendaProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
@@ -50,7 +39,6 @@ export function WeekAgenda({ date, today, onNavigate }: WeekAgendaProps) {
   const stripRef = useRef<HTMLDivElement>(null);
   const scrolled = useRef<string | null>(null);
 
-  // The agenda opens on the chosen day, and again when the answer arrives (days above it grow then).
   const chosenKey = dateKey(date);
   useEffect(() => {
     const stamp = `${chosenKey}/${status === "ready" ? "ready" : "wait"}`;

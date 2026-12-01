@@ -69,7 +69,6 @@ describe("vtimezoneLines", () => {
   it("lists the changes one by one in a zone no weekday rule fits", () => {
     const lines = vtimezoneLines("Asia/Jerusalem", 2026);
     expect(lines.some((line) => line.startsWith("RRULE"))).toBe(false);
-    // The offset before the first listed change, then two changes a year for the twelve years listed.
     expect(lines.filter((line) => line === "BEGIN:DAYLIGHT").length).toBeGreaterThanOrEqual(12);
     expect(lines.at(-1)).toBe("END:VTIMEZONE");
   });

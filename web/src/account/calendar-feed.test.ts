@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarFeedPanel, FEED_MESSAGES, sinceText, type CalendarFeedPanelProps } from "./CalendarFeed";
 
-// Base UI's dialog portal needs a DOM; this renders the dialog in place.
 vi.mock("@base-ui/react/dialog", () => import("../components/ui/dialog-stub"));
 
 const LINK = "http://localhost:5177/almanac-api/api/feed/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/almanac.ics";
@@ -11,7 +10,6 @@ const LINK = "http://localhost:5177/almanac-api/api/feed/AAAAAAAAAAAAAAAAAAAAAAA
 const panel = (props: Omit<CalendarFeedPanelProps, "timeZone">) =>
   renderToStaticMarkup(createElement(CalendarFeedPanel, { timeZone: "Europe/Bucharest", ...props }));
 
-/** The markup's text, tags dropped and entities as they read. */
 const text = (html: string) =>
   html
     .replace(/<[^>]+>/g, " ")
@@ -61,7 +59,6 @@ describe("the Calendar feed dialog", () => {
 
 describe("sinceText", () => {
   it("dates the link in the display time zone", () => {
-    // 22:30 UTC on the 13th is already 00:30 on the 14th in Bucharest (UTC+2 in November).
     expect(sinceText("2026-11-13T22:30:00.000Z", "Europe/Bucharest")).toBe("On since 14 Nov 2026.");
     expect(sinceText("2026-11-13T22:30:00.000Z", "UTC")).toBe("On since 13 Nov 2026.");
     expect(sinceText(null, "UTC")).toBe("On.");

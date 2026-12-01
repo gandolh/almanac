@@ -15,7 +15,6 @@ function addUser(name: string): string {
   return `id-${name}`;
 }
 
-// Made-up endpoints and keys, shaped like a browser's.
 const sub = (n: number, keys = "a") => ({
   endpoint: `https://fcm.googleapis.com/fcm/send/${n}`,
   p256dh: `p-${keys}`,

@@ -60,7 +60,6 @@ describe("occurrence keys", () => {
 
 describe("dates", () => {
   it("reads the date an instant falls on in a zone", () => {
-    // 22:30 UTC is already the next day in Bucharest (UTC+3 in summer).
     expect(dateInZone(at("2026-10-15T22:30:00Z"), "Europe/Bucharest")).toBe("2026-10-16");
     expect(dateInZone(at("2026-10-15T22:30:00Z"), "UTC")).toBe("2026-10-15");
     expect(dateInZone(at("2026-10-16T03:00:00Z"), "America/New_York")).toBe("2026-10-15");
@@ -104,7 +103,6 @@ describe("allDayRange", () => {
   });
 
   it("follows the zone's offset across the end of summer time (25 October 2026)", () => {
-    // The week of 19 October, Monday to Monday, local midnights: +03:00 then +02:00.
     expect(allDayRange(at("2026-10-18T21:00:00Z"), at("2026-10-25T22:00:00Z"), zone)).toEqual({
       start: "2026-10-19",
       end: "2026-10-26",

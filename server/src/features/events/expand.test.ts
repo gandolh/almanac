@@ -16,7 +16,6 @@ import {
 
 const ZONE = "Europe/Bucharest";
 
-/** A stored series as the store would give it back, `repeat` turned into its rule from `start`. */
 function series(start: string, end: string, repeat: Repeat, fields: Partial<EventRecord> = {}): SeriesRecord {
   const allDay = !start.includes("T");
   const tzid = fields.tzid ?? ZONE;
@@ -46,7 +45,6 @@ function range(fromIso: string, toIso: string, zone = ZONE): EventRange {
   return { from, to, dates: allDayRange(from, to, zone) };
 }
 
-/** October 2026 in Bucharest. */
 const OCTOBER = range("2026-10-01T00:00:00+03:00", "2026-11-01T00:00:00+02:00");
 const never = { type: "never" } as const;
 const starts = (list: { start: string }[]) => list.map((occurrence) => occurrence.start);
@@ -161,7 +159,6 @@ describe("expandSeries: time zones", () => {
   });
 
   it("keeps the length on the wall clock: a 23:00-08:00 night stays 23:00-08:00 when the clocks go back", () => {
-    // 23:00 to 08:00 in Bucharest, nine hours on most nights and ten on 24-25 October.
     const night = series("2026-10-22T20:00:00Z", "2026-10-23T05:00:00Z", { freq: "daily", end: never });
     const found = expandSeries(night, [], range("2026-10-24T00:00:00+03:00", "2026-10-26T00:00:00+02:00"));
     expect(found.map(({ start, end }) => [start, end])).toEqual([
@@ -172,7 +169,6 @@ describe("expandSeries: time zones", () => {
   });
 
   it("follows the series' own zone, not the display zone", () => {
-    // 10:00 in New York, which leaves summer time a week after Bucharest.
     const weekly = series(
       "2026-10-19T14:00:00Z",
       "2026-10-19T15:00:00Z",
@@ -188,7 +184,6 @@ describe("expandSeries: time zones", () => {
   });
 
   it("skips a time the clocks jump over, as RFC 5545 says", () => {
-    // 03:30 does not happen in Bucharest on 29 March 2026.
     const early = series("2026-03-27T01:30:00Z", "2026-03-27T02:00:00Z", { freq: "daily", end: never });
     expect(starts(expandSeries(early, [], range("2026-03-27T00:00:00Z", "2026-03-31T00:00:00Z")))).toEqual([
       "2026-03-27T01:30:00Z",
@@ -200,7 +195,6 @@ describe("expandSeries: time zones", () => {
 
 describe("expandSeries: ends, deletions and exceptions", () => {
   it("ends after a date, every occurrence on that date included", () => {
-    // 23:30 local is already the next day in UTC.
     const late = series("2026-10-16T20:30:00Z", "2026-10-16T21:00:00Z", {
       freq: "daily",
       end: { type: "until", date: "2026-10-20" },
@@ -252,21 +246,17 @@ describe("expandSeries: ends, deletions and exceptions", () => {
   });
 
   it("takes an occurrence that started before the range and is still going", () => {
-    // 22:00 to 02:00 in Bucharest, asked for 17 October from midnight.
     const night = series("2026-10-15T19:00:00Z", "2026-10-15T23:00:00Z", { freq: "daily", end: never });
     const day = range("2026-10-17T00:00:00+03:00", "2026-10-18T00:00:00+03:00");
     expect(starts(expandSeries(night, [], day))).toEqual(["2026-10-16T19:00:00Z", "2026-10-17T19:00:00Z"]);
-    // One that ends exactly at the start of the range is not in it.
     const evening = series("2026-10-15T18:00:00Z", "2026-10-15T21:00:00Z", { freq: "daily", end: never });
     expect(starts(expandSeries(evening, [], day))).toEqual(["2026-10-17T18:00:00Z"]);
   });
 
   it("matches all-day occurrences on the range's dates in the display time zone", () => {
-    // Friday and Saturday, every week.
     const weekend = series("2026-10-02", "2026-10-04", { freq: "weekly", end: never });
     const saturday = range("2026-10-17T00:00:00+03:00", "2026-10-18T00:00:00+03:00");
     expect(starts(expandSeries(weekend, [], saturday))).toEqual(["2026-10-16"]);
-    // The same instants are 16 Oct 21:00 to 17 Oct 21:00 in UTC: Friday and Saturday.
     const inUtc = range("2026-10-17T00:00:00+03:00", "2026-10-18T00:00:00+03:00", "UTC");
     expect(starts(expandSeries(weekend, [], inUtc))).toEqual(["2026-10-16"]);
     const sunday = range("2026-10-18T00:00:00+03:00", "2026-10-19T00:00:00+03:00");
@@ -274,7 +264,6 @@ describe("expandSeries: ends, deletions and exceptions", () => {
   });
 
   it("stops at the cap for a rule that would run away", () => {
-    // Every day, each lasting three years: every one of them overlaps a year's range.
     const endless = series("2020-01-01", "2023-01-01", { freq: "daily", end: never });
     const found = expandSeries(endless, [], range("2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z"));
     expect(found).toHaveLength(MAX_OCCURRENCES_PER_SERIES);
@@ -327,7 +316,6 @@ describe("rule helpers", () => {
   });
 
   it("moves a start forward to the first day the rule repeats on", () => {
-    // Friday 16 October, weekly on Monday.
     const timing = {
       allDay: false,
       start: "2026-10-16T07:00:00Z",
@@ -349,7 +337,6 @@ describe("searchOccurrence", () => {
   it("answers the next occurrence that has not ended", () => {
     const weekly = series("2026-10-05T07:00:00Z", "2026-10-05T08:00:00Z", { freq: "weekly", end: never });
     expect(searchOccurrence(weekly, [], now, today)?.start).toBe("2026-10-26T08:00:00Z");
-    // One going on now is the next.
     const long = series("2026-10-05T07:00:00Z", "2026-10-05T17:00:00Z", { freq: "daily", end: never });
     expect(searchOccurrence(long, [], now, today)?.start).toBe("2026-10-21T07:00:00Z");
   });

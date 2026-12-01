@@ -2,23 +2,13 @@ import type { FeedState } from "@almanac/shared";
 import type { Db } from "../../db/open.js";
 import { hashFeedToken, sameFeedTokenHash } from "./token.js";
 
-/**
- * The feed store: the only module that runs SQL on `feed_tokens`. A user has
- * one row while their feed is on, holding the hash of the secret in its link;
- * the secret itself is never stored, so it can't be read back.
- */
 export interface FeedTokenStore {
-  /** Whether the user's feed is on, and since its link was made (turned on, or given a new link). */
   state(userId: string): FeedState;
-  /** Keeps `token`'s hash as the user's one link, replacing any earlier one. Answers when. */
   replace(userId: string, token: string): string;
-  /** Turns the user's feed off: the link stops working. `false` when it was off already. */
   remove(userId: string): boolean;
-  /** The user whose link holds `token`, or `undefined` for a token no feed has. */
   userFor(token: string): string | undefined;
 }
 
-/** A hash no token has, compared against when nothing matched, so a miss costs what a hit does. */
 const NO_HASH = "0".repeat(64);
 
 export function createFeedTokenStore(db: Db, now: () => Date = () => new Date()): FeedTokenStore {
@@ -47,7 +37,6 @@ export function createFeedTokenStore(db: Db, now: () => Date = () => new Date())
     userFor(token) {
       const presented = hashFeedToken(token);
       const row = byHash.get(presented);
-      // The index finds the row by the hash, never by the secret; the stored hash is then compared in constant time.
       const same = sameFeedTokenHash(row?.tokenHash ?? NO_HASH, presented);
       return row !== undefined && same ? row.userId : undefined;
     },

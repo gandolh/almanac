@@ -15,24 +15,12 @@ import {
   subscriptionBody,
 } from "../push/subscription";
 
-/**
- * The account menu's "Notifications": a switch that turns
- * notifications on in this browser, a "Send a test" button, and plain words
- * for every state the browser or the server can be in. Permission is asked
- * when the switch is turned on, never when the dialog opens. Turning it on
- * subscribes this browser and saves the subscription on the server; turning
- * it off unsubscribes and deletes it there. Copied from Satchel's
- * (`satchel/web/src/settings/Notifications.tsx`).
- */
-
-/** What the dialog shows. `ready` is the only state with a switch. */
 export type NotificationsView =
   | { kind: "loading" }
   | { kind: "ios-home-screen" }
   | { kind: "ios-update" }
   | { kind: "unsupported" }
   | { kind: "server-off" }
-  /** Couldn't check (a network error, say); worth another try. */
   | { kind: "check-failed" }
   | { kind: "ready"; on: boolean; permission: NotificationPermission; publicKey: string; ios: boolean };
 
@@ -48,7 +36,6 @@ export const MESSAGES = {
   off: "Off in this browser.",
 } as const;
 
-/** How to undo a "Block", where the browser keeps it. */
 export function blockedHelp(ios: boolean): string {
   return ios
     ? "Notifications are blocked for Almanac. Allow them in the iPhone's Settings, Notifications, Almanac, then come back here."
@@ -58,16 +45,13 @@ export function blockedHelp(ios: boolean): string {
 export interface NotificationsPanelProps {
   view: NotificationsView;
   busy?: boolean;
-  /** A failure, shown as an alert. */
   error?: string | null;
-  /** A quieter line: the test went out, or the permission prompt was dismissed. */
   note?: string | null;
   onToggle?: (on: boolean) => void;
   onTest?: () => void;
   onRetry?: () => void;
 }
 
-/** The dialog's body, without the browser: `NotificationsDialog` feeds it. */
 export function NotificationsPanel({
   view,
   busy = false,
@@ -139,7 +123,6 @@ export function NotificationsPanel({
   );
 }
 
-/** Works out the dialog's state from this device, the browser and the server. */
 async function loadView(): Promise<NotificationsView> {
   const env = readEnvironment();
   const support = pushSupport(env);
@@ -162,8 +145,6 @@ async function loadView(): Promise<NotificationsView> {
     subscription !== null &&
     sameKey(subscription.options.applicationServerKey, base64UrlToBytes(publicKey));
   if (on) {
-    // Save it again: the server gives it to whoever is signed in now (a shared
-    // browser that changed users) and learns it back if it lost it.
     const body = subscriptionBody(subscription.toJSON());
     if (body) savePushSubscription(body).catch(() => undefined);
   }
@@ -182,7 +163,6 @@ export interface NotificationsDialogProps {
   onClose(): void;
 }
 
-/** Closed, it renders nothing; each opening checks the browser and the server afresh. */
 export function NotificationsDialog({ open, onClose }: NotificationsDialogProps) {
   return (
     <Dialog
@@ -216,7 +196,6 @@ function Notifications() {
           if (live) setView(next);
         },
         (failure: unknown) => {
-          // A failed re-check leaves a working switch as it was; a signed-out session shows the login page anyway.
           if (live && !isApiError(failure, "signed_out")) {
             setView((current) => (current.kind === "ready" ? current : { kind: "check-failed" }));
           }
@@ -224,7 +203,6 @@ function Notifications() {
       );
     };
     check();
-    // Back from the browser's settings (a block lifted, say): look again.
     const onVisible = () => {
       if (document.visibilityState === "visible") check();
     };
@@ -254,7 +232,6 @@ function Notifications() {
   }
 
   const turnOn = async () => {
-    // First, before any other await: a browser shows the permission prompt only during the press.
     const asked =
       Notification.permission === "granted" ? Promise.resolve("granted" as const) : Notification.requestPermission();
     start();
@@ -277,7 +254,6 @@ function Notifications() {
       try {
         await savePushSubscription(body);
       } catch (failure) {
-        // The server doesn't have it, so nothing would arrive: don't leave it half on.
         await subscription.unsubscribe().catch(() => undefined);
         throw failure;
       }

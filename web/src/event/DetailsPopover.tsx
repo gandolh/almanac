@@ -16,31 +16,17 @@ import { linkify } from "./linkify";
 import { whenLines } from "./occurrence-text";
 import { ICON_BUTTON } from "../components/looks";
 
-/**
- * What a click on an event shows: its calendar's mark beside the title and
- * a close button; the date, then the time on its own line, and how it
- * repeats; its reminder, location, notes (links clickable) and calendar as
- * labelled rows; then Delete (a danger button) and Edit (outlined). Esc or a
- * press outside closes it. On the desktop it is a popover beside the event;
- * on a phone the same card is a bottom sheet with 48 px buttons.
- */
-
-/** The details' icons: 20 px, in the 32 px column the rows keep for them. */
 const ICON = 20;
 
-/** A row of the details: the icon in a fixed column, a small label over the value. */
 const ROW_CLASS = "grid grid-cols-[20px_minmax(0,1fr)] items-start gap-3 text-muted";
-/** Links in a location or in notes underline a little further out than the page's default. */
 const TEXT_CLASS = "text-body leading-5 wrap-anywhere text-ink [&_a]:underline-offset-2";
 
 export interface DetailsPopoverProps {
   occurrence: Occurrence;
-  /** The event's element in the view (or a rectangle); the popover sits beside it. */
   anchor: Element | DOMRect;
   onClose: () => void;
 }
 
-/** The popover; render it to show it. Edit opens the event form; Delete deletes, asking the scope for a series, and says how it went in a toast. */
 export function DetailsPopover({ occurrence, anchor, onClose }: DetailsPopoverProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
@@ -60,7 +46,6 @@ export function DetailsPopover({ occurrence, anchor, onClose }: DetailsPopoverPr
         editor.openEdit(occurrence);
       }}
       onDelete={() => {
-        // The details close first; the scope question, if any, comes on its own.
         onClose();
         void deleteOccurrence(occurrence).then((result) => {
           if (result.outcome === "deleted") showToast("Event deleted");
@@ -86,18 +71,15 @@ export function DetailsPopover({ occurrence, anchor, onClose }: DetailsPopoverPr
 
 export interface EventDetailsProps {
   occurrence: Occurrence;
-  /** Its calendar, or `null` while the calendars load. */
   calendar: Calendar | null;
   timeZone: string;
   titleId: string;
-  /** The phone's sheet: 48 px buttons. */
   phone?: boolean;
   onEdit: () => void;
   onDelete: () => void;
   onClose: () => void;
 }
 
-/** The popover's contents, without the popover (for tests). */
 export function EventDetails({
   occurrence,
   calendar,
@@ -116,7 +98,6 @@ export function EventDetails({
   const when = whenLines(occurrence, timeZone);
   const swatch = calendar ? ({ "--calendar-color": calendarColor(calendar) } as CSSProperties) : undefined;
   return (
-    // Focus lands on the details, not on a button.
     <div className="flex flex-col gap-3 pt-2 pb-1 focus:outline-none md:p-4 md:pb-3" tabIndex={-1} data-autofocus="">
       <div className="flex items-center gap-2.5">
         <span

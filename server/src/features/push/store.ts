@@ -1,7 +1,6 @@
 import { PUSH_SUBSCRIPTIONS_PER_USER } from "@almanac/shared";
 import type { Db } from "../../db/open.js";
 
-/** A browser's push subscription: where to send, and the keys to encrypt with. */
 export interface PushSubscriptionKeys {
   endpoint: string;
   p256dh: string;
@@ -10,33 +9,15 @@ export interface PushSubscriptionKeys {
 
 export interface StoredPushSubscription extends PushSubscriptionKeys {
   createdAt: string;
-  /** When a push to it last went through; null until one has. */
   lastSuccessAt: string | null;
 }
 
-/**
- * The push subscriptions store: the only module that runs SQL on
- * `push_subscriptions`. A subscription is keyed by its endpoint, which is one
- * browser's, and belongs to the user who saved it last.
- */
 export interface PushSubscriptionStore {
-  /**
-   * Saves this browser's subscription for `userId`. An endpoint already stored
-   * goes to `userId` with the new keys, whoever had it: the browser knows its
-   * own subscription best, and a browser someone else signed in on must stop
-   * getting the first user's reminders. Moving from another user, it counts as
-   * `userId`'s newest. Past `PUSH_SUBSCRIPTIONS_PER_USER`, the oldest go.
-   */
   save(userId: string, subscription: PushSubscriptionKeys): void;
-  /** Deletes the endpoint only if `userId` holds it. True when a row went. */
   remove(userId: string, endpoint: string): boolean;
-  /** The user's subscriptions, oldest first. */
   list(userId: string): StoredPushSubscription[];
-  /** Every user with at least one subscription (the reminders look at them only). */
   userIds(): string[];
-  /** The push service says the endpoint is gone for good (404 or 410): delete it, whoever held it. */
   forget(endpoint: string): void;
-  /** A push to the endpoint went through: note when. */
   markDelivered(endpoint: string): void;
 }
 
@@ -76,10 +57,8 @@ export function createPushSubscriptionStore(db: Db, now: () => Date = () => new 
   const save = db.transaction((userId: string, { endpoint, p256dh, auth }: PushSubscriptionKeys) => {
     const holder = holderOf.get(endpoint)?.userId;
     if (holder === userId) {
-      // The same browser and user again: new keys, same place in line.
       rekeyRow.run({ endpoint, p256dh, auth });
     } else {
-      // New here, or moving from another user: a fresh row, so it is this user's newest and the trim keeps it.
       if (holder !== undefined) deleteAny.run(endpoint);
       insertRow.run({ userId, endpoint, p256dh, auth, at: now().toISOString() });
     }

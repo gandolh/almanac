@@ -2,23 +2,7 @@ import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import type { KeyboardEvent, ReactNode } from "react";
 
-/**
- * A row of toggle buttons on Base UI's `ToggleGroup`: one Tab stop for the
- * group, the arrow keys (and Home and End) move focus between the items
- * without pressing them, and Space, Enter or a click presses. ↑ and ↓ move
- * like ← and → do, for a group wrapped over two rows.
- *
- * - `multiple`: any number are pressed, `value` and `onValueChange` hold
- *   the list (the weekdays of "Custom days…").
- * - Single, the default, is the guarded group (base-ui rule 16) for a picker
- *   that saves on each choice: one item is always pressed, and pressing the
- *   pressed one again reports `value` again rather than clearing it, so a
- *   popover can close on it.
- *
- * `ToggleItem`s sit anywhere inside, wrapped or not.
- */
 interface ToggleGroupBase {
-  /** The group's name for screen readers. */
   label: string;
   className?: string;
   children: ReactNode;
@@ -28,7 +12,6 @@ export type ToggleGroupProps<Value extends string> =
   | (ToggleGroupBase & { multiple: true; value: readonly Value[]; onValueChange: (value: Value[]) => void })
   | (ToggleGroupBase & { multiple?: false; value: Value; onValueChange: (value: Value) => void });
 
-/** ↑ and ↓ move focus to the previous and next item, wrapping round. */
 function moveByColumn(event: KeyboardEvent<HTMLElement>) {
   if (event.defaultPrevented || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
   const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled)"));

@@ -15,5 +15,4 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-// The push-only service worker: nothing cached, nothing asked until Notifications is turned on.
 registerWorker();

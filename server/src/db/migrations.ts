@@ -1,15 +1,6 @@
 import type { Database } from "better-sqlite3";
 
-/**
- * Applied in order on boot, tracked in `PRAGMA user_version` (`migrate`).
- * Never edit a shipped entry; append a new one with a comment saying
- * what it adds.
- *
- * `openDb` runs the vendored auth library's own migrations first, so
- * `auth_users`, which every table here hangs off, exists before these run.
- */
 export const migrations: readonly string[] = [
-  // Calendars, events (one-offs, series and their exceptions) and the display time zone.
   `
   CREATE TABLE calendars (
     id          INTEGER PRIMARY KEY,
@@ -77,9 +68,6 @@ export const migrations: readonly string[] = [
     time_zone  TEXT NOT NULL DEFAULT 'Europe/Bucharest'
   );
   `,
-  // A browser's Web Push subscription. The endpoint is the browser's
-  // own address at its push service, so it is unique and belongs to whichever
-  // user saved it last. A new row takes the highest id, so id order is save order.
   `
   CREATE TABLE push_subscriptions (
     id               INTEGER PRIMARY KEY,
@@ -92,18 +80,9 @@ export const migrations: readonly string[] = [
   );
   CREATE INDEX push_subscriptions_user ON push_subscriptions (user_id, id);
   `,
-  // An event's reminder, in minutes before it starts; NULL is none.
-  // An all-day event counts back from 00:00 of its start date in the user's
-  // display time zone (900 is 09:00 the day before, -540 is 09:00 on the day).
-  // The choices are checked by the schema (shared/src/event.ts), not here, so
-  // the list can change without rebuilding the table.
   `
   ALTER TABLE events ADD COLUMN reminder_minutes INTEGER;
   `,
-  // The reminders already sent, so each goes once. Keyed by the event
-  // row and the occurrence's start: for an occurrence a series generates, the
-  // series and its key; for a one-off or an exception, its own row and start.
-  // sent_at is epoch ms; the timer drops rows a few days old.
   `
   CREATE TABLE reminders_sent (
     event_id          INTEGER NOT NULL REFERENCES events (id) ON DELETE CASCADE,
@@ -113,9 +92,6 @@ export const migrations: readonly string[] = [
   );
   CREATE INDEX reminders_sent_at ON reminders_sent (sent_at);
   `,
-  // A user's calendar feed: the SHA-256 of the secret in its link, never the
-  // secret itself, so a copy of this file opens no feed. One row per user; no
-  // row is a feed that is off. A new link replaces the hash, which ends the old one.
   `
   CREATE TABLE feed_tokens (
     user_id     TEXT PRIMARY KEY NOT NULL REFERENCES auth_users (id) ON DELETE CASCADE,
@@ -125,15 +101,6 @@ export const migrations: readonly string[] = [
   `,
 ];
 
-/**
- * Brings the schema up to `list.length`, tracked in `PRAGMA user_version`.
- *
- * Reading the version and applying what is missing is one `BEGIN IMMEDIATE`
- * transaction: two processes opening a fresh database at once take turns,
- * and the second finds the version the first wrote, instead of both reading
- * 0 and both running entry 1. An entry that fails rolls back the whole run.
- * Inside a caller's transaction (`migrateAll`) it is a savepoint of that.
- */
 export function migrate(db: Database, list: readonly string[] = migrations): void {
   db.transaction(() => {
     const current = db.pragma("user_version", { simple: true }) as number;

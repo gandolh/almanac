@@ -9,7 +9,6 @@ import { AccountActionError, linkWard, unlinkWard } from "./actions";
 
 export type WardLinkMode = "link" | "unlink";
 
-/** Words for each mode: the title, what it does, and the button. */
 const COPY: Record<WardLinkMode, { title: string; intro: string; button: string; pending: string }> = {
   link: {
     title: "Link Ward",
@@ -25,16 +24,8 @@ const COPY: Record<WardLinkMode, { title: string; intro: string; button: string;
   },
 };
 
-/** Codes that belong to the password field; any other refusal is the form's. */
 const PASSWORD_CODES = new Set(["invalid_credentials", "invalid_request", "too_many_attempts"]);
 
-/**
- * The account menu's "Sign in with Ward" (link or unlink): a small dialog that
- * asks for the account's current password first (Ward's library requires it).
- * A refusal stays here, beside the field, which keeps focus. An account with no
- * password yet is sent to "Change password" instead, as the server would
- * answer `no_local_password` whatever is typed.
- */
 export function WardLinkDialog(props: { mode: WardLinkMode; onClose: () => void; onSetPassword: () => void }) {
   const { mode, onClose, onSetPassword } = props;
   const copy = COPY[mode];
@@ -58,7 +49,6 @@ export function WardLinkDialog(props: { mode: WardLinkMode; onClose: () => void;
     setFailure(null);
     (mode === "link" ? linkWard : unlinkWard)(password).then(
       () => {
-        // A link is on its way to Ward (the page leaves); an unlink is done.
         if (mode === "unlink") onClose();
       },
       (error: unknown) => {

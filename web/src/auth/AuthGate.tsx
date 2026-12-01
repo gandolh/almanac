@@ -6,22 +6,6 @@ import { LOGIN, navigate, useMatchedRoute } from "../router";
 import { LoginPage } from "./LoginPage";
 import { afterSignIn, forgetReturnPath, rememberReturnPath } from "./session";
 
-/**
- * The session gate around the whole app. The vendored hooks hold the session
- * (`useSession`: one shared state, asked of `GET /almanac-api/auth/session`):
- *
- * - loading: the ground, then a quiet "Loading…" if it takes a moment;
- * - signed out: the address becomes `/almanac/login` and the login page
- *   shows, with the reason when a session just ended. The page the person was
- *   on is remembered;
- * - signed in: the app. On `/login` (just signed in, or a bookmark) it goes on
- *   to the remembered page, or home;
- * - the session question failing (the server is down): "Can't reach
- *   Almanac", with Retry.
- *
- * Any API call answered 401 asks the session again (`session.ts`), so a
- * session that ends while the app is open lands on the login page too.
- */
 export function AuthGate({ children }: { children: ReactNode }) {
   const session = useSession();
   switch (session.status) {
@@ -52,7 +36,6 @@ function SignedIn({ children }: { children: ReactNode }) {
     if (atLogin) navigate(afterSignIn(), { replace: true });
     else forgetReturnPath();
   }, [atLogin]);
-  // Nothing for the instant `/login` is replaced, so the shell never mounts on it.
   return atLogin ? null : children;
 }
 
@@ -61,7 +44,6 @@ export interface GateScreenProps {
   onRetry?: () => void;
 }
 
-/** What the gate shows instead of the app or the login page. Pure, so a test can render it. */
 export function GateScreen({ state, onRetry }: GateScreenProps) {
   return (
     <main className={GATE_CLASS} aria-busy={state === "loading" || undefined}>

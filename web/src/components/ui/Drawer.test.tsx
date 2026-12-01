@@ -19,7 +19,6 @@ function setup({ withRename = false } = {}) {
           <input
             aria-label="Rename"
             onKeyDown={(event) => {
-              // What the rename field does: its Esc is its own.
               if (event.key === "Escape") event.preventDefault();
             }}
           />

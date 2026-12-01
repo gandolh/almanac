@@ -3,25 +3,6 @@ import { fileURLToPath } from "node:url";
 import webpush from "web-push";
 import { envValue, withVapidLines } from "./lib/env-file.js";
 
-/**
- * Makes the server's Web Push key pair and writes it into the repo's
- * `.env`, which git ignores:
- *
- *     npm run vapid-keys -w @almanac/server            (fills VAPID_* in .env)
- *     npm run vapid-keys -w @almanac/server -- --print (prints the three lines instead)
- *
- * The private key is a secret. Written, it goes only into `.env` (created
- * 0600 if it isn't there) and is never shown; `--print` is for copying a pair
- * into the deploy's secrets file. A `.env` that already has a pair is left
- * alone: a new pair turns notifications off in every browser until each turns
- * them on again, so replacing one is a choice to make by hand.
- *
- * `VAPID_SUBJECT` is who push services contact about this sender. Left empty,
- * it gets the placeholder `mailto:johndoe@example.com`; set a real address
- * before production.
- */
-
-/** `src/` (tsx) and `dist/` (built) sit at the same depth, so this resolves the same from both. */
 const ENV_FILE = fileURLToPath(new URL("../../.env", import.meta.url));
 const PLACEHOLDER_SUBJECT = "mailto:johndoe@example.com";
 

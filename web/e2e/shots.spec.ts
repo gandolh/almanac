@@ -2,14 +2,6 @@ import type { Page } from "@playwright/test";
 import { freezeClock, chooseTheme, stubApi, test, type StubOptions } from "./fixtures";
 import { OPEN } from "./helpers";
 
-/**
- * The screen captures the comparison with the board's comps is made from (never in git):
- *
- *   SHOTS_DIR=<folder> npx playwright test shots --workers=2
- *
- * writes `<screen>-<theme>-<width>.png` at 1280 x 800 and 390 x 844, in light and dark. Every drawn screen
- * and every screen the board did not draw. Without SHOTS_DIR the file does nothing.
- */
 const DIR = process.env.SHOTS_DIR;
 
 const WIDTHS = [
@@ -21,9 +13,7 @@ interface Shot {
   name: string;
   path: string;
   options?: StubOptions;
-  /** Without the sign-in. */
   signedOut?: boolean;
-  /** Reach the state to capture; the page has loaded. */
   steps?: (page: Page, phone: boolean) => Promise<void>;
 }
 
@@ -155,7 +145,6 @@ const SHOTS: Shot[] = [
     name: "drawer",
     path: "week/2026/11/11",
     steps: async (page, phone) => {
-      // From 1100 px the column is beside the view: the drawer is shown at the width where it is one.
       if (!phone) await page.setViewportSize({ width: 1024, height: 768 });
       await OPEN.drawer(page);
     },
@@ -171,13 +160,11 @@ const SHOTS: Shot[] = [
   },
 ];
 
-/** The ⋮ of the Work row, which shows under the pointer or the keyboard: focus the row's checkbox first. */
 async function optionsOfWork(page: Page): Promise<void> {
   await page.getByRole("checkbox", { name: "Work" }).focus();
   await page.getByRole("button", { name: "Options for Work" }).click();
 }
 
-/** The details' Edit: the form for Design review, which has every field. */
 async function editForm(page: Page): Promise<void> {
   await OPEN.details(page);
   await page.getByRole("button", { name: "Edit event" }).click();

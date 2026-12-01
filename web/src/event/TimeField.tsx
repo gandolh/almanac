@@ -4,37 +4,18 @@ import { placeTimeList, roomAround } from "./time-list";
 import { cn } from "../lib/cn";
 import { INPUT } from "./looks";
 
-/**
- * A time of day, 24-hour always: type "14:30" or "1430", or pick from a
- * list in 15-minute steps (a combobox on a listbox, not a `<datalist>`,
- * whose look and keys depend on the browser).
- *
- * - The text is committed on Enter, Tab or leaving the field; text that is
- *   no time goes back to the last good one.
- * - ↑ ↓ move through the list, Enter picks, Esc closes the list (and only
- *   the list: the dialog behind stays open).
- * - Picking from the list never takes focus out of the field.
- * - The list stays where it can be seen (time-list.ts): lined up with the
- *   field's right edge when the left one would run it off the screen, and
- *   cut short, or opened upwards, in a short window.
- */
 export interface TimeFieldProps {
-  /** "14:30" */
   value: string;
-  /** The list's rows; asked for only while the list is open. */
   options: () => readonly TimeOption[];
   onChange: (value: string) => void;
-  /** The field's accessible name: "Start time". */
   label: string;
   invalid?: boolean;
-  /** The id of the text that explains `invalid`. */
   describedBy?: string;
 }
 
 const NO_OPTIONS: readonly TimeOption[] = [];
 
 export function TimeField({ value, options: getOptions, onChange, label, invalid, describedBy }: TimeFieldProps) {
-  // What is typed, until it is committed; `null` shows `value`.
   const [typed, setTyped] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -45,7 +26,6 @@ export function TimeField({ value, options: getOptions, onChange, label, invalid
   const selected = options.findIndex((option) => option.value === value);
   const listShown = open && options.length > 0;
 
-  // Placed before it is first painted, and again when the window (or the room the keyboard leaves) changes.
   useLayoutEffect(() => {
     const field = fieldRef.current;
     const list = listRef.current;
@@ -71,7 +51,6 @@ export function TimeField({ value, options: getOptions, onChange, label, invalid
     };
   }, [listShown]);
 
-  // On opening, the chosen time is in the middle of the list; moving by key keeps the active one in view.
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!open || !list) return;
@@ -123,7 +102,6 @@ export function TimeField({ value, options: getOptions, onChange, label, invalid
         move(-1);
         break;
       case "Enter": {
-        // Never submits the form: the time is only being settled.
         event.preventDefault();
         const option = options[active];
         if (typed === null && open && option) pick(option);
@@ -179,7 +157,6 @@ export function TimeField({ value, options: getOptions, onChange, label, invalid
         onKeyDown={onKeyDown}
       />
       {listShown && (
-        // A press in the list (its scrollbar too) never takes focus from the field; a click on a row picks.
         <ul
           ref={listRef}
           id={listId}

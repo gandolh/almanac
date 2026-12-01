@@ -1,13 +1,5 @@
 import { test as base, expect, type Page, type Route } from "@playwright/test";
 
-/**
- * The browser tests' world: Wednesday 11 November 2026, 10:30 in Bucharest, and
- * the week of 9 to 15 November as the redesign board drew it (four calendars,
- * fifteen events in that week). The API is answered here, from this data, so
- * a run needs no server, database or account, and the week never goes stale.
- */
-
-/** 10:30 in Bucharest (UTC+2). */
 export const NOW = "2026-11-11T08:30:00Z";
 
 const API = "**/almanac-api/**";
@@ -30,15 +22,12 @@ interface FixtureEvent {
   id: number;
   calendarId: number;
   title: string;
-  /** `YYYY-MM-DD` in the display zone. */
   day: string;
-  /** `HH:MM`, or null for all day. */
   from: string | null;
   to: string | null;
   location?: string;
   notes?: string;
   reminderMinutes?: number | null;
-  /** A repeating series this belongs to. */
   seriesId?: number;
 }
 
@@ -56,7 +45,6 @@ const [MON, TUE, WED, THU, FRI, SAT, SUN] = DAYS;
 const STANDUP = { calendarId: 2, title: "Team standup", from: "09:30", to: "10:00", seriesId: 1 } as const;
 const RUN = { calendarId: 4, title: "Run", from: "07:00", to: "07:45", seriesId: 2 } as const;
 
-/** The fifteen events of the week, from the board's content fixture (directions/almanac.md, section 3). */
 export const EVENTS: readonly FixtureEvent[] = [
   { id: 1, ...STANDUP, day: MON },
   { id: 2, calendarId: 2, title: "Planning", day: MON, from: "14:00", to: "15:30" },
@@ -88,7 +76,6 @@ export const EVENTS: readonly FixtureEvent[] = [
   { id: 18, calendarId: 1, title: "Call home", day: SUN, from: "18:00", to: "18:30" },
 ];
 
-/** A wall-clock time in Bucharest (UTC+2 on these days) as the wire's instant. */
 function instant(day: string, time: string): string {
   const [hour = 0, minute = 0] = time.split(":").map(Number);
   const utc = new Date(`${day}T00:00:00Z`);
@@ -133,29 +120,19 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
   return route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 }
 
-/** The comparable instant of a wire value: an instant, or a date taken as midnight in Bucharest. */
 function when(value: string): number {
   return value.length === 10 ? Date.parse(`${value}T00:00:00+02:00`) : Date.parse(value);
 }
 
 export interface StubOptions {
-  /** Answer the session question as signed out (the sign-in screen). */
   signedOut?: boolean;
-  /** The calendars' answer fails, for the error states. */
   calendarsFail?: boolean;
-  /** Occurrences come back empty, for the empty week. */
   empty?: boolean;
-  /** The occurrences request never answers, for the loading state. */
   slow?: boolean;
 }
 
-/** The links the stubbed calendar feed hands out, one per "New link", in turn. */
 export const FEED_TOKENS = ["A", "B", "C", "D"].map((letter) => letter.repeat(43));
 
-/**
- * Answers every API call from the fixture; writes are accepted and change nothing, but for the
- * calendar feed, whose state (on, off, which link) lives as long as the page.
- */
 export async function stubApi(page: Page, options: StubOptions = {}): Promise<void> {
   const feed = { on: false, made: 0 };
   await page.route(API, async (route) => {
@@ -218,10 +195,6 @@ export async function stubApi(page: Page, options: StubOptions = {}): Promise<vo
   });
 }
 
-/**
- * Freezes the clock at `NOW`. Chromium's own Temporal ignores a fake clock, so the page's
- * `Temporal.Now.instant` is made to read it, which the app's "today" and "now" come from.
- */
 export async function freezeClock(page: Page): Promise<void> {
   await page.clock.install({ time: new Date(NOW) });
   await page.addInitScript(() => {
@@ -237,7 +210,6 @@ export async function freezeClock(page: Page): Promise<void> {
   });
 }
 
-/** The theme this project tests: what the app stores under its theme key before the first paint. */
 export async function chooseTheme(page: Page, theme: string): Promise<void> {
   await page.addInitScript((choice) => window.localStorage.setItem("almanac.theme", choice), theme);
 }
@@ -253,7 +225,6 @@ export const test = base.extend<{ app: Page }>({
 
 export { expect };
 
-/** The screens the specs walk: where each opens, and a name. */
 export const SCREENS = [
   { name: "week", path: "week/2026/11/11" },
   { name: "day", path: "day/2026/11/11" },

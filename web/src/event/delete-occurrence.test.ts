@@ -19,7 +19,6 @@ const oneOff: Occurrence = {
   reminderMinutes: null,
 };
 
-/** The third Monday of a weekly series, moved an hour later (an exception). */
 const moved: Occurrence = {
   ...oneOff,
   id: "e9",

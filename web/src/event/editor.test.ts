@@ -8,7 +8,6 @@ import { QuickCreateForm } from "./QuickCreate";
 import { RepeatPicker, type RepeatPickerProps } from "./RepeatPicker";
 import { TimeField } from "./TimeField";
 
-// Base UI's dialog portal needs a DOM; this renders the dialog in place.
 vi.mock("@base-ui/react/dialog", () => import("../components/ui/dialog-stub"));
 
 const BUCHAREST = "Europe/Bucharest";
@@ -53,7 +52,6 @@ describe("RepeatPicker", () => {
       expect(html).toContain(`>${label}</option>`);
     }
     expect(html).toContain('<option value="none" selected="">Does not repeat</option>');
-    // Nothing about how it ends until it repeats.
     expect(html).not.toContain("Repeat ends");
   });
 
@@ -143,7 +141,7 @@ describe("QuickCreateForm", () => {
         init: {
           start: "2026-10-16T07:00:00Z",
           end: "2026-10-16T08:00:00Z",
-          allDay: false, // QuickCreateForm doesn't use the anchor; the popover around it does.
+          allDay: false,
           anchor: {} as DOMRect,
           ...extra,
         },
@@ -161,7 +159,6 @@ describe("QuickCreateForm", () => {
     expect(page).toContain('aria-label="Calendar"');
     expect(page).toContain("More options");
     expect(page).toContain(">Save</button>");
-    // The ✕, the clock and the calendar, each at 20 px.
     expect(page.match(/<svg width="20"/g)).toHaveLength(3);
   });
 
@@ -175,7 +172,6 @@ describe("EventForm", () => {
     renderToStaticMarkup(createElement(EventFormDialog, { onClose: none, timeZone: BUCHAREST, ...props }));
 
   it("waits for the display time zone before drafting any time", () => {
-    // Nothing has loaded the settings here: their status is "loading".
     expect(
       renderToStaticMarkup(createElement(EventForm, { onClose: none, seed: { start: "2026-10-20T07:00:00Z" } })),
     ).toBe("");
@@ -210,7 +206,6 @@ describe("EventForm", () => {
     expect(html).toContain(">Cancel</button>");
     expect(html).toContain(">Save</button>");
     expect(html).not.toContain(">Delete</button>");
-    // The dialog's ✕ and the six rows' icons, all at 20 px, the size the rows are laid out for.
     expect(html.match(/<svg width="20"/g)).toHaveLength(7);
   });
 

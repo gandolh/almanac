@@ -14,24 +14,12 @@ export interface TimeZoneDialogProps {
   onClose(): void;
 }
 
-/**
- * The account menu's "Time zone…" (corpus/wiki/features.md "Account menu",
- * decisions.md "One display time zone per user"): the current zone, a search
- * over every zone the browser lists (by city, region or offset), and Save.
- * Times show in the chosen zone wherever the user is, so the device's own
- * zone doesn't come into it. The views follow through the settings store once
- * the server has the change.
- *
- * Closed, it renders nothing; each opening starts afresh (the search empty,
- * the current zone chosen).
- */
 export function TimeZoneDialog({ open, onClose }: TimeZoneDialogProps) {
   return open ? <OpenTimeZoneDialog onClose={onClose} /> : null;
 }
 
 function OpenTimeZoneDialog({ onClose }: Pick<TimeZoneDialogProps, "onClose">) {
   const { timeZone, setTimeZone } = useSettings();
-  // Offsets are as of this moment: a zone in daylight saving shows its summer offset.
   const [now] = useState(() => Date.now());
   const entries = useMemo(() => listTimeZones(now), [now]);
   const current = useMemo(() => entryOrNull(timeZone, now), [timeZone, now]);
@@ -61,7 +49,6 @@ function OpenTimeZoneDialog({ onClose }: Pick<TimeZoneDialogProps, "onClose">) {
       event.preventDefault();
       listRef.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
     } else if (event.key === "Enter") {
-      // Enter picks the first match; Enter again, with the pick made, saves it.
       event.preventDefault();
       const first = matches[0];
       if (first && first.zone !== selected) setSelected(first.zone);
@@ -127,22 +114,15 @@ function entryOrNull(zone: string, now: number): ZoneEntry | null {
 
 export interface ZoneListProps {
   entries: readonly ZoneEntry[];
-  /** The zone chosen, which need not be among `entries` (a search may hide it). */
   selected: string;
   onSelect: (zone: string) => void;
   listRef?: RefObject<HTMLDivElement | null>;
 }
 
-/**
- * The zones as a radio group: "(GMT+03:00) Bucharest" over "Europe/Bucharest".
- * One row is in the Tab order (the chosen one, else the first); ↑ ↓ Home End
- * move and choose. It opens scrolled to the chosen zone.
- */
 export function ZoneList({ entries, selected, onSelect, listRef }: ZoneListProps) {
   const ownRef = useRef<HTMLDivElement>(null);
   const ref = listRef ?? ownRef;
 
-  // A passive effect, not a layout one: the dialog is shown (and so measurable) in its own layout effect, which runs after this child's.
   useEffect(() => {
     const list = ref.current;
     const chosen = list?.querySelector<HTMLElement>('[aria-checked="true"]');

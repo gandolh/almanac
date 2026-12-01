@@ -111,7 +111,6 @@ describe("toEventInputs", () => {
 });
 
 describe("FullCalendar's dates back on the wire", () => {
-  // FullCalendar's Dates are real instants: midnight in Bucharest is 21:00 UTC the day before in October.
   const midnight16 = new Date("2026-10-15T21:00:00Z");
   const midnight18 = new Date("2026-10-17T21:00:00Z");
 
@@ -152,7 +151,6 @@ describe("FullCalendar's dates back on the wire", () => {
   });
 
   it("crosses a change of clocks by the instant: an all-day span over the October change stays whole days", () => {
-    // Bucharest goes from +03:00 to +02:00 on 25 October 2026.
     expect(wireSpan(new Date("2026-10-24T21:00:00Z"), new Date("2026-10-25T22:00:00Z"), true, BUCHAREST)).toEqual({
       start: "2026-10-25",
       end: "2026-10-26",
@@ -192,7 +190,6 @@ describe("a drag's patch", () => {
       occurrence: "2026-10-16T07:00:00Z",
       changes,
     });
-    // An exception: its own row, the series' key.
     const moved = occurrence("e12", {
       eventId: 12,
       seriesId: 7,
@@ -225,7 +222,6 @@ describe("the views' words", () => {
     expect(html).toContain('data-today="true"');
     expect(html).toMatch(/>Mon<\/span>/);
     expect(html).toMatch(/>19<\/span>/);
-    // Month's heads name the weekday only, and a day that isn't today carries no mark.
     const sunday = renderToStaticMarkup(createElement(DayHead, { dow: 0, dayNumber: "", today: false }));
     expect(sunday).toMatch(/>Sun<\/span>/);
     expect(sunday).not.toContain("data-today=");

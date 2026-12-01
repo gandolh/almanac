@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, apiRequest, apiUrl, isApiError, onSignedOut, type ResponseSchema } from "./api";
 
-/** A schema of the shape the shared zod schemas have, for a `{ name }` answer. */
 const named: ResponseSchema<{ name: string }> = {
   safeParse(data) {
     const name = (data as { name?: unknown } | null)?.name;
@@ -133,7 +132,7 @@ describe("a 401", () => {
     const error = await failure(apiRequest("/api/calendars"));
     expect(error).toMatchObject({ status: 401, code: "signed_out" });
     expect(signedOutCount).toBe(1);
-    expect(calls).toHaveLength(1); // no retry
+    expect(calls).toHaveLength(1);
   });
 
   it("tells every listener until it unsubscribes", async () => {

@@ -12,7 +12,6 @@ import {
   type CalendarRowProps,
 } from "./CalendarRow";
 
-// Base UI's dialog portal needs a DOM; this renders the dialog in place.
 vi.mock("@base-ui/react/dialog", () => import("../components/ui/dialog-stub"));
 vi.mock("@base-ui/react/alert-dialog", () => import("../components/ui/dialog-stub"));
 
@@ -40,7 +39,6 @@ function row(props: Partial<CalendarRowProps> = {}): string {
   );
 }
 
-/** The opening tag of the first element whose tag contains `marker` (an attribute, not a class). */
 function tagWith(html: string, element: string, marker: string): string {
   return (
     [...html.matchAll(new RegExp(`<${element}[^>]*>`, "g"))]

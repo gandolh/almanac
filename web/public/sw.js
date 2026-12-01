@@ -1,25 +1,7 @@
-/*
- * Almanac's service worker: push only. It shows a push as a
- * notification and opens Almanac when the notification is pressed. It has no
- * fetch handler, so it caches nothing and how the app loads doesn't change:
- * still no offline (corpus/wiki/decisions.md).
- *
- * Plain JavaScript in public/: `vite dev` serves it as it is at <base>sw.js and
- * the build copies it there, with nothing to bundle. web/src/push/subscription.ts
- * registers it with the app's base as its scope, so every URL here resolves
- * against `self.registration.scope` and nothing is baked in at build time.
- * web/src/push/sw.test.ts runs this file against a stand-in worker.
- *
- * A push is the server's PushPayload (shared/src/push.ts), checked by hand:
- * there is no zod here.
- */
-
-/** The app's root as a full URL, with its trailing slash: `https://…/almanac/`. */
 function scope() {
   return self.registration.scope;
 }
 
-/** The push's payload when it is one of ours, else null. */
 function readPayload(data) {
   let value;
   try {
@@ -34,7 +16,6 @@ function readPayload(data) {
   return { title, body, url, tag };
 }
 
-/** `url` as a full URL when it is inside the app; the app's root for anything else. */
 function appUrl(url) {
   if (typeof url === "string") {
     try {
@@ -62,10 +43,6 @@ function show(payload) {
   });
 }
 
-/**
- * Focus an Almanac window and take it to `url`, or open one there. The window
- * already on `url` wins, then the one in front, then any.
- */
 async function open(url) {
   const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   const inApp = windows.filter((client) => client.url.startsWith(scope()));
@@ -82,8 +59,6 @@ async function open(url) {
       await focused.navigate(url);
       return;
     } catch {
-      // Only a window this worker controls can be navigated from here. The app
-      // listens for this and moves itself (web/src/push/subscription.ts).
       focused.postMessage({ type: "almanac:open", url });
       return;
     }
@@ -91,7 +66,6 @@ async function open(url) {
   await self.clients.openWindow(url);
 }
 
-// Nothing to set up and nothing cached, so a new worker takes over at once.
 self.addEventListener("install", () => {
   self.skipWaiting();
 });

@@ -8,36 +8,24 @@ import { occurrencesOn, timeLabel } from "./days";
 
 export interface DayListProps {
   date: Temporal.PlainDate;
-  /** What was fetched for the year; the list picks out the day's, on shown calendars. */
   occurrences: readonly Occurrence[];
   calendars: readonly Calendar[];
   timeZone: string;
-  /** The id the popover names itself by: the day's heading. */
   titleId: string;
-  /** An event, or "Open day", was chosen: the day view on `date`. */
   onOpenDay: (date: Temporal.PlainDate) => void;
 }
 
-/**
- * What the year view's popover holds for a day: its heading ("Friday, 16
- * October"), then its events in start order, each with its calendar's colour,
- * "All day" or the 24-hour start time, and the title; "No events" when
- * there are none; and "Open day" to go to the day view. A click on an event
- * goes there too.
- */
 export function DayList({ date, occurrences, calendars, timeZone, titleId, onOpenDay }: DayListProps) {
   const events = occurrencesOn(date, occurrences, calendars, timeZone);
   const colors = new Map(calendars.map((calendar) => [calendar.id, calendarColor(calendar)]));
 
   const openDay = (event: MouseEvent<HTMLAnchorElement>) => {
-    // A new tab, or a new window: the browser's.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     onOpenDay(date);
   };
 
   return (
-    // Focus lands on the panel, not on a button, as the event details' popover does.
     <div className="flex flex-col px-2 pt-3 pb-2 focus:outline-none" tabIndex={-1} data-autofocus="">
       <h2 id={titleId} className="px-2 pb-2 text-body leading-tight font-medium text-ink">
         {formatDayLong(date)}

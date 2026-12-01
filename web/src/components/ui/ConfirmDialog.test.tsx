@@ -6,7 +6,6 @@ import { ConfirmDialog } from "./ConfirmDialog";
 
 afterEach(cleanup);
 
-/** A confirm whose action waits for `release()`. */
 function setup(extra: { confirmDisabled?: boolean } = {}) {
   let release: () => void = () => undefined;
   const onConfirm = vi.fn(

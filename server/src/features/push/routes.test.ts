@@ -7,11 +7,9 @@ import { vapidEnv } from "../../testing/vapid.js";
 import { pushRoutes } from "./routes.js";
 import type { PushService } from "./service.js";
 
-// The push services: web-push's one network call, answered here.
 const { sendNotification } = vi.hoisted(() => ({ sendNotification: vi.fn() }));
 vi.mock("web-push", () => ({ default: { sendNotification } }));
 
-// Shaped like a browser's PushSubscription.toJSON(); not a real subscription.
 const keys = { p256dh: `B${"A".repeat(86)}`, auth: "A".repeat(22) };
 const subscription = (n: number) => ({
   endpoint: `https://fcm.googleapis.com/fcm/send/device-${n}`,

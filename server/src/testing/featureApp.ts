@@ -4,13 +4,6 @@ import Fastify, { type FastifyInstance, type FastifyPluginAsync } from "fastify"
 import type { AuthContext } from "../../vendor/ward/ward-auth.js";
 import { errors } from "../plugins/errors.js";
 
-/**
- * One feature alone, on a bare Fastify with the zod compilers and the error
- * plugin, signed in as `userId` without the session library, and its
- * dependencies (a store) faked through its options. For the cases a whole app
- * can't reach: a store row with a field the reply schema doesn't name, or a
- * value it doesn't allow.
- */
 export async function featureApp<Options extends object>(
   plugin: FastifyPluginAsync<Options>,
   options: Options,
@@ -19,7 +12,6 @@ export async function featureApp<Options extends object>(
   const app = Fastify();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
-  // The error plugin's 404 handler is rate-limited, so the limiter goes first, as in `buildApp`.
   await app.register(rateLimit, { global: false });
   await app.register(errors);
   app.decorateRequest("auth", null);

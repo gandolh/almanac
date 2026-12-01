@@ -5,22 +5,13 @@ import { VIEWS, VIEW_LABELS, type View } from "../dates";
 import { viewRoute } from "../router";
 import { cn } from "../lib/cn";
 
-/** Each view's key, shown in its tooltip. */
 const KEY_OF: Readonly<Record<View, string>> = { day: "D", week: "W", month: "M", year: "Y" };
 
 export interface ViewSwitcherProps {
-  /** The view on screen; `null` on the search results. */
   view: View | null;
-  /** The date the views open on: the one on screen, kept across views. */
   date: Temporal.PlainDate;
 }
 
-/**
- * Day, Week, Month, Year: a segmented switch of four links (each a real
- * address, so a middle click opens the view in a new tab). The chosen one
- * sits on the accent tint with an accent edge. In the header band from
- * 1100 px, in a row under it from 768 px; a phone has `ViewBar` instead.
- */
 export function ViewSwitcher({ view, date }: ViewSwitcherProps) {
   return (
     <nav className="flex flex-none gap-0.5 rounded-[12px] border border-outline bg-surface p-0.5" aria-label="View">
@@ -69,11 +60,6 @@ const VIEW_ICONS: Readonly<Record<View, (props: IconProps) => React.JSX.Element>
   ),
 };
 
-/**
- * The phone's bottom view bar: the four views as icon-over-word links, the
- * chosen one on the accent tint. It replaces the Week menu, and clears the
- * gesture area under it.
- */
 export function ViewBar({ view, date, className }: ViewSwitcherProps & { className?: string }) {
   return (
     <nav

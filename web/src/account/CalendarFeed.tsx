@@ -10,16 +10,6 @@ import { useSettings } from "../data/settings";
 import { formatDate, zonedOf } from "../dates";
 import { getFeedState, makeFeedLink, turnFeedOff } from "./feed-api";
 
-/**
- * The account menu's "Calendar feed…": a switch that gives the user a
- * private link a phone's calendar app subscribes to (every event of every
- * calendar, read-only, without reminders). The server keeps only a hash of
- * the link, so the link is shown once, right after it is made: on turning
- * the feed on, and on "New link", which ends the old one. Turning it off ends
- * the link too; both ask first.
- */
-
-/** What the dialog shows. `link` is the link just made, the only time there is one. */
 export type CalendarFeedView =
   | { kind: "loading" }
   | { kind: "check-failed" }
@@ -37,7 +27,6 @@ export const FEED_MESSAGES = {
   secret: "Anyone with the link can read your events. Keep it to yourself.",
 } as const;
 
-/** "On since 13 Nov 2026." in the display time zone. */
 export function sinceText(createdAt: string | null, timeZone: string): string {
   return createdAt === null ? "On." : `On since ${formatDate(zonedOf(createdAt, timeZone))}.`;
 }
@@ -46,9 +35,7 @@ export interface CalendarFeedPanelProps {
   view: CalendarFeedView;
   timeZone: string;
   busy?: boolean;
-  /** A failure, shown as an alert. */
   error?: string | null;
-  /** A quieter line: the link was copied. */
   note?: string | null;
   onToggle?: (on: boolean) => void;
   onNewLink?: () => void;
@@ -56,7 +43,6 @@ export interface CalendarFeedPanelProps {
   onRetry?: () => void;
 }
 
-/** The dialog's body, without the server: `CalendarFeedDialog` feeds it. */
 export function CalendarFeedPanel({
   view,
   timeZone,
@@ -158,7 +144,6 @@ export interface CalendarFeedDialogProps {
   onClose(): void;
 }
 
-/** Closed, it renders nothing; each opening asks the server afresh, and a link shown once is gone once it closes. */
 export function CalendarFeedDialog({ open, onClose }: CalendarFeedDialogProps) {
   return (
     <Dialog
@@ -166,7 +151,6 @@ export function CalendarFeedDialog({ open, onClose }: CalendarFeedDialogProps) {
       onClose={onClose}
       title="Calendar feed"
       size="small"
-      // The link is shown once: a stray press beside the dialog mustn't lose it. Esc, the ✕ and Done close it.
       dismissOnBackdrop={false}
       footer={
         <Button variant="quiet" onClick={onClose}>

@@ -10,19 +10,14 @@ import { ViewSwitcher } from "./ViewSwitcher";
 import { cn } from "../lib/cn";
 import { ICON_BUTTON } from "../components/looks";
 
-/** The three widths the header takes: from 1100 px (the switch in the band), 768 to 1099 (the switch in a row under it), a phone. */
 export type BarLayout = "wide" | "tablet" | "phone";
 
 export interface TopBarProps {
-  /** The view on screen; `null` on the search results, which have no ‹ ›. */
   view: View | null;
-  /** The date the views are on. */
   date: Temporal.PlainDate;
   today: Temporal.PlainDate;
-  /** The range on screen: "9 – 15 Nov 2026". */
   title: string;
   layout: BarLayout;
-  /** Whether the left column (or the drawer) is showing. */
   sidebarOpen: boolean;
   onMenu: () => void;
   onToday: () => void;
@@ -30,17 +25,9 @@ export interface TopBarProps {
   menuButtonRef?: Ref<HTMLButtonElement>;
 }
 
-/** The outlined button of the band (Today). */
 const BAND_BUTTON =
   "inline-flex h-9 flex-none items-center justify-center rounded-control border border-outline bg-surface px-3.5 text-meta font-semibold whitespace-nowrap text-ink transition-[background-color] duration-(--duration-fast) ease-out hover:bg-field active:bg-control-press";
 
-/**
- * The header band, 56 px, raised on `surface`: the menu button and the
- * wordmark, Today, ‹ › and the range; then search, the view switch (from
- * 1100 px) and the account button. Under 1100 px the switch is a row of its
- * own beneath. A phone's band has no wordmark and no ‹ › (a swipe steps the
- * view): the menu, the range, search, Today as an icon and the account.
- */
 export function TopBar(props: TopBarProps) {
   const { view, date, today, title, layout, sidebarOpen, onMenu, onToday, onStep, menuButtonRef } = props;
   const unit = view ?? "month";

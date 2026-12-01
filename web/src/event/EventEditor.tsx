@@ -19,27 +19,9 @@ import type { FormSeed } from "./editor-state";
 import { EventForm } from "./EventForm";
 import { QuickCreate } from "./QuickCreate";
 
-/**
- * Creating and editing events: quick create beside a selection, and the
- * event form for everything else (glossary: quick create, event form).
- * `EventEditorProvider` wraps the shell (App.tsx) and owns whichever of the
- * two is open; any view or button opens them through `useEventEditor()`.
- *
- * - `openQuickCreate` is the desktop's popover. Below 768 px it opens the
- *   event form instead, with the same times. Asked again for the span it
- *   already shows (a press on its own selection), it stays as it is.
- * - Quick create ends six ways (saved, discarded, Esc, "More options", the
- *   phone's form instead, and the address moving, Back and Forward too) and
- *   every one lets go of the view's selection (`releaseSelection`).
- * - The "create" command (the `c` key) opens the form for a new event.
- */
-
 export interface EventEditor {
-  /** The event form for a new event (the Create button, the `c` key). */
   openCreate(init?: CreateInit): void;
-  /** Quick create beside a selection in a view. */
   openQuickCreate(init: QuickCreateInit): void;
-  /** The event form for an existing occurrence (the details popover's Edit). */
   openEdit(occurrence: Occurrence): void;
 }
 
@@ -51,7 +33,6 @@ const NOTHING: EventEditor = {
 
 const EditorContext = createContext<EventEditor>(NOTHING);
 
-/** Wraps the shell (App.tsx). */
 export function EventEditorProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const opened = useRef(0);
@@ -68,7 +49,6 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
 
   const openQuickCreate = useCallback((init: QuickCreateInit) => {
     if (!desktopNow.current) {
-      // A phone has no room for the popover: the form, with the same times.
       releaseSelection();
       setSession({
         kind: "create",
@@ -86,7 +66,6 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
     setSession({ kind: "edit", key: ++opened.current, occurrence });
   }, []);
 
-  // However quick create ends, the view's selection goes.
   const closeQuick = useCallback(() => {
     releaseSelection();
     setSession(null);
@@ -99,8 +78,6 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
 
   const closeForm = useCallback(() => setSession(null), []);
 
-  // The address moved (a link, a shortcut, Back or Forward): quick create
-  // belonged to the view that was there. The event form stays, with its typing.
   const pathname = usePathname();
   const [pathShown, setPathShown] = useState(pathname);
   if (pathShown !== pathname) {

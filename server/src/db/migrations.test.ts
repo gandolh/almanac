@@ -87,11 +87,6 @@ describe("migrate", () => {
   });
 });
 
-/**
- * `db`, where the first call of `method` whose first argument matches `when`
- * runs `rival` straight after it: another process that opened the same file
- * at the same moment and got in between that call and the next.
- */
 function interleaved(db: Db, method: "pragma" | "prepare", when: RegExp, rival: () => void): Db {
   let fired = false;
   return new Proxy(db, {
@@ -111,7 +106,6 @@ function interleaved(db: Db, method: "pragma" | "prepare", when: RegExp, rival: 
   });
 }
 
-/** A second connection to `path` that gives up at once on a locked database, as a second process would after its busy timeout. */
 function impatient(path: string): Db {
   const db = new Database(path, { timeout: 0 });
   db.pragma("journal_mode = WAL");
@@ -126,7 +120,6 @@ describe("two processes opening a fresh database at once", () => {
     const first = impatient(path);
     let refused: unknown;
     const second = interleaved(impatient(path), "pragma", /^user_version$/, () => {
-      // The first reads the version just after the second did, and finds the database taken.
       try {
         migrate(first, list);
       } catch (error) {
@@ -144,7 +137,6 @@ describe("two processes opening a fresh database at once", () => {
     const path = databasePath(tempDir());
     const first = impatient(path);
     let refused: unknown;
-    // Between the auth library reading its version and running its first migration.
     const second = interleaved(impatient(path), "prepare", /^INSERT INTO auth_migrations/, () => {
       try {
         migrateAll(first);

@@ -42,7 +42,6 @@ import {
 
 const BUCHAREST = "Europe/Bucharest";
 
-/** Friday 16 October 2026, 14:20 in Bucharest (UTC+3 until the 25th). */
 const NOW = Temporal.Instant.from("2026-10-16T11:20:00Z");
 
 function draft(extra: Partial<EventDraft> = {}): EventDraft {
@@ -68,7 +67,6 @@ function occurrence(extra: Partial<Occurrence> = {}): Occurrence {
   };
 }
 
-/** Every Friday from 16 October, 10:00 in Bucharest. */
 function weekly(extra: Partial<Occurrence> = {}): Occurrence {
   return occurrence({
     id: "s7:2026-10-23T07:00:00Z",
@@ -87,7 +85,6 @@ describe("a new event's default span", () => {
     const { start, end } = defaultSpan(BUCHAREST, NOW);
     expect(start.toString()).toBe("2026-10-16T15:00:00");
     expect(end.toString()).toBe("2026-10-16T16:00:00");
-    // The same instant on another clock.
     expect(defaultSpan("UTC", NOW).start.toString()).toBe("2026-10-16T12:00:00");
   });
 
@@ -368,7 +365,6 @@ describe("the repeat choices", () => {
       end: { type: "never" },
     });
     expect(toggleDay(toggleDay(toggleDay(repeat, "MO"), "WE"), "FR").days).toEqual(["FR"]);
-    // From "Every weekday", custom starts from Monday to Friday.
     const fromWeekdays = choosePreset({ ...repeat, preset: "weekdays" }, "custom", "2026-10-16");
     expect(fromWeekdays.days).toEqual(["MO", "TU", "WE", "TH", "FR"]);
   });
@@ -380,7 +376,6 @@ describe("the repeat choices", () => {
     expect(repeatOf({ repeat: until, startDate: "2026-10-16" })?.end).toEqual({ type: "until", date: "2026-11-16" });
     const count = { ...chooseEnd(base, "count", "2026-10-16"), count: "5" };
     expect(repeatOf({ repeat: count, startDate: "2026-10-16" })?.end).toEqual({ type: "count", count: 5 });
-    // An "On" date before the start is replaced by a sensible one when chosen.
     expect(chooseEnd({ ...base, until: "2026-01-01" }, "until", "2026-10-16").until).toBe("2026-11-16");
   });
 
@@ -395,7 +390,6 @@ describe("the repeat choices", () => {
     expect(problemsOf(repeating({ end: "count", count: "731" })).repeat).toContain("1 to 730");
     expect(problemsOf(repeating({ end: "count", count: "2.5" })).repeat).toContain("1 to 730");
     expect(problemsOf(repeating({ end: "count", count: "730" })).repeat).toBeUndefined();
-    // "Does not repeat" has no end to check.
     expect(
       problemsOf(draft({ repeat: { ...draft().repeat, preset: "none", end: "count", count: "0" } })).repeat,
     ).toBeUndefined();
@@ -464,7 +458,6 @@ describe("saving a new event", () => {
       repeat: null,
       reminderMinutes: null,
     });
-    // Winter time: Bucharest is UTC+2.
     expect(wireTimesOf(draft({ startDate: "2026-11-20", endDate: "2026-11-20" }), BUCHAREST)).toEqual({
       start: "2026-11-20T08:00:00Z",
       end: "2026-11-20T09:30:00Z",
@@ -572,7 +565,6 @@ describe("saving an edit", () => {
   });
 
   it("doesn't mistake the hour clocks repeat for a move", () => {
-    // 03:30 happens twice on 25 October in Bucharest; this is the second one.
     const found = occurrence({ start: "2026-10-25T01:30:00Z", end: "2026-10-25T02:00:00Z" });
     expect(draftOfOccurrence(found, BUCHAREST, NOW)).toMatchObject({ startTime: "03:30", endTime: "04:00" });
     expect(changedFields(edited(found, { title: "Standup, late" }), found, BUCHAREST)).toEqual({
@@ -607,10 +599,8 @@ describe("saving an edit", () => {
     const found = weekly();
     const moved = withStart(edited(found), { startDate: "2026-10-26" });
     const changes = changedFields(moved, found, BUCHAREST);
-    // 10:00 on the 26th is winter time: Bucharest has gone back to UTC+2.
     expect(changes).toEqual({ start: "2026-10-26T08:00:00Z", end: "2026-10-26T08:30:00Z" });
     expect(changes && changesRepeat(changes)).toBe(false);
-    // The untouched repeat still reads as the series' own.
     expect(currentRepeat(moved)).toEqual(found.repeat);
     expect(repeatLabelDate(moved)).toBe("2026-10-23");
   });
@@ -637,7 +627,6 @@ describe("saving an edit", () => {
       action: "edit",
       allowThis: false,
     });
-    // Ending the repeat is a change of the rule too.
     expect(scopeQuestion({ repeat: null })).toEqual({ action: "edit", allowThis: false });
   });
 
@@ -657,7 +646,6 @@ describe("saving an edit", () => {
   });
 
   it("anchors a series' picker to the occurrence's original start", () => {
-    // An exception moved to Saturday still belongs to the Friday series.
     const moved = weekly({ id: "e9", eventId: 9, start: "2026-10-24T07:00:00Z", end: "2026-10-24T07:30:00Z" });
     const form = draftOfOccurrence(moved, BUCHAREST, NOW);
     expect(form.startDate).toBe("2026-10-24");
@@ -690,7 +678,6 @@ describe("the default calendar", () => {
   it("is the last one used, else the first visible one, else the first", () => {
     expect(pickCalendar(calendars, 3)).toBe(3);
     expect(pickCalendar(calendars, null)).toBe(2);
-    // The remembered calendar was deleted.
     expect(pickCalendar(calendars, 9)).toBe(2);
     expect(pickCalendar([{ id: 4, visible: false }], null)).toBe(4);
     expect(pickCalendar([], 1)).toBeNull();

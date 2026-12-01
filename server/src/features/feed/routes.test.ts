@@ -31,7 +31,6 @@ afterEach(async () => {
   await t.close();
 });
 
-/** The feed's path in the app, from the link the server made (which carries the API prefix). */
 function feedPath(url: string): string {
   return new URL(url).pathname.replace(/^\/almanac-api/, "");
 }
@@ -49,7 +48,6 @@ async function state(inject: Inject = t.inject): Promise<FeedState> {
   return feedStateSchema.parse(res.json());
 }
 
-/** The feed as a calendar app fetches it: no cookie, nothing but the link. */
 const fetchFeed = (path: string, headers: Record<string, string> = {}) =>
   t.app.inject({ method: "GET", url: path, headers });
 
@@ -72,7 +70,6 @@ describe("the feed's state and link", () => {
     const link = await turnOn();
     expect(link.url).toMatch(/^http:\/\/localhost:5177\/almanac-api\/api\/feed\/[A-Za-z0-9_-]{43}\/almanac\.ics$/);
     expect(await state()).toEqual({ on: true, createdAt: link.createdAt });
-    // The state never carries the link: the server can't make it again.
     expect(JSON.stringify(await state())).not.toContain(link.path.split("/")[3]);
   });
 
@@ -175,7 +172,7 @@ describe("GET /api/feed/:token/almanac.ics", () => {
     const unknownRoute = await t.app.inject({ method: "GET", url: "/api/nothing-here" });
 
     const wrong = [
-      first.path, // replaced by the second link
+      first.path,
       second.path.replace(token, `${token.slice(0, -1)}${token.endsWith("A") ? "B" : "A"}`),
       second.path.replace(token, token.slice(1)),
       second.path.replace(token, `${token}x`),
@@ -194,7 +191,6 @@ describe("GET /api/feed/:token/almanac.ics", () => {
     expect(off.statusCode).toBe(204);
     expect(await state()).toEqual({ on: false, createdAt: null });
     expect((await fetchFeed(second.path)).json()).toEqual(NOT_FOUND);
-    // Off twice is still off.
     expect((await t.inject({ method: "DELETE", url: "/api/feed" })).statusCode).toBe(204);
   });
 
@@ -205,7 +201,6 @@ describe("GET /api/feed/:token/almanac.ics", () => {
       expect(res.statusCode, method).toBe(401);
       expect(res.body).not.toContain("BEGIN:VCALENDAR");
     }
-    // With a session, there is simply no such route.
     expect((await t.inject({ method: "POST", url: path })).statusCode).toBe(404);
   });
 
@@ -214,7 +209,6 @@ describe("GET /api/feed/:token/almanac.ics", () => {
     const res = await fetchFeed(`/api/feed/${"a".repeat(101)}/almanac.ics`);
     expect(res.statusCode).toBe(414);
     expect(res.body).not.toContain("BEGIN:VCALENDAR");
-    // At the limit it is still the route, and a plain 404.
     expect((await fetchFeed(`/api/feed/${"a".repeat(100)}/almanac.ics`)).json()).toEqual(NOT_FOUND);
   });
 
@@ -248,7 +242,6 @@ describe("GET /api/feed/:token/almanac.ics", () => {
     expect(theirFeed).toContain("SUMMARY:Other's lunch");
     expect(theirFeed).not.toContain("Owner's dentist");
 
-    // A new link for one user leaves the other's working.
     await turnOn(other.inject);
     expect((await fetchFeed(theirs.path)).statusCode).toBe(404);
     expect((await fetchFeed(mine.path)).body).toBe(myFeed);
@@ -263,9 +256,7 @@ describe("GET /api/feed/:token/almanac.ics", () => {
     expect(limited.statusCode).toBe(429);
     expect(limited.json<{ error: { code: string } }>().error.code).toBe("rate_limited");
     expect(limited.headers["retry-after"]).toBeDefined();
-    // Guessing tokens counts against the same limit.
     expect((await fetchFeed(path.replace(/feed\/[^/]+/, "feed/guess"))).statusCode).toBe(429);
-    // Another address has its own.
     expect((await t.app.inject({ method: "GET", url: path, remoteAddress: "192.0.2.7" })).statusCode).toBe(200);
   });
 });
@@ -288,7 +279,6 @@ describe("the feed's token in the log", () => {
       const token = path.split("/")[3] ?? "";
       expect((await logged.app.inject({ method: "GET", url: path })).statusCode).toBe(200);
       expect((await logged.app.inject({ method: "GET", url: `${path.slice(0, -4)}` })).statusCode).toBe(401);
-      // A token past the router's limit misses the route, and is still kept out of the log.
       const long = `${token}${"x".repeat(80)}`;
       expect((await logged.app.inject({ method: "GET", url: `/api/feed/${long}/almanac.ics` })).statusCode).toBe(414);
       const log = lines.join("");
@@ -302,7 +292,6 @@ describe("the feed's token in the log", () => {
   });
 });
 
-/** One occurrence as both sides can say it: a date for an all-day one, else a UTC instant. */
 interface Seen {
   title: string;
   start: string;
@@ -315,7 +304,6 @@ function timeOf(time: ICAL.Time): string {
   return time.isDate ? time.toString() : `${time.toJSDate().toISOString().slice(0, 19)}Z`;
 }
 
-/** The feed's occurrences overlapping the week, expanded by ical.js from the feed's own rules and zones. */
 function expandWithIcalJs(text: string, from: string, to: string, dates: readonly [string, string]): Seen[] {
   const root = new ICAL.Component(ICAL.parse(text));
   for (const zone of root.getAllSubcomponents("vtimezone")) ICAL.TimezoneService.register(zone);
@@ -344,7 +332,6 @@ function expandWithIcalJs(text: string, from: string, to: string, dates: readonl
     }
     const iterator = event.iterator();
     for (let next = iterator.next(); next; next = iterator.next()) {
-      // Two days past the week covers an exception moved back into it.
       if (next.toJSDate().getTime() > toMs + 2 * 86_400_000) break;
       const { item, startDate, endDate } = event.getOccurrenceDetails(next);
       if (overlaps(startDate, endDate))
@@ -355,14 +342,12 @@ function expandWithIcalJs(text: string, from: string, to: string, dates: readonl
 }
 
 describe("the feed against a fixture week", () => {
-  /** Monday 19 to Sunday 25 October 2026 in Bucharest; the clocks go back on the Sunday morning. */
   const FROM = "2026-10-19T00:00:00+03:00";
   const TO = "2026-10-26T00:00:00+02:00";
   const DATES = ["2026-10-19", "2026-10-26"] as const;
 
   async function seedWeek(): Promise<void> {
     const calendarId = await calendarIdOf(t.inject);
-    // A second calendar, hidden: the feed holds every calendar.
     const hidden = await t.inject({
       method: "POST",
       url: "/api/calendars",
@@ -396,7 +381,6 @@ describe("the feed against a fixture week", () => {
     });
     expect(deleted.statusCode, deleted.body).toBe(204);
 
-    // Every day at 07:00 in Bucharest, ten times: the last two are after the clocks go back.
     await create({
       calendarId: hiddenId,
       title: "Run",
@@ -472,13 +456,11 @@ describe("the feed against a fixture week", () => {
     expect(unfolded).toContain("DESCRIPTION:Bring the card\\nBEGIN:VALARM\\nTRIGGER:-PT5M\r\n");
     expect(unfolded).toContain("SUMMARY:Team standup\\; daily\\, \\\\ quick\r\n");
 
-    // ical.js reads the text back as it was typed.
     const root = new ICAL.Component(ICAL.parse(text));
     const dentist = root.getAllSubcomponents("vevent").find((v) => v.getFirstPropertyValue("summary") === "Dentist");
     expect(dentist?.getFirstPropertyValue("description")).toBe("Bring the card\nBEGIN:VALARM\nTRIGGER:-PT5M");
     expect(root.getAllSubcomponents("vevent").flatMap((v) => v.getAllSubcomponents("valarm"))).toEqual([]);
 
-    // The same rows give the same UIDs, and the same bytes.
     expect((await fetchFeed(path)).body).toBe(text);
   });
 });

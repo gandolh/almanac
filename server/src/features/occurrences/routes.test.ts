@@ -37,7 +37,6 @@ async function occurrences(from: string, to: string, inject = t.inject): Promise
 
 const titles = (list: Occurrence[]) => list.map((occurrence) => occurrence.title);
 
-/** Stores a row as it is, past the API's checks, on a second connection. */
 function insertRow(event: NewEvent): void {
   const db = openDb(databasePath(t.dataDir));
   try {
@@ -48,7 +47,6 @@ function insertRow(event: NewEvent): void {
   }
 }
 
-/** 16 October 2026 in Bucharest (UTC+3), midnight to midnight. */
 const DAY = ["2026-10-16T00:00:00+03:00", "2026-10-17T00:00:00+03:00"] as const;
 
 describe("a weekly series with chosen days", () => {
@@ -104,7 +102,6 @@ describe("GET /api/occurrences", () => {
     await create(allDay("Three days", "2026-10-14", "2026-10-17"));
     await create(allDay("The 17th", "2026-10-17", "2026-10-18"));
     expect(titles(await occurrences(...DAY))).toEqual(["Three days", "The 16th"]);
-    // The same instants are 15 Oct 21:00 to 16 Oct 21:00 in UTC: two days there.
     await t.inject({ method: "PATCH", url: "/api/settings", payload: { timeZone: "UTC" } });
     expect(titles(await occurrences(...DAY))).toEqual(["Three days", "The 15th", "The 16th"]);
   });
@@ -226,7 +223,6 @@ describe("GET /api/occurrences for series", () => {
       ...timed("Standup", "2026-10-05T10:00:00+03:00", "2026-10-05T11:00:00+03:00"),
       repeat: weekly,
     });
-    // 12 October moved out to 20 November; 2 November moved in to 30 October.
     await patch(series.eventId, {
       scope: "this",
       occurrence: "2026-10-12T07:00:00Z",
@@ -285,7 +281,6 @@ describe("GET /api/occurrences for series", () => {
   it("skips a series that will not expand, and answers the rest", async () => {
     await create({ ...timed("Standup", "2026-10-05T10:00:00+03:00", "2026-10-05T11:00:00+03:00"), repeat: weekly });
     await create(timed("Dentist", "2026-10-20T09:00:00+03:00", "2026-10-20T10:00:00+03:00"));
-    // All-day to the year 9999: no write takes it now (EVENT_LENGTH_MAX_DAYS), but a row from before may be there.
     insertRow({
       calendarId,
       title: "Forever",

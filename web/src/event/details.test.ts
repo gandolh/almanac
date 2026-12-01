@@ -6,7 +6,6 @@ import { EventDetails, type EventDetailsProps } from "./DetailsPopover";
 import { whenLines, whenText } from "./occurrence-text";
 import { SCOPE_LABELS, ScopeDialog, answerOnce, scopeChoices, scopeTitle } from "./scope";
 
-// Base UI's dialog portal needs a DOM; this renders the dialog in place.
 vi.mock("@base-ui/react/dialog", () => import("../components/ui/dialog-stub"));
 
 const BUCHAREST = "Europe/Bucharest";
@@ -57,7 +56,6 @@ describe("whenText", () => {
   it("writes a timed occurrence's day and times in the display time zone", () => {
     expect(whenText(standup, BUCHAREST)).toBe("Friday, 16 October · 10:00 – 11:00");
     expect(whenText(standup, "UTC")).toBe("Friday, 16 October · 07:00 – 08:00");
-    // Ending at the next midnight is still that day.
     expect(whenText({ allDay: false, start: "2026-10-16T19:00:00Z", end: "2026-10-16T21:00:00Z" }, BUCHAREST)).toBe(
       "Friday, 16 October · 22:00 – 00:00",
     );
@@ -116,11 +114,9 @@ describe("EventDetails", () => {
     expect(html).toContain('style="--calendar-color:var(--color-cal-teal)"');
     expect(html).toMatch(/<p[^>]*>Work<\/p>/);
     for (const label of ["Edit event", "Delete event", "Close"]) expect(html).toContain(`aria-label="${label}"`);
-    // Delete and Edit are labelled buttons, Delete the danger one.
     expect(html).toMatch(/aria-label="Delete event"[^>]*>(<svg[^>]*>.*?<\/svg>)?Delete<\/button>/);
     expect(html).toMatch(/aria-label="Edit event"[^>]*>(<svg[^>]*>.*?<\/svg>)?Edit<\/button>/);
     expect(html).toContain("text-danger");
-    // The close button and the calendar row's icons are 20 px, the buttons' 18.
     expect(html.match(/<svg width="(\d+)"/g)).toEqual([
       '<svg width="20"',
       '<svg width="20"',

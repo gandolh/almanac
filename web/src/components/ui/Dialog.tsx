@@ -4,26 +4,12 @@ import { cn } from "../../lib/cn";
 import { ICON_BUTTON, DIALOG } from "../looks";
 import { CloseIcon } from "../icons";
 
-/**
- * A modal dialog on Base UI's `Dialog` (focus stays in it and the page behind
- * is inert): a white panel in the middle of the window on the desktop, the
- * whole screen below 768 px. The title row has a close button; `footer`
- * holds the actions (Cancel, then the main one), on the right on the desktop
- * and along the bottom on a phone.
- *
- * Esc, the close button and (unless `dismissOnBackdrop` is false, as a form
- * with typing in it wants) a press on the backdrop call `onClose`. Focus goes
- * to the first `[data-autofocus]` inside, else the first field or button,
- * and back to what had it when the dialog closes. Menus and popovers opened
- * inside are Base UI's too, so they nest in it and Esc closes the innermost.
- */
 export interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  /** The desktop width: 400, 560 or 720 px. Default `medium`. */
   size?: "small" | "medium" | "large";
   dismissOnBackdrop?: boolean;
   className?: string;
@@ -50,7 +36,6 @@ export function Dialog({
     <BaseDialog.Root
       open={open}
       onOpenChange={(next, details) => {
-        // An Esc a control inside already used (a time list closing) isn't the dialog's.
         if (!next && !(details.reason === "escape-key" && details.event.defaultPrevented)) onClose();
       }}
       disablePointerDismissal={!dismissOnBackdrop}
@@ -60,7 +45,6 @@ export function Dialog({
         <BaseDialog.Popup
           ref={popupRef}
           className={cn(DIALOG.popup, DIALOG[size], className)}
-          // Not the title row's close button: the first field, as before.
           initialFocus={() =>
             popupRef.current?.querySelector<HTMLElement>("[data-autofocus]") ??
             bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE) ??

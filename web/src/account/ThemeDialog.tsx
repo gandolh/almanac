@@ -18,10 +18,6 @@ export interface ThemeDialogProps {
   onClose: () => void;
 }
 
-/**
- * Light, Dark or System, kept on this device only (nothing goes to the server, so a RadioGroup, not a
- * toggle): choosing one applies it at once, which is the point of trying each.
- */
 export function ThemeDialog({ open, onClose }: ThemeDialogProps) {
   const theme = useTheme();
   return (

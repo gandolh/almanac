@@ -6,20 +6,11 @@ import { monthTitle } from "../dates";
 import { ICON_BUTTON_SMALL } from "../components/looks";
 
 export interface MiniMonthProps {
-  /** The date the main view is on: marked, and the month shown first. */
   date: Temporal.PlainDate;
   today: Temporal.PlainDate;
-  /** A day was clicked: the main view moves to it. */
   onPick: (date: Temporal.PlainDate) => void;
 }
 
-/**
- * The left column's month card, for jumping to a date: its own ‹ › page through
- * months without moving the main view; a click on a day (the next or last
- * month's too) moves the main view there. It opens on the main view's month
- * and follows it (the shell keys it by the date, so a new date starts it
- * afresh).
- */
 export function MiniMonth({ date, today, onPick }: MiniMonthProps) {
   const [month, setMonth] = useState(() => date.toPlainYearMonth());
   const titleId = useId();

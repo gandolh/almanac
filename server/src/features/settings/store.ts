@@ -1,15 +1,8 @@
 import { DEFAULT_TIME_ZONE, type Settings, type SettingsPatch } from "@almanac/shared";
 import type { Db } from "../../db/open.js";
 
-/**
- * The settings store: the only module that runs SQL on `user_settings`. A
- * user has a row only once they change something; until then every setting
- * is its default.
- */
 export interface SettingsStore {
-  /** The user's settings, the defaults where they have no row. */
   get(userId: string): Settings;
-  /** Changes what is given and keeps the rest. Answers the settings as they now are. */
   set(userId: string, patch: SettingsPatch): Settings;
 }
 

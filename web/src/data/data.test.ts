@@ -21,7 +21,6 @@ function makeCalendar(id: number, name: string, extra: Partial<Calendar> = {}): 
   };
 }
 
-/** A promise the test settles by hand. */
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (error: unknown) => void;
@@ -32,7 +31,6 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-/** A fake server over `rows`; `list` answers at once unless a test queues its own answers. */
 function fakeSource(initial: Calendar[]) {
   let rows = [...initial];
   let nextId = Math.max(0, ...initial.map((c) => c.id)) + 1;

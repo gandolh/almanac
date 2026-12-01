@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { quickSession, type QuickCreateInit, type Session } from "./editor-session";
 
-// Node has no DOM: an anchor is only compared by identity here.
 const cell = {} as Element;
 const redrawn = {} as Element;
 const monday: QuickCreateInit = { start: "2026-10-19", end: "2026-10-20", allDay: true, anchor: cell };
@@ -15,12 +14,10 @@ describe("quickSession", () => {
 
   it("keeps the open one when its own selection is pressed again, hanging it from the selection as now drawn", () => {
     const open = quickSession(null, monday, 1);
-    // Same key, so what was typed stays; the new ask, so the title gets the focus back.
     const again = { ...monday };
     const kept = quickSession(open, again, 2);
     expect(kept).toEqual({ kind: "quick", key: 1, init: monday });
     expect(kept.kind === "quick" && kept.init).toBe(again);
-    // FullCalendar drew the selection anew: the new element is the anchor.
     expect(quickSession(open, { ...monday, anchor: redrawn }, 3)).toEqual({
       kind: "quick",
       key: 1,

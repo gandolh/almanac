@@ -10,27 +10,18 @@ import type { CalendarStore } from "./store.js";
 
 const noSuchCalendar = () => new ApiError("not_found", "There is no such calendar.");
 
-/** A positive integer in the path, or a 404: `/api/calendars/abc` names no calendar, the same as another user's id. */
 function calendarId(raw: string): number {
   const id = /^[1-9]\d{0,15}$/.test(raw) ? Number(raw) : Number.NaN;
   if (!Number.isSafeInteger(id)) throw noSuchCalendar();
   return id;
 }
 
-/** What the calendar routes take from the app. */
 export interface CalendarRoutesOptions {
   db: Db;
   calendars: CalendarStore;
   events: EventStore;
 }
 
-/**
- * The calendar routes, each scoped to the signed-in user. A list
- * answers `{ calendars }`; one calendar answers the calendar itself. A user
- * always has a calendar: the list makes "Personal" for a new user, and the
- * last one cannot be deleted (409 `conflict`). Deleting one takes its events,
- * and keeps the repeating events in other calendars whole (`removeCalendar`).
- */
 export const calendarRoutes: FastifyPluginAsyncZod<CalendarRoutesOptions> = async (app, { db, calendars, events }) => {
   app.get("/api/calendars", { schema: { response: { 200: calendarListSchema } } }, (request) => {
     const userId = currentUserId(request);

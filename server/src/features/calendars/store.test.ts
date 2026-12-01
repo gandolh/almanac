@@ -9,10 +9,8 @@ let db: Db;
 let store: CalendarStore;
 let tick: number;
 
-/** One second later on every call, so `updatedAt` visibly moves. */
 const clock = () => new Date(Date.UTC(2026, 9, 16, 9, 0, tick++));
 
-/** A user row as the auth library keeps it (no password: these tests never sign in). */
 function addUser(name: string): string {
   db.prepare(
     `INSERT INTO auth_users (id, username, username_folded, password_hash, role, created_at, updated_at)

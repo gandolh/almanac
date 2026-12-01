@@ -7,23 +7,15 @@ import type { SettingsStore } from "../settings/index.js";
 import { createSentLog } from "./sent-log.js";
 import { createReminders, startReminderTimer } from "./timer.js";
 
-/** What the reminders take from the app. */
 export interface ReminderOptions {
   config: Config;
   db: Db;
   events: EventStore;
   settings: SettingsStore;
   pushSubscriptions: PushSubscriptionStore;
-  /** `undefined` when push is off: then nothing starts. */
   push: PushService | undefined;
 }
 
-/**
- * Due reminders, once a minute, while push is on and
- * `REMINDER_TIMER` isn't `off`. Stopped on close: the hook is added after the
- * one that closes the database, and Fastify runs a closing app's hooks last
- * added first, so a running tick finishes before the database goes.
- */
 export function startReminders(app: FastifyInstance, ctx: ReminderOptions): void {
   if (ctx.push === undefined) return;
   if (!ctx.config.reminderTimer) {

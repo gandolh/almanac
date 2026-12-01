@@ -9,17 +9,10 @@ import { occurrencesOn } from "../year/days";
 import { DayRows } from "./DayRows";
 
 export interface DayCardProps {
-  /** The chosen day: the date the view is on. */
   date: Temporal.PlainDate;
   today: Temporal.PlainDate;
 }
 
-/**
- * The left column's last card: the chosen day as a list ("Wednesday, 11
- * November"), with the "Today" tag when it is today and the now rule among
- * the rows, so what's next never needs a click. A row opens that event's
- * details beside it.
- */
 export function DayCard({ date, today }: DayCardProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();

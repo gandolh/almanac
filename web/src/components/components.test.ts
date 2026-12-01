@@ -6,7 +6,6 @@ import { Dialog } from "./ui/Dialog";
 import { MonthGrid, type MonthGridProps } from "./MonthGrid";
 import { Toaster, toastTiming } from "./ui/Toast";
 
-// Base UI's dialog portal needs a DOM; this renders the dialog in place.
 vi.mock("@base-ui/react/dialog", () => import("./ui/dialog-stub"));
 
 const october = Temporal.PlainYearMonth.from("2026-10");
@@ -18,12 +17,10 @@ function grid(props: Partial<MonthGridProps> = {}): string {
   );
 }
 
-/** The `data-date`s of the day buttons, in order. */
 function days(html: string): string[] {
   return [...html.matchAll(/data-date="([^"]+)"/g)].map((match) => match[1] ?? "");
 }
 
-/** The opening tag of a day's button. */
 function dayTag(html: string, key: string): string {
   return new RegExp(`<button[^>]*data-date="${key}"[^>]*>`).exec(html)?.[0] ?? "";
 }
@@ -84,9 +81,7 @@ describe("MonthGrid", () => {
     expect(keys[0]).toBe("2026-10-01");
     expect(keys.at(-1)).toBe("2026-10-31");
     expect(html).toContain('data-size="year"');
-    // A dot on a day of September doesn't show in October.
     expect(html.match(/<span[^>]*aria-hidden="true"/g)).toHaveLength(1);
-    // No selection in the year view: no pressed state at all.
     expect(html).not.toContain("aria-pressed=");
   });
 });

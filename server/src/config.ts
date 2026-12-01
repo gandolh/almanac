@@ -4,72 +4,35 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { parseTrustedProxies, wardClientOptionsFromEnv, type WardClientOptions } from "../vendor/ward/ward-auth.js";
 
-/** The repo root. `src/` (tsx in dev) and `dist/` (built) sit at the same depth, so this resolves the same from both. */
 const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
-/** The data folder when `DATA_DIR` is unset. */
 const DEFAULT_DATA_DIR = "./data";
 
-/** Where the auth plugin's routes will sit as Fastify sees them (`plugins/auth/index.ts`); the browser reaches them under the API prefix. */
 export const AUTH_ROUTE_PREFIX = "/auth";
 
-/** The Ward callback, under the API prefix: `WARD_OIDC_REDIRECT_URI` is the origin, the prefix, then this. */
 export const WARD_CALLBACK_PATH = `${AUTH_ROUTE_PREFIX}/ward/callback`;
 
-/** The server's Web Push identity: `npm run vapid-keys -w @almanac/server` makes one. */
 export interface VapidKeys {
-  /** base64url, a 65-byte P-256 point. Browsers subscribe with it. */
   publicKey: string;
-  /** base64url, 32 bytes. Signs every push; a secret that never leaves the server. Never log it. */
   privateKey: string;
-  /** A `mailto:` or `https:` URL: who push services contact about this sender. */
   subject: string;
 }
 
-/** The three settings push needs, all or none. */
 export const VAPID_KEYS = ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"] as const;
 
-/** The server's settings, read once at startup from the environment (and the repo's `.env`). */
 export interface Config {
   host: string;
   port: number;
-  /** As given. `server.ts` resolves a relative path against the repo root (`resolveDataDir`). */
   dataDir: string;
-  /** The app's own origin as the browser sees it, bare. Default is the Vite dev server. */
   publicOrigin: string;
-  /** The API prefix as the browser sees it. Default `/almanac-api`. */
   apiPrefix: string;
-  /** The web app's base path, with a trailing slash. Default `/almanac/` (the web build's `ALMANAC_BASE`). */
   webBase: string;
-  /**
-   * "Sign in with Ward": the five `WARD_OIDC_*` settings, or `undefined` when
-   * `WARD_OIDC_ISSUER` is unset, and then the server has local accounts only
-   * and the login page shows no Ward button. `clientKey` is a secret: never log it.
-   */
   ward: WardClientOptions | undefined;
-  /**
-   * `AUTH_TRUSTED_PROXIES`, comma-separated: the peers besides loopback (addresses
-   * or CIDR ranges) whose `X-Forwarded-For` the login lockout believes. Empty
-   * means loopback only, which is right under the Vite dev proxy and for a
-   * server on loopback. In a container it is the network the host's proxy
-   * reaches it from, or every client shares one lockout.
-   */
   trustedProxies: string[];
-  /**
-   * Web Push: the three `VAPID_*` settings, or `undefined` when all
-   * three are unset, and then push is off: the routes that need it answer 404
-   * and the Notifications dialog says it isn't set up on this server.
-   */
   push: VapidKeys | undefined;
-  /**
-   * `REMINDER_TIMER`: whether this process sends due reminders,
-   * once a minute. On unless it is `off`: tests turn it off, and so would a
-   * second process on the same database. It runs only while push is on.
-   */
   reminderTimer: boolean;
 }
 
-/** The environment cannot run the server. The message names every key at fault. */
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -77,7 +40,6 @@ export class ConfigError extends Error {
   }
 }
 
-/** An empty value (`KEY=` copied from `.env.example`) counts as not set. */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 
@@ -112,13 +74,6 @@ function describe(issue: z.core.$ZodIssue): string {
   return issue.message.startsWith(key) ? issue.message : `${key}: ${issue.message}`;
 }
 
-/**
- * The Ward settings, read by the library's own reader so the rules are its
- * (an empty `WARD_OIDC_ISSUER` means off; with it set, the client id, key and
- * redirect URI must be too). On top: the redirect URI must be the callback
- * under the API prefix, where the session cookie and the dev proxy are.
- * Messages never repeat the key.
- */
 function wardSettings(
   env: NodeJS.ProcessEnv,
   apiPrefix: string | undefined,
@@ -143,15 +98,9 @@ function wardSettings(
   return ward;
 }
 
-/** base64url without padding that decodes to exactly `bytes` bytes. */
 const base64urlOf = (value: string, bytes: number) =>
   /^[A-Za-z0-9_-]+$/.test(value) && Buffer.from(value, "base64url").length === bytes;
 
-/**
- * Who push services contact about this sender: a `mailto:` URL with an address
- * (`local@domain`) or an `https:` URL with a host name. A bare `mailto:` parses
- * as a URL but names nobody.
- */
 function isVapidSubject(value: string): boolean {
   if (!URL.canParse(value)) return false;
   const url = new URL(value);
@@ -159,7 +108,6 @@ function isVapidSubject(value: string): boolean {
   return url.protocol === "https:" && url.hostname !== "";
 }
 
-/** Whether the private key's public half is `publicKey`. A mismatched pair fails every push. */
 function isVapidPair(publicKey: string, privateKey: string): boolean {
   const ecdh = createECDH("prime256v1");
   try {
@@ -170,11 +118,6 @@ function isVapidPair(publicKey: string, privateKey: string): boolean {
   return ecdh.getPublicKey().equals(Buffer.from(publicKey, "base64url"));
 }
 
-/**
- * The `VAPID_*` settings: all three, or none and push is off. Each is checked
- * for its shape and the two keys for being one pair. Messages never repeat a
- * value: the private key is a secret, and the public one is no use in a log.
- */
 function pushSettings(env: NodeJS.ProcessEnv, problems: string[]): VapidKeys | undefined {
   const value = (key: (typeof VAPID_KEYS)[number]) => {
     const raw = env[key]?.trim() ?? "";
@@ -208,7 +151,6 @@ function pushSettings(env: NodeJS.ProcessEnv, problems: string[]): VapidKeys | u
   return problems.length === before ? { publicKey, privateKey, subject } : undefined;
 }
 
-/** `AUTH_TRUSTED_PROXIES` as a list, checked by the library's own parser (a malformed entry or a /0 is refused). */
 function trustedProxies(value: string, problems: string[]): string[] {
   const entries = value
     .split(",")
@@ -222,11 +164,9 @@ function trustedProxies(value: string, problems: string[]): string[] {
   return entries;
 }
 
-/** Parse and validate the environment. Throws `ConfigError` listing every problem; never exits. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = envSchema.safeParse(env);
   const problems = parsed.success ? [] : parsed.error.issues.map(describe);
-  // Read on their own too, so one run names every key at fault.
   const apiPrefix = envSchema.shape.ALMANAC_API_PREFIX.safeParse(env.ALMANAC_API_PREFIX);
   const ward = wardSettings(env, apiPrefix.success ? apiPrefix.data : undefined, problems);
   const proxies = trustedProxies(env.AUTH_TRUSTED_PROXIES ?? "", problems);
@@ -249,11 +189,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   };
 }
 
-/**
- * Loads the repo root's `.env` into the environment for the settings the
- * environment doesn't already hold. Resolves to the file's path, or `undefined`
- * when there is no such file. Call it before `loadConfig()` in a process entry.
- */
 export function loadEnvFile(): string | undefined {
   const path = `${REPO_ROOT}.env`;
   try {
@@ -265,24 +200,16 @@ export function loadEnvFile(): string | undefined {
   }
 }
 
-/**
- * The data folder as an absolute path: `npm run dev` runs the server from
- * `server/`, so a relative `DATA_DIR` means the repo root's. One rule for the
- * server and the seed command; `buildApp` opens `<dataDir>/almanac.db` there.
- */
 export function resolveDataDir(configured: string): string {
   return isAbsolute(configured) ? configured : resolve(REPO_ROOT, configured);
 }
 
-/** What the seed command reads from the environment. An unset name or password is empty, for the command to ask for. */
 export interface SeedConfig {
   username: string;
   password: string;
-  /** `DATA_DIR`, resolved as the server resolves it. */
   dataDir: string;
 }
 
-/** `SEED_USERNAME` (trimmed), `SEED_PASSWORD` (as typed, spaces and all) and `DATA_DIR`. */
 export function loadSeedConfig(env: NodeJS.ProcessEnv = process.env): SeedConfig {
   return {
     username: env.SEED_USERNAME?.trim() ?? "",

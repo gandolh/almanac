@@ -17,10 +17,8 @@ test.describe("the first screen at 1280 x 800", () => {
       return rect ? { top: rect.top, bottom: rect.bottom } : null;
     });
     expect(scroller).not.toBeNull();
-    // The 21:00 line is inside the grid's scroller: its label is centred on it.
     const label = await page.getByText("21:00", { exact: true }).first().boundingBox();
     expect(label && label.y + label.height / 2).toBeLessThanOrEqual((scroller?.bottom ?? 0) + 1);
-    // Every timed block that starts at 08:00 or later sits wholly inside it: 15 of them.
     const blocks = await card
       .locator("[data-no-swipe]")
       .evaluateAll((nodes) =>

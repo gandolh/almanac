@@ -40,7 +40,6 @@ describe("ColorPicker", () => {
     await user.click(screen.getByRole("button", { name: "Red" }));
     expect(onChange).toHaveBeenCalledExactlyOnceWith("red");
     await user.click(screen.getByRole("button", { name: "Green" }));
-    // Choosing the current colour again is reported again (the popover closes on it), never cleared.
     expect(onChange).toHaveBeenLastCalledWith("green");
     expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
   });

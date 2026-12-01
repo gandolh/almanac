@@ -1,11 +1,3 @@
-// The redesign's contrast check: every text and icon pair of the built tokens, in both themes.
-//
-//   node scripts/contrast.mjs
-//
-// It reads the `--color-*` tokens of web/src/styles/index.css (the literal hex values inside
-// `light-dark(light, dark)`, and aliases of them), measures each pair with the WCAG 2 ratio and exits 1
-// if one falls under its minimum: 4.5:1 for text, 3:1 for icons, edges and marks the eye needs, and a
-// card's own edge (1.3:1) beside the page behind it. The last lines are the minimums, for the outcome note.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +18,6 @@ for (const [, name, of] of theme.matchAll(/--color-([a-z0-9-]+):\s*var\(--color-
 
 const CALENDARS = ["blue", "teal", "green", "olive", "yellow", "orange", "red", "pink", "purple", "graphite"];
 
-/** [foreground, background, minimum, what it is] */
 const PAIRS = [
   ["ink", "ground", 4.5, "text on the page"],
   ["ink", "surface", 4.5, "text on a card"],

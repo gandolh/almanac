@@ -154,7 +154,6 @@ describe("DELETE /api/calendars/:id", () => {
     expect(occurrences.json()).toEqual({ occurrences: [] });
   });
 
-  /** Weekly on Monday 10:00-11:00 in Bucharest from 5 October 2026, and its October keys. */
   const OCT = {
     5: "2026-10-05T07:00:00Z",
     12: "2026-10-12T07:00:00Z",
@@ -179,7 +178,6 @@ describe("DELETE /api/calendars/:id", () => {
     return occurrenceSchema.parse(res.json());
   }
 
-  /** "This event" moved to another calendar: an exception there. */
   async function moveOne(seriesId: number, key: string, calendarId: number): Promise<Occurrence> {
     const res = await t.inject({
       method: "PATCH",
@@ -199,7 +197,6 @@ describe("DELETE /api/calendars/:id", () => {
     return occurrenceListSchema.parse(res.json()).occurrences;
   }
 
-  /** Every events row, read on a second connection. */
   function rows(): {
     id: number;
     calendar_id: number;
@@ -289,7 +286,6 @@ describe("the reply schemas", () => {
     updatedAt: "2026-11-12T10:00:00.000Z",
   };
 
-  /** The calendar routes alone, on a store that answers with `row`. */
   const withRow = (row: unknown) =>
     featureApp(calendarRoutes, {
       db: undefined as never,

@@ -1,18 +1,11 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useRenameUser, useSession } from "../../vendor/ward/ward-auth-react.js";
 import { accountMessage } from "../auth/messages";
-// The hook needs the client set up; the session module does that when it loads.
 import "../auth/session";
 import { Button } from "../components/Button";
 import { AuthField } from "../components/Field";
 import { Dialog } from "../components/ui/Dialog";
 
-/**
- * The account menu's "Change username": a small dialog with the name in a
- * field. The account keeps its id, its sessions and its calendars; only the
- * name changes. The server refuses a name another user holds, and one that
- * looks like another's (`AIice` against `alice`), both as `username_taken`.
- */
 export function ChangeUsernameDialog({ onClose }: { onClose: () => void }) {
   const formId = useId();
   const session = useSession();

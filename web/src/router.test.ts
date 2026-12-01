@@ -183,7 +183,6 @@ describe("queries", () => {
 });
 
 describe("navigation", () => {
-  /** A History API with entries, enough for push, replace and back. */
   function fakeWindow(start: string) {
     const entries: { path: string; state: unknown }[] = [{ path: start, state: null }];
     let index = 0;
@@ -257,7 +256,6 @@ describe("navigation", () => {
     expect(win.entries()).toHaveLength(2);
     navigateToSearch("swim");
     expect(win.entries()).toEqual(["/almanac/month/2026/10/16", "/almanac/search?q=gym", "/almanac/search?q=swim"]);
-    // Leaving search drops the query.
     navigate(viewRoute("day", Temporal.PlainDate.from("2026-10-16")));
     expect(win.entries().at(-1)).toBe("/almanac/day/2026/10/16");
     expect(win.location.search).toBe("");
@@ -278,7 +276,6 @@ describe("navigation", () => {
     expect(win.index()).toBe(0);
     expect(win.location.pathname).toBe("/almanac/");
 
-    // A deep link has nothing behind it.
     const deep = fakeWindow("/almanac/login");
     goBack(HOME);
     expect(deep.entries()).toEqual(["/almanac/login", "/almanac/"]);

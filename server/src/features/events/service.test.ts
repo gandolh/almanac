@@ -3,13 +3,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { databasePath, openDb } from "../../db/open.js";
 import { startSignedInApp, type SignedInTestApp } from "../../testing/testApp.js";
 
-/**
- * The edit scopes through the API, as the web app uses them: each test makes
- * a series with `POST /api/events`, edits or deletes one of its occurrences
- * by the `eventId` and `originalStart` the views show, and checks both what
- * the views show next and the rows left in the database.
- */
-
 let t: SignedInTestApp;
 let calendarId: number;
 
@@ -34,7 +27,6 @@ function expectError(res: Response, status: number, code: string): string {
 
 const never = { type: "never" } as const;
 
-/** Weekly on Monday, 10:00-11:00 in Bucharest, from 5 October 2026. Summer time ends on 25 October. */
 const MONDAYS = {
   title: "Standup",
   allDay: false,
@@ -43,7 +35,6 @@ const MONDAYS = {
   repeat: { freq: "weekly", end: never },
 };
 
-/** The Mondays at 10:00 local, as keys: 07:00Z in summer time, 08:00Z after. */
 const OCT = {
   5: "2026-10-05T07:00:00Z",
   12: "2026-10-12T07:00:00Z",
@@ -72,7 +63,6 @@ async function remove(id: number, query: Record<string, string>, inject = t.inje
   return inject({ method: "DELETE", url: `/api/events/${id}?${new URLSearchParams(query).toString()}` });
 }
 
-/** The occurrences from 1 October to 1 December 2026, Bucharest time. */
 async function autumn(): Promise<Occurrence[]> {
   const from = encodeURIComponent("2026-10-01T00:00:00+03:00");
   const to = encodeURIComponent("2026-12-01T00:00:00+02:00");
@@ -81,7 +71,6 @@ async function autumn(): Promise<Occurrence[]> {
   return occurrenceListSchema.parse(res.json()).occurrences;
 }
 
-/** `start title` for each occurrence, in order: what a list of them reads as. */
 const shown = (list: Occurrence[]) => list.map((o) => `${o.start} ${o.title}`);
 
 interface Row {
@@ -94,7 +83,6 @@ interface Row {
   start_at: number | null;
 }
 
-/** Every events row, by id, read on a second connection. */
 function rows(): (Omit<Row, "exdates" | "start_at"> & { exdates: string[]; start: string | null })[] {
   const db = openDb(databasePath(t.dataDir));
   try {
@@ -111,7 +99,6 @@ function rows(): (Omit<Row, "exdates" | "start_at"> & { exdates: string[]; start
   }
 }
 
-/** The occurrence with this start, as the views list it. */
 async function at(start: string): Promise<Occurrence> {
   const found = (await autumn()).find((o) => o.start === start);
   if (!found) throw new Error(`No occurrence starts at ${start}`);
@@ -170,7 +157,6 @@ describe("this event", () => {
       changes: { repeat: { freq: "daily", end: never } },
     });
     expect(expectError(res, 400, "validation")).toMatch(/^repeat:/);
-    // The same repeat again is no change.
     const same = await patch(series.eventId, {
       scope: "this",
       occurrence: OCT[19],
@@ -188,7 +174,6 @@ describe("this event", () => {
       `${OCT[26]} Standup`,
     ]);
     expect(rows()).toMatchObject([{ id: series.eventId, exdates: [OCT[19]] }]);
-    // A deleted occurrence is no longer one to edit.
     expectError(
       await patch(series.eventId, { scope: "this", occurrence: OCT[19], changes: { title: "X" } }),
       404,
@@ -251,7 +236,6 @@ describe("this and following events", () => {
 
   it("moves the exceptions and deleted dates after the split, re-keyed when the time moves", async () => {
     const series = await create(MONDAYS);
-    // Before the split: 12 Oct deleted. After: 26 Oct moved to Tuesday, 9 Nov renamed, 2 Nov deleted.
     await remove(series.eventId, { scope: "this", occurrence: OCT[12] });
     const tuesday = await edit(series.eventId, {
       scope: "this",
@@ -261,7 +245,6 @@ describe("this and following events", () => {
     const renamed = await edit(series.eventId, { scope: "this", occurrence: NOV[9], changes: { title: "Retro" } });
     await remove(series.eventId, { scope: "this", occurrence: NOV[2] });
 
-    // 19 Oct dragged from 10:00 to 11:30, "this and following".
     const next = await edit(series.eventId, {
       scope: "following",
       occurrence: OCT[19],
@@ -294,7 +277,6 @@ describe("this and following events", () => {
   it("drops the exceptions that no longer fall on the new repeat", async () => {
     const series = await create(MONDAYS);
     await edit(series.eventId, { scope: "this", occurrence: NOV[2], changes: { title: "Retro" } });
-    // From 19 Oct on, Tuesdays instead: the new series starts on Tuesday the 20th.
     const next = await edit(series.eventId, {
       scope: "following",
       occurrence: OCT[19],
@@ -343,7 +325,6 @@ describe("this and following events", () => {
     ]);
   });
 
-  /** 19 October moved to Tuesday the 20th, same time: an exception away from its slot. */
   async function tuesdayException(seriesId: number): Promise<Occurrence> {
     return edit(seriesId, {
       scope: "this",
@@ -352,7 +333,6 @@ describe("this and following events", () => {
     });
   }
 
-  /** The series "following" made: the row with a rule that isn't the old series. */
   const createdSeries = (oldId: number) => rows().find((row) => row.rrule !== null && row.id !== oldId);
 
   it("keeps the new series on the slot when only the end of a moved exception changes", async () => {
@@ -376,7 +356,6 @@ describe("this and following events", () => {
   it("shifts the new series by as far as a moved exception is dragged", async () => {
     const series = await create(MONDAYS);
     const tuesday = await tuesdayException(series.eventId);
-    // An hour later on its Tuesday: from the 19th on, Mondays an hour later.
     await edit(tuesday.eventId, {
       scope: "following",
       changes: { start: "2026-10-20T11:00:00+03:00", end: "2026-10-20T12:00:00+03:00" },
@@ -403,7 +382,6 @@ describe("this and following events", () => {
 
   it("moves the chosen weekdays with a drag to another day", async () => {
     const series = await create({ ...MONDAYS, repeat: { freq: "weekly", byDay: ["MO", "WE"], end: never } });
-    // Wednesday 14 October dragged to Thursday: from then on, Tuesdays and Thursdays.
     const next = await edit(series.eventId, {
       scope: "following",
       occurrence: "2026-10-14T07:00:00Z",
@@ -424,7 +402,6 @@ describe("this and following events", () => {
   });
 
   it("splits a counted series so each part keeps its share of the count", async () => {
-    // Six Mondays, 5 Oct to 9 Nov; 12 Oct deleted, which still counts.
     const six = await create({ ...MONDAYS, repeat: { freq: "weekly", end: { type: "count", count: 6 } } });
     await remove(six.eventId, { scope: "this", occurrence: OCT[12] });
     const next = await edit(six.eventId, { scope: "following", occurrence: OCT[26], changes: { title: "Sync" } });
@@ -446,7 +423,6 @@ describe("this and following events", () => {
     const next = await edit(series.eventId, { scope: "following", occurrence: OCT[5], changes: { title: "Sync" } });
     expect(next.id).toBe(`s${series.eventId}:${OCT[5]}`);
     expect(rows()).toMatchObject([{ id: series.eventId, title: "Sync", rrule: "FREQ=WEEKLY;BYDAY=MO" }]);
-    // Also when every occurrence before it is deleted.
     await remove(series.eventId, { scope: "this", occurrence: OCT[5] });
     await edit(series.eventId, { scope: "following", occurrence: OCT[12], changes: { title: "Daily" } });
     expect(rows()).toMatchObject([{ id: series.eventId, title: "Daily" }]);
@@ -512,7 +488,6 @@ describe("all events", () => {
     const series = await create(MONDAYS);
     await remove(series.eventId, { scope: "this", occurrence: OCT[12] });
     await edit(series.eventId, { scope: "this", occurrence: NOV[2], changes: { title: "Retro" } });
-    // 26 Oct dragged from 10:00 to 11:30, the same length.
     const first = await edit(series.eventId, {
       scope: "all",
       occurrence: OCT[26],
@@ -561,7 +536,6 @@ describe("all events", () => {
       occurrence: OCT[19],
       changes: { start: "2026-10-20T10:00:00+03:00", end: "2026-10-20T11:00:00+03:00" },
     });
-    // Only the end changes: every occurrence gets longer, and stays on Monday at 10:00.
     const longer = await edit(tuesday.eventId, { scope: "all", changes: { end: "2026-10-20T11:30:00+03:00" } });
     expect(longer).toMatchObject({
       start: OCT[5],
@@ -582,7 +556,6 @@ describe("all events", () => {
       occurrence: OCT[19],
       changes: { start: "2026-10-20T10:00:00+03:00", end: "2026-10-20T11:00:00+03:00" },
     });
-    // An hour later on its Tuesday: the Mondays move an hour later, and stay Mondays.
     const first = await edit(tuesday.eventId, {
       scope: "all",
       changes: { start: "2026-10-20T11:00:00+03:00", end: "2026-10-20T12:00:00+03:00" },
@@ -706,7 +679,6 @@ describe("all-day series", () => {
       "2026-11-02 Swim",
       "2026-11-09 Swim",
     ]);
-    // A timed key names no occurrence of an all-day series.
     expectError(
       await patch(series.eventId, { scope: "this", occurrence: "2026-10-05T00:00:00Z", changes: { title: "X" } }),
       404,
@@ -799,7 +771,6 @@ describe("aiming at an occurrence", () => {
       expectError(await patch(series.eventId, { scope: "this", changes: { title: "X" } }), 400, "validation"),
     ).toMatch(/^occurrence:/);
     expectError(await remove(series.eventId, { scope: "following" }), 400, "validation");
-    // A Tuesday, 11:00 on a Monday, and a Monday after... none of them is an occurrence.
     for (const occurrence of ["2026-10-20T07:00:00Z", "2026-10-19T08:00:00Z", "2026-10-19"]) {
       expectError(
         await patch(series.eventId, { scope: "this", occurrence, changes: { title: "X" } }),

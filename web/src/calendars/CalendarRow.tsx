@@ -10,14 +10,8 @@ import { cn } from "../lib/cn";
 import { ColorPicker, colorName } from "./ColorPicker";
 import { ICON_BUTTON_SMALL } from "../components/looks";
 
-/** Why the last calendar stays: also the toast when the server refuses the delete (409). */
 export const LAST_CALENDAR_REASON = "You can't delete your only calendar. Almanac needs at least one.";
 
-/**
- * A calendar's name as the user typed it, checked against the API's own rule
- * (`calendarCreateSchema`: trimmed, 1 to 60 characters), so the form and the
- * server never disagree. `name` is the trimmed text to send.
- */
 export function checkCalendarName(raw: string): { ok: true; name: string } | { ok: false; error: string } {
   const parsed = calendarCreateSchema.shape.name.safeParse(raw);
   if (parsed.success) return { ok: true, name: parsed.data };
@@ -33,11 +27,6 @@ export interface RowMenuActions {
   remove: () => void;
 }
 
-/**
- * The ⋮ menu's content: Rename, Colour… (names the current colour; opens the
- * palette), and Delete, which is disabled for the user's only calendar. Pure,
- * so a test can read it without opening a menu.
- */
 export function rowMenuSections(calendar: Calendar, isOnly: boolean, actions: RowMenuActions): MenuSection[] {
   return [
     {
@@ -54,7 +43,6 @@ export function rowMenuSections(calendar: Calendar, isOnly: boolean, actions: Ro
   ];
 }
 
-/** Three dots, stacked: the "options" mark (the shared icons have none). */
 function MoreIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -65,7 +53,6 @@ function MoreIcon() {
   );
 }
 
-/** The ⋮ shows under the pointer, with the keyboard, and while its menu is open; a touch screen always has it. */
 const MORE_CLASS =
   "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100";
 
@@ -77,20 +64,12 @@ const RENAME_CLASS = [
   "aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-0 aria-invalid:focus-visible:outline-focus-ring",
 ].join(" ");
 
-// --- Renaming in place -------------------------------------------------------------------
-
 export interface RenameFieldProps {
   name: string;
-  /** A new, valid name (trimmed). `viaKeyboard`: Enter, not a click elsewhere. */
   onCommit: (name: string, viaKeyboard: boolean) => void;
   onCancel: (viaKeyboard: boolean) => void;
 }
 
-/**
- * The name, editable where it stands. Enter saves, Esc cancels, and leaving
- * the field saves a changed, valid name (an empty one is dropped, so the old
- * name stays). Enter on an empty name says so and stays.
- */
 export function RenameField({ name, onCommit, onCancel }: RenameFieldProps) {
   const [value, setValue] = useState(name);
   const [error, setError] = useState<string>();
@@ -122,7 +101,6 @@ export function RenameField({ name, onCommit, onCancel }: RenameFieldProps) {
       event.preventDefault();
       finish(true);
     } else if (event.key === "Escape") {
-      // Ours: not the drawer's or a dialog's behind it.
       event.preventDefault();
       event.stopPropagation();
       finished.current = true;
@@ -164,18 +142,13 @@ export function RenameField({ name, onCommit, onCancel }: RenameFieldProps) {
   );
 }
 
-// --- Deleting ------------------------------------------------------------------------------
-
 export interface DeleteCalendarDialogProps {
   calendar: Pick<Calendar, "name">;
-  /** The user's only calendar: Delete stays disabled and says why. */
   isOnly: boolean;
-  /** Resolves when the delete is over, done or refused; the dialog can't be closed meanwhile. */
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }
 
-/** Google's confirm: the calendar's events go with it. */
 export function DeleteCalendarDialog({ calendar, isOnly, onConfirm, onClose }: DeleteCalendarDialogProps) {
   return (
     <ConfirmDialog
@@ -196,32 +169,20 @@ export function DeleteCalendarDialog({ calendar, isOnly, onConfirm, onClose }: D
   );
 }
 
-// --- The row ---------------------------------------------------------------------------------
-
 export interface CalendarRowProps {
   calendar: Calendar;
-  /** The user's only calendar: it can't be deleted. */
   isOnly: boolean;
   onVisibleChange: (visible: boolean) => void;
   onRename: (name: string) => void;
   onRecolor: (color: CalendarColor) => void;
-  /** Resolves when the delete is over, done or refused; the caller says what went wrong. */
   onDelete: () => Promise<void>;
 }
 
-/**
- * One calendar in the left column: a checkbox drawn in its colour (checked =
- * shown), its name, and, on hover or focus, the ⋮ menu: Rename (in place),
- * Colour… (the palette, the current colour ticked) and Delete (after a
- * confirm).
- */
 export function CalendarRow({ calendar, isOnly, onVisibleChange, onRename, onRecolor, onDelete }: CalendarRowProps) {
-  // The row itself, as state: the colour palette hangs from it.
   const [rowElement, setRowElement] = useState<HTMLLIElement | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [choosingColor, setChoosingColor] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  // After Enter or Esc in the name field, focus goes back to the row's checkbox, not to the page.
   const restoreFocus = useRef(false);
   const color = calendarColor(calendar);
   const checkboxRef = useRef<HTMLInputElement>(null);

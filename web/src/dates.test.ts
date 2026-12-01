@@ -33,7 +33,6 @@ const span = (view: View, at: string) => {
 
 describe("today", () => {
   it("is the date in the display time zone, not the device's", () => {
-    // 22:30 UTC on 15 October is already the 16th in Bucharest and still the 15th in New York.
     const now = Temporal.Instant.from("2026-10-15T22:30:00Z");
     expect(todayIn("Europe/Bucharest", now).toString()).toBe("2026-10-16");
     expect(todayIn("UTC", now).toString()).toBe("2026-10-15");
@@ -48,10 +47,10 @@ describe("today", () => {
 
 describe("weeks start on Monday", () => {
   it("finds the Monday on or before a date", () => {
-    expect(startOfWeek(date("2026-10-16")).toString()).toBe("2026-10-12"); // a Friday
-    expect(startOfWeek(date("2026-10-12")).toString()).toBe("2026-10-12"); // a Monday
-    expect(startOfWeek(date("2026-10-18")).toString()).toBe("2026-10-12"); // a Sunday
-    expect(startOfWeek(date("2026-01-01")).toString()).toBe("2025-12-29"); // across a year
+    expect(startOfWeek(date("2026-10-16")).toString()).toBe("2026-10-12");
+    expect(startOfWeek(date("2026-10-12")).toString()).toBe("2026-10-12");
+    expect(startOfWeek(date("2026-10-18")).toString()).toBe("2026-10-12");
+    expect(startOfWeek(date("2026-01-01")).toString()).toBe("2025-12-29");
   });
 });
 
@@ -68,11 +67,8 @@ describe("visibleRange", () => {
   });
 
   it("is the whole weeks holding the month for the month view", () => {
-    // October 2026: Thursday the 1st to Saturday the 31st.
     expect(span("month", "2026-10-16")).toEqual(["2026-09-28", "2026-11-02"]);
-    // February 2027 starts on a Monday and ends on a Sunday: exactly four weeks.
     expect(span("month", "2027-02-10")).toEqual(["2027-02-01", "2027-03-01"]);
-    // March 2026 starts on a Sunday: six weeks.
     expect(span("month", "2026-03-31")).toEqual(["2026-02-23", "2026-04-06"]);
   });
 
@@ -176,12 +172,10 @@ describe("instants", () => {
       from: "2026-10-15T21:00:00Z",
       to: "2026-10-16T21:00:00Z",
     });
-    // The year view's range, across the switch to summer time and back.
     expect(instantRange(visibleRange("year", date("2026-10-16")), "Europe/Bucharest")).toEqual({
       from: "2025-12-31T22:00:00Z",
       to: "2026-12-31T22:00:00Z",
     });
-    // The night summer time ends in Bucharest is 25 hours long.
     expect(instantRange(visibleRange("day", date("2026-10-25")), "Europe/Bucharest")).toEqual({
       from: "2026-10-24T21:00:00Z",
       to: "2026-10-25T22:00:00Z",

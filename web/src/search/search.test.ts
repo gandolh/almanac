@@ -76,7 +76,6 @@ describe("groupResults", () => {
   });
 
   it("reads the date in the display time zone", () => {
-    // 22:30 UTC on the 16th is 01:30 on the 17th in Bucharest (UTC+3).
     const night = occurrence("e1", { start: "2026-10-16T22:30:00Z", end: "2026-10-16T23:30:00Z" });
     expect(groupResults([night], BUCHAREST).map((day) => day.key)).toEqual(["2026-10-17"]);
     expect(groupResults([night], "UTC").map((day) => day.key)).toEqual(["2026-10-16"]);
@@ -111,7 +110,6 @@ describe("dateLabel and timeText", () => {
 describe("ResultsView", () => {
   it("says what was not found, in the words typed", () => {
     const html = view({ query: "sedinta" });
-    // The markup spells the quotes as entities; the page shows No results for "sedinta".
     expect(html).toContain("No results for &quot;sedinta&quot;");
     expect(html).toContain('role="status"');
     expect(html).not.toContain("search-day");
@@ -136,7 +134,6 @@ describe("ResultsView", () => {
     expect(html).toContain("Sala 2");
     expect(html).toMatch(/href="[^"]*\/day\/2026\/10\/16"/);
     expect(html).toMatch(/href="[^"]*\/day\/2026\/10\/20"/);
-    // Teal, from its calendar.
     expect(html).toContain("--calendar-color:var(--color-cal-teal)");
     expect(html.indexOf("16 Oct 2026")).toBeLessThan(html.indexOf("20 Oct 2026"));
   });
@@ -155,7 +152,6 @@ describe("ResultsView", () => {
   it("gives an event with no title the views' name for it, and leaves out an empty location", () => {
     const html = view({ results: [occurrence("e1", { title: "" })] });
     expect(html).toContain("(No title)");
-    // The line ends with the title: no location span follows it.
     expect(html).toMatch(/\(No title\)<\/span><\/span>/);
   });
 

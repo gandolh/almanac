@@ -4,27 +4,16 @@ import { Button } from "../Button";
 import { CloseIcon } from "../icons";
 import { DIALOG, ICON_BUTTON } from "../looks";
 
-/**
- * A question with one action, on Base UI's `AlertDialog`: Cancel (which has
- * focus) or the action. It closes with Cancel, the ✕ or Esc, and not on an
- * outside press. While `onConfirm` runs, nothing closes it, Cancel and ✕ are
- * disabled and the action says `pendingLabel`; it calls `onClose` when the
- * promise settles, done or refused (the caller says what went wrong).
- */
 export interface ConfirmDialogProps {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
-  /** The question; a paragraph or two. */
   message: ReactNode;
   confirmLabel: string;
-  /** The action's label while it runs ("Deleting…"). */
   pendingLabel: string;
   onConfirm: () => Promise<void>;
-  /** Turns the action off, for a reason the caller shows in `children` and `confirmTitle`. */
   confirmDisabled?: boolean;
   confirmTitle?: string;
-  /** More under the message: a note, the reason the action is off. */
   children?: ReactNode;
 }
 
@@ -60,7 +49,6 @@ export function ConfirmDialog({
       open={open}
       onOpenChange={(next, details) => {
         if (next || running.current) return;
-        // An Esc a control inside already used isn't the dialog's.
         if (details.reason === "escape-key" && details.event.defaultPrevented) return;
         onClose();
       }}
@@ -70,7 +58,6 @@ export function ConfirmDialog({
         <AlertDialog.Popup
           ref={popupRef}
           className={`${DIALOG.popup} ${DIALOG.small}`}
-          // Cancel, the safe answer, by name, whatever the order.
           initialFocus={() => popupRef.current?.querySelector<HTMLElement>("[data-cancel]") ?? true}
         >
           <div className={DIALOG.frame}>

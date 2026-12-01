@@ -1,9 +1,7 @@
 import type { Page } from "@playwright/test";
 
-/** Opens an overlay or state on the page the fixtures built, for the specs and the captures that walk them. */
 export const OPEN = {
   details: async (page: Page) => {
-    // The block in the view (or the row in the phone's agenda), not the left column's day card.
     await page
       .locator("[data-view]")
       .getByRole("button", { name: /Design review/ })
@@ -35,10 +33,6 @@ export const OPEN = {
   },
 } as const;
 
-/**
- * Whether the element with focus shows a ring: its own outline, or the one its wrapper draws for it
- * (the search field's form, a calendar's checkbox box beside the hidden input, a row's button).
- */
 export async function focusRing(page: Page): Promise<{ ok: boolean; what: string }> {
   return page.evaluate(() => {
     const el = document.activeElement;

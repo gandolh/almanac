@@ -15,7 +15,6 @@ test("the project's theme is the one in use", async ({ app: page }, testInfo) =>
   await page.getByRole("banner").waitFor();
   const theme = String(testInfo.project.metadata.theme);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-  // The browser is dark in the dark and system projects, so the page is dark in those.
   const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(ground).toBe(theme === "light" ? "rgb(237, 237, 232)" : "rgb(17, 17, 13)");
 });

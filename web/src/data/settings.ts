@@ -6,13 +6,6 @@ import { authClient } from "../auth/session";
 import { todayIn } from "../dates";
 import { createResource, resetWhenSignedOut, useStore, type LoadStatus } from "./store";
 
-/**
- * The user's settings (`/api/settings`): v1 has one, the display
- * time zone. Until the first answer, and if it fails, the zone is
- * `DEFAULT_TIME_ZONE` (Europe/Bucharest), so nothing waits on it; the shell
- * holds only its `/` redirect until the answer is in. A change is saved
- * first and shown when the server confirms it.
- */
 
 export interface SettingsSource {
   get(): Promise<Settings>;
@@ -28,7 +21,6 @@ export function createSettingsStore(source: SettingsSource) {
   const resource = createResource<Settings>(source.get, { timeZone: DEFAULT_TIME_ZONE }, "Your settings couldn't be loaded.");
   return {
     resource,
-    /** `PATCH /api/settings`; every view follows once the server has it. Rejects with an `ApiError`. */
     async setTimeZone(timeZone: string): Promise<void> {
       const settings = await source.patch({ timeZone });
       resource.apply(() => settings);
@@ -38,14 +30,12 @@ export function createSettingsStore(source: SettingsSource) {
 
 export type SettingsStore = ReturnType<typeof createSettingsStore>;
 
-// --- The app's store ---------------------------------------------------------------
 
 const settingsStore = createSettingsStore(settingsApi);
 
 resetWhenSignedOut(settingsStore.resource.reset, authClient());
 
 export interface SettingsView {
-  /** The display time zone, an IANA name; `DEFAULT_TIME_ZONE` until loaded. */
   readonly timeZone: string;
   readonly status: LoadStatus;
   readonly error: ApiError | null;
@@ -55,16 +45,13 @@ export interface SettingsView {
 
 const actions = { setTimeZone: settingsStore.setTimeZone, refresh: settingsStore.resource.refresh };
 
-/** The settings, loaded on first use. Re-renders when they change. */
 export function useSettings(): SettingsView {
   const state = useStore(settingsStore.resource.store);
   useEffect(() => settingsStore.resource.ensureLoaded(), []);
   return useMemo(() => ({ timeZone: state.value.timeZone, status: state.status, error: state.error, ...actions }), [state]);
 }
 
-// --- Today --------------------------------------------------------------------------
 
-/** How often the clock is looked at for a new day; also when the tab comes back into view. */
 const TICK_MS = 30_000;
 
 function subscribeClock(onChange: () => void): () => void {
@@ -79,7 +66,6 @@ function subscribeClock(onChange: () => void): () => void {
   };
 }
 
-/** Today in the display time zone; re-renders when the date there changes (midnight, a new zone). */
 export function useToday(): Temporal.PlainDate {
   const { timeZone } = useSettings();
   const read = useCallback(() => todayIn(timeZone).toString(), [timeZone]);

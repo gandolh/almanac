@@ -11,35 +11,17 @@ import { currentUserId } from "../../plugins/auth/guard.js";
 import { expandSeries, isSeries, rowOccurrence, seriesRepeats, type EventStore } from "../events/index.js";
 import type { SettingsStore } from "../settings/index.js";
 
-/** What the occurrence route takes from the app. */
 export interface OccurrenceRoutesOptions {
   events: EventStore;
   settings: SettingsStore;
 }
 
-/**
- * `GET /api/occurrences?from&to`: every occurrence of the user's events that
- * overlaps the instants `[from, to)`, by start in their display time zone.
- * All-day ones are matched on the dates the range covers in that zone
- * (`allDayRange`).
- *
- * - One-off events, as stored: `e<id>`.
- * - Each series' generated occurrences (`expandSeries`): `s<seriesId>:<key>`,
- *   `eventId` the series, `originalStart` the key, less its excluded dates and
- *   the keys its exceptions replace.
- * - Exceptions, as stored, wherever they were moved to: `e<id>`, with
- *   `seriesId`, `originalStart` and the series' `repeat`.
- *
- * A series that throws while expanding is logged and left out; the rest of
- * the range still answers.
- */
 export const occurrenceRoutes: FastifyPluginAsyncZod<OccurrenceRoutesOptions> = async (app, { events, settings }) => {
   app.get(
     "/api/occurrences",
     { schema: { querystring: occurrenceQuerySchema, response: { 200: occurrenceListSchema } } },
     (request) => {
       const userId = currentUserId(request);
-      // The query is validated: two ISO instants, `to` after `from`.
       const { from: fromInstant, to: toInstant } = request.query;
       const from = parseInstant(fromInstant);
       const to = parseInstant(toInstant);
@@ -56,7 +38,6 @@ export const occurrenceRoutes: FastifyPluginAsyncZod<OccurrenceRoutesOptions> = 
         try {
           found.push(...expandSeries(series, events.listExceptions(userId, series.id), range));
         } catch (err) {
-          // One bad row (a rule or a length the expansion can't take) costs its own occurrences, not the whole view.
           request.log.error({ err, seriesId: series.id }, "skipped a series that would not expand");
         }
       }

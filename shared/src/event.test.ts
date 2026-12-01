@@ -30,7 +30,6 @@ const timed = {
   end: "2026-10-16T10:15:00+03:00",
 };
 
-/** The first issue's path and message, as the API's error message would name them. */
 function issue(result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) {
   expect(result.success).toBe(false);
   const first = result.error?.issues[0];
@@ -243,14 +242,13 @@ describe("compareOccurrences", () => {
   const make = (id: string, fields: Partial<Occurrence>): Occurrence => ({ ...base, id, ...fields });
 
   it("orders by local date, all-day first, then time, longer first", () => {
-    const early = make("e1", { start: "2026-10-15T22:30:00Z", end: "2026-10-15T23:00:00Z" }); // 01:30 on the 16th in Bucharest
+    const early = make("e1", { start: "2026-10-15T22:30:00Z", end: "2026-10-15T23:00:00Z" });
     const allDay = make("e2", { allDay: true, start: "2026-10-16", end: "2026-10-17" });
     const nine = make("e3", { start: "2026-10-16T06:00:00Z", end: "2026-10-16T07:00:00Z" });
     const nineLong = make("e4", { start: "2026-10-16T06:00:00Z", end: "2026-10-16T09:00:00Z" });
     const dayBefore = make("e5", { allDay: true, start: "2026-10-15", end: "2026-10-16" });
     const sorted = [nine, allDay, early, nineLong, dayBefore].sort(compareOccurrences("Europe/Bucharest"));
     expect(sorted.map((o) => o.id)).toEqual(["e5", "e2", "e1", "e4", "e3"]);
-    // In UTC the early one is still the 15th, after that day's all-day event.
     const utc = [nine, allDay, early, dayBefore].sort(compareOccurrences("UTC"));
     expect(utc.map((o) => o.id)).toEqual(["e5", "e1", "e2", "e3"]);
   });
@@ -262,7 +260,6 @@ describe("storedRepeatSchema", () => {
   it("encodes and decodes a weekly repeat with chosen days, which the sorting input schema cannot encode", () => {
     expect(z.encode(storedRepeatSchema, weekly)).toEqual(weekly);
     expect(z.decode(storedRepeatSchema, weekly)).toEqual(weekly);
-    // The trap: zod throws when encoding through a `.transform()`, so a reply cannot use `repeatSchema`.
     expect(() => z.encode(repeatSchema, weekly)).toThrow(/unidirectional transform/);
   });
 
