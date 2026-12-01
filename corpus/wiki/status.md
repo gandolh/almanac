@@ -149,3 +149,4 @@ three lanes.
 ## Todos
 
 - [Almanac's events on the phone's calendar](../todos/almanac-events-on-the-phone-calendar.md) (2026-11-13): promoted to brief 06 the same day and built.
+- [Unslop Almanac's UI text and look](../todos/unslop-the-ui.md) (2026-12-01): researched in [ai-tells.md](ai-tells.md); 4 words and 1 look Change findings wait for the owner's go.
