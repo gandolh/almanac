@@ -175,3 +175,7 @@ rule. The owner calls stay on the wiki page.
 - Widened 2026-12-01 (owner, choosing "Add the look first"): the briefs cover the look too. The controller made these
   calls: impeccable's detector on the source, its product slop test as the judged half, and the rule that a change to
   the approved look is an Owner call.
+
+## Outcome
+
+Done 2026-12-01, research only. Words: 24 findings, 4 Change, 5 Owner, 15 Keep. Look: detector 0 hits on 128 files (with and without config), 11 judged findings, 1 Change (the manifest's beige colours), 10 Keep, 0 Owner. Result in [wiki/ai-tells.md](../../wiki/ai-tells.md); the Change rows wait in [todos/unslop-the-ui.md](../../todos/unslop-the-ui.md) for the owner's go. Nothing outside `corpus/` changed.
