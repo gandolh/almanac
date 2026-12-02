@@ -33,6 +33,11 @@ read routes with `viewRoute` and `dateOfRoute`, never by hand.
 - Dates go through `web/src/dates.ts` on `temporal-polyfill`: Monday weeks,
   24-hour `formatTime`, "16 Oct 2026" `formatDate`, range titles. Nothing
   relies on `toLocaleString` defaults that depend on the machine.
+- `data/links.ts` holds the linked calendars (`useLinks()`: the list, `create`,
+  `replace`, `sync`) on the same store. A link's write also fires
+  `notifyOccurrencesChanged`, and the card refreshes the calendars list after a
+  link or a new address, so the calendar and its events appear without a
+  reload. `forgetLink` drops one after a Remove.
 
 ## Commands and shortcuts
 
@@ -178,6 +183,11 @@ viewport, so they track the left column opening and closing.
   and matches city, region and offsets ("+3", "gmt+3", "+5:30"), ignoring
   case and accents. It keeps the name as given (`Europe/Kyiv` stays), as
   the server's `isIanaZone` does.
+
+## Linked calendars
+
+The sidebar's Other calendars, the read-only events and the Settings card's
+status line are in [linked-calendars-ui.md](linked-calendars-ui.md).
 
 ## Search
 

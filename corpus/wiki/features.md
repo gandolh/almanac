@@ -106,6 +106,10 @@ view); the search box, view switch, Today and the sidebar are not drawn there.
    once when made, with New link and off ([calendar-feed.md](calendar-feed.md)).
 6. **Import.** The events of an `.ics` or `.ical` file, once, into a calendar
    (below).
+7. **Google Calendar.** Paste a calendar's secret address and press Link
+   calendar; one row per linked calendar with its colour, name and status line,
+   Sync now, Remove (a dialog, then "Removed <name>") and, when Google no longer
+   answers the address, Replace address (see "Google calendars").
 
 The account is Almanac's own (`auth_users`), so the page changes the username
 and password itself and never links out to Ward. A return from Ward (a link, a
@@ -160,8 +164,10 @@ Google calendar. Change its events in Google Calendar." It renames, recolours,
 hides and deletes like any other, and deleting it ends the link. Its events
 have no reminders and stay out of the calendar feed, and search shows a
 repeating one once. Up to 10 links per user and 10,000 events per calendar.
-The server half is built; the Settings card that links one and the read-only
-display are brief 19's.
+Built since 2026-12-02: the Settings card above, linked calendars under
+"Other calendars" in the sidebar, and their events read-only in every view,
+with a lock and "Read-only. Change it in Google Calendar." where Edit and
+Delete were ([linked-calendars-ui.md](linked-calendars-ui.md)).
 
 ## Left out of v1
 

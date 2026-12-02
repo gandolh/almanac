@@ -17,7 +17,7 @@ the calendar's events from 12 months back to 24 months ahead, one row per occurr
 choice). It needs no Google Cloud project, no client secret, no consent screen, no refresh token and no change in
 `vps-deploy`. The one secret it holds is the address itself. Brief
 [18](../briefs/done/18-the-server-keeps-a-read-only-copy-of-a-google-calendar.md) built the server side and brief
-[19](../briefs/todo/19-settings-links-a-google-calendar-and-the-views-show-it-read-only.md) the Settings card and the
+[19](../briefs/done/19-settings-links-a-google-calendar-and-the-views-show-it-read-only.md) the Settings card and the
 read-only display.
 
 The condition: Google documents no delay for its own secret address, and the private address could not be tried here.

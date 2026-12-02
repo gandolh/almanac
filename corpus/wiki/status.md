@@ -74,7 +74,8 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   the server half on 2026-12-02 (migration 8, the link routes, the tick,
   linked calendars read-only and out of the feed), walked with the public
   holidays address; not deployed, and no private address tried yet. Brief 19
-  (the Settings card, the read-only display) is filed, not built.
+  built the web half on 2026-12-02 (the Settings card, Other calendars, the
+  read-only display), walked with the same address; deploys with 18.
 - **Sibling repos** (2026-10-27). The stale app lists in `wzd_auth` and
   `shelfmark` that the deploy work left behind were fixed; both are pushed.
 
