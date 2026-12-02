@@ -1,5 +1,5 @@
 ---
-summary: The SQLite schema as shipped on 2026-10-16, with the push subscriptions, reminder column and sent log added on 2026-10-27, the calendar feed's token hashes on 2026-11-13 and the notification centre's rows on 2026-12-02. Calendars, events (one-offs, series and exceptions in one table, timed as UTC ms or all-day as dates, the tzid that anchors repeats, exdates as JSON, reminder_minutes) and user settings; push_subscriptions; reminders_sent; feed_tokens; notifications and their caps; the CHECKs and indexes; the wire format for instants, dates and occurrence keys; why there is no CHECK on colour or reminder; and how every row is scoped to a user.
+summary: The SQLite schema as shipped on 2026-10-16, with the push subscriptions, reminder column and sent log added on 2026-10-27, the calendar feed's token hashes on 2026-11-13, the notification centre's rows on 2026-12-02 and an import's source on events the same day. Calendars, events (one-offs, series and exceptions in one table, timed as UTC ms or all-day as dates, the tzid that anchors repeats, exdates as JSON, reminder_minutes) and user settings; push_subscriptions; reminders_sent; feed_tokens; notifications and their caps; the CHECKs and indexes; the wire format for instants, dates and occurrence keys; why there is no CHECK on colour or reminder; and how every row is scoped to a user.
 updated: 2026-12-02
 ---
 
@@ -10,7 +10,9 @@ Migration 1 in `server/src/db/migrations.ts` (2026-10-16); migrations 2-4
 `reminders_sent` for [notifications.md](notifications.md); migration 5
 (2026-11-13) adds `feed_tokens` for [calendar-feed.md](calendar-feed.md);
 migration 6 (2026-12-02) adds `notifications` and a partial index on
-`events (user_id) WHERE reminder_minutes IS NOT NULL` for the reminder timer.
+`events (user_id) WHERE reminder_minutes IS NOT NULL` for the reminder timer;
+migration 7 (2026-12-02) adds `events.source_uid` and
+`events.source_recurrence_id` for the `.ics` import.
 The vendored Ward
 library keeps its own tables (`auth_users`, `auth_sessions`,
 `auth_ward_links`) and its own version table; `openDb` runs its migration
@@ -48,7 +50,16 @@ none; an all-day row counts back from 00:00 of its start date in the user's
 display time zone, so 900 is 09:00 the day before and -540 is 09:00 on the
 day). The allowed reminders are checked by zod only (`TIMED_REMINDERS`,
 `ALL_DAY_REMINDERS`), as colours are. An exception carries its own reminder,
-like its title. Deleting a series cascades to its exceptions. Deleting a
+like its title. `source_uid` is the `UID` of the `.ics` file a row was imported
+from (NULL for a typed one), and `source_recurrence_id` the occurrence key an
+imported exception replaced (NULL otherwise). A unique index on
+`(calendar_id, source_uid, ifnull(source_recurrence_id, ''))` where
+`source_uid` is set keeps one copy per calendar: the `ifnull` makes a series or
+a one-off collide too, since SQLite never counts two NULLs as equal. An
+imported series' `tzid` is the file's zone, or the display time zone for a
+floating or unknown one. Moving a row to another calendar clears both source
+columns, so a copy imported into each calendar never collides on a move; a
+re-import into the old calendar then brings that event back. Deleting a series cascades to its exceptions. Deleting a
 calendar first keeps the rest consistent (`removeCalendar` in
 `server/src/features/events/service.ts`): an exception in another calendar whose
 series goes becomes a one-off, an exception that goes adds its key to its

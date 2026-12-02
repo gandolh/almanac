@@ -1,6 +1,6 @@
 ---
-summary: Almanac's vocabulary, one word per concept with the synonyms it replaces. User, calendar, event, series, occurrence, exception, edit scope, reminder, calendar feed, view, display time zone, quick create and event form. Use these words in code, UI copy and briefs.
-updated: 2026-11-13
+summary: Almanac's vocabulary, one word per concept with the synonyms it replaces. User, calendar, event, series, occurrence, exception, edit scope, reminder, calendar feed, import, view, display time zone, quick create and event form. Use these words in code, UI copy and briefs.
+updated: 2026-12-02
 ---
 
 # Glossary
@@ -53,6 +53,12 @@ A user's one private link that a phone's calendar app subscribes to, holding
 every event of all their calendars, read-only and without reminders.
 _Avoid_: subscription (that is a browser's Web Push subscription), sync,
 export, iCal link, ICS URL, CalDAV
+
+**Import**:
+Adding the events of an `.ics` file to one calendar, once, after a review of
+what the file holds. A second import of the same file into that calendar adds
+only what is new and changes nothing already there.
+_Avoid_: sync, upload, subscribe
 
 ## Screens
 

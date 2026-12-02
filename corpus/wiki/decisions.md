@@ -1,6 +1,6 @@
 ---
-summary: Locked calls for Almanac, each with date, rejected alternatives and reason. React + Fastify + SQLite on Shelfmark's layout; FullCalendar v7 for day, week and month with a year view of our own; several users, each with a private calendar and no sign-up; named calendars; Base UI under the dialogs, popovers and menus, styled with Tailwind; common repeats with three edit scopes, expanded on the server; no import; a read-only calendar feed out, with the secret in its URL and no alarms (2026-11-13); one reminder per event by Web Push (since 2026-10-27, none in v1); one display time zone per user, Bucharest by default; phone browser without offline; deployed on the VPS; Google Calendar's layout, with a Light / Dark / System switch, light on a first visit; the house style and the server's code structure are on decisions-conventions.md.
-updated: 2026-11-13
+summary: Locked calls for Almanac, each with date, rejected alternatives and reason. React + Fastify + SQLite on Shelfmark's layout; FullCalendar v7 for day, week and month with a year view of our own; several users, each with a private calendar and no sign-up; named calendars; common repeats with three edit scopes, expanded on the server; import by .ics file into one calendar, once, no Google link yet (2026-12-02, was no import); a read-only calendar feed out, with the secret in its URL and no alarms (2026-11-13); one reminder per event by Web Push (since 2026-10-27, none in v1); one display time zone per user, Bucharest by default; phone browser without offline; deployed on the VPS; Google Calendar's layout, with a Light / Dark / System switch, light on a first visit; Base UI, the house style and the server's code structure are on decisions-conventions.md.
+updated: 2026-12-02
 ---
 
 # Decisions
@@ -10,9 +10,9 @@ a real trade-off. Changing one needs an explicit revisit and a `log.md` entry.
 All of these came out of the owner's grill on 2026-10-16.
 
 The estate's conventions as Almanac adopted them (the house style, the
-server's code structure) are on [decisions-conventions.md](decisions-conventions.md),
-split from this page on 2026-11-13 when it passed 200 lines; they count as
-decisions the same way.
+server's code structure, and since 2026-12-02 Base UI) are on
+[decisions-conventions.md](decisions-conventions.md), split from this page on
+2026-11-13 when it passed 200 lines; they count as decisions the same way.
 
 ## React + Fastify + SQLite, on Shelfmark's layout
 _2026-10-16_. The owner chose Fastify and React. The layout, the vendored Ward
@@ -66,9 +66,34 @@ Rejected: Google's custom-rule editor (rare and the fiddliest screen);
 expanding in the browser with FullCalendar's rrule plugin, which depends on
 rrule.js (no release since 2023, time-zone quirks). Model: [recurrence.md](recurrence.md).
 
-## No import; events are typed in
-_2026-10-16_. The owner creates every event by hand. Rejected: one-off `.ics`
-import and subscribed ICS feeds, both offered and turned down.
+## Import by file; no Google link yet
+_2026-12-02_. The owner: "We should have some import functionality that let's
+you import or sync your events with google accounts (google calendars). I
+don't know how to do it yet, but do your research." The live Google link is
+brief 17's research. Built now is the part worth having whatever that finds:
+a one-time import of an `.ics` file into one calendar, from the Settings page.
+Google Calendar's Settings, Import and export, Export gives one such file per
+calendar, and every other calendar app writes the same format, so it needs no
+OAuth, no client secret and no deploy-time setup.
+
+A review (a dry run) shows what the file holds before anything is written,
+and the write is one transaction. A repeat that isn't one of the presets
+imports as its first occurrence and is listed; a time zone Almanac doesn't
+know (a Windows name from Outlook) is read in the display time zone and
+listed. Each imported row keeps the file's `UID`, so a second import of the
+same file into the same calendar adds nothing and says so. It is not a sync:
+a re-import never updates or deletes.
+
+Rejected: a Google sync now (OAuth and a client secret before the research
+says how); a repeat outside the presets as one row per occurrence (rows that
+can't be edited as one series); updating events on a re-import (that is a
+sync, and would overwrite edits made in Almanac). How it works:
+[features.md](features.md) ("Import") and [data-model.md](data-model.md).
+
+_Was, 2026-10-16 to 2026-12-02_: "No import; events are typed in. The owner
+creates every event by hand. Rejected: one-off `.ics` import and subscribed
+ICS feeds, both offered and turned down." The owner's ask of 2026-12-02
+overrode it.
 
 ## A calendar feed out: read-only, every calendar, no alarms, the secret in the URL
 _2026-11-13_, the owner's answer to the backlog grill ("go with recommended";
@@ -78,8 +103,8 @@ to. It holds every event of every one of the user's calendars, the hidden ones
 too, as stored: a series as its `RRULE` in its own zone, deleted occurrences as
 `EXDATE`, exceptions as `RECURRENCE-ID`s. It writes no `VALARM`: the reminder
 stays Web Push's, so a phone never alerts twice. Edits happen in Almanac and
-reach the phone at the app's next refresh. This sends events out; it doesn't
-reopen import (the entry above).
+reach the phone at the app's next refresh. This sends events out; it didn't
+reopen import (that came by file on 2026-12-02, the entry above).
 
 The secret is in the URL because a calendar app can't do Almanac's cookie
 sign-in and Google Calendar's "From URL" can't send a password; Google's own
@@ -161,34 +186,8 @@ and look the same in both themes, so the text on an event is fixed.
 _2026-11-13_, revisited by brief 05: the look becomes Almanac's own, the calendar colours differ by theme, and the shell changes at three widths. The old lines are kept as history in [redesign.md](redesign.md).
 
 ## Base UI under the dialogs, popovers, menus and drawer
-_2026-10-23_, the owner's call, to match their other apps (atrium,
-imbatranimOS, sports-app, trips and others). `Dialog`, `Popover`, `Menu` and
-the phone drawer sit on `@base-ui/react` (pinned 1.9.0), styled by Almanac's
-own CSS; their props didn't change ([overlays.md](overlays.md)).
-Base UI owns focus, keys, placement and nesting, which `layer.ts` and the
-hand-written key handling did before. It costs about 50 kB gzip on the main
-chunk. Native selects, checkboxes and radios stay native, and so does the
-time field's list. Rejected: keeping the hand-built components, and shadcn,
-which brings Tailwind, which Almanac doesn't use.
-
-_2026-11-11_, revisited. The wrappers are styled with Tailwind now, by the
-owner's call of 2026-11-09 (whole apps move to Tailwind v4, Almanac's web app
-included: one stylesheet, `web/src/styles/index.css`, and utilities on the
-markup). Both halves of the old entry change: "styled by Almanac's own CSS"
-and "Tailwind, which Almanac doesn't use". shadcn stays rejected, for a reason
-of its own: Base UI is used directly, without a styled kit on top.
-
-_2026-11-11_, the base-ui skill's conventions (the owner's grilling of
-2026-11-10): Base UI is imported only under `web/src/components/ui/`, and the
-widgets Almanac had built by hand moved onto it: the toast (`Toast`), the
-delete-calendar confirm (`AlertDialog`), the time zone list (`RadioGroup`), the
-weekday toggles and the colour palette (`ToggleGroup`, guarded for the
-palette because it saves on each choice), and the notifications switch. The
-phone drawer is Base UI's `Drawer` (Q40), closed by a swipe too; it replaces
-the "a side panel without swipe is a positioned Dialog" call above. No
-`SwipeArea`, which would fight the swipe on the view. Native text, date and
-time inputs and selects stay native (Q16). `Button` and tooltips stay as
-they were (decision 4 of the brief). Styling moved to Tailwind afterwards (above).
+Moved to [decisions-conventions.md](decisions-conventions.md) on 2026-12-02,
+unchanged, when this page passed 200 lines.
 
 ## Gray neutrals instead of olive-tinted ones
 _2026-11-29_, brief 09. The owner asked for gray backgrounds instead of beige. The ground, surface, field,

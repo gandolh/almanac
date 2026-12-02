@@ -1,5 +1,5 @@
 ---
-summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the notification centre (a bell in the band since 2026-12-02), the account menu and the Settings page (with the calendar feed since 2026-11-13), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
+summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the notification centre (a bell in the band since 2026-12-02), the account menu and the Settings page (with the calendar feed since 2026-11-13 and an .ics import since 2026-12-02), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
 updated: 2026-12-02
 ---
 
@@ -104,14 +104,48 @@ view); the search box, view switch, Today and the sidebar are not drawn there.
    off.
 5. **Calendar feed.** A private link a phone's calendar app subscribes to, shown
    once when made, with New link and off ([calendar-feed.md](calendar-feed.md)).
+6. **Import.** The events of an `.ics` or `.ical` file, once, into a calendar
+   (below).
 
 The account is Almanac's own (`auth_users`), so the page changes the username
 and password itself and never links out to Ward. A return from Ward (a link, a
 confirmation or a failure) lands on the app's root and is sent on to `/settings`.
 
+## Import
+
+Since 2026-12-02 ([decisions.md](decisions.md), "Import by file"). The Import
+card takes a file of at most 5 MB and 2000 events and a calendar to import
+into, or a new one named after the file (its `X-WR-CALNAME`, Google's calendar
+name, else the file name). Review asks the server for a dry run: the events to
+import by kind (single, with a repeat, changed occurrences), how many were
+already imported, a count per reason, and the first 20 items of the list.
+"Import N events" writes them in one transaction; the toast and the card say
+"Imported N events into <calendar>" with the skipped count, and the views
+reload through the occurrences-changed signal.
+
+What maps (`server/src/features/import/`): `SUMMARY`, `LOCATION` and
+`DESCRIPTION` to title, location and notes (cut to the field's limit, listed);
+times in UTC, in an IANA `TZID`, or floating (read in the display time zone);
+all-day dates with the end exclusive; `DURATION` for a missing `DTEND`; a
+`RRULE` that is a preset (`INTERVAL=1` and `WKST` are fine), with an `UNTIL`
+or a `COUNT` up to 730; `EXDATE`; a `RECURRENCE-ID` as an exception of its
+series, or as an excluded date when it is cancelled; the first relative
+`VALARM` as the reminder when it is one of the choices.
+
+What is listed: "Repeat dropped" (every 2 weeks, the third Friday, a list of
+month days; its first occurrence imports), "Time zone assumed" (a Windows name
+such as "W. Europe Standard Time"), "Text cut to fit", and the skipped ones:
+"No start", "Can't be read" (a malformed event, an end not after the start, a
+UID twice) and "Change without its event". To-dos, attendees, the organiser,
+attachments and `X-` properties are ignored without an entry. A second import
+into the same calendar skips every event it already holds, and a changed
+occurrence the file gained since is listed rather than added: nothing already
+there is updated or deleted.
+
 ## Left out of v1
 
-Import of any kind, reminders (the first follow-up, built after v1 on
+Import of any kind (a one-time `.ics` import came on 2026-12-02, above; there is
+still no sync), reminders (the first follow-up, built after v1 on
 2026-10-27, [notifications.md](notifications.md)), sharing, guests and
 invitations, attachments, per-event time zones, a custom repeat editor, dark
 mode, offline use.

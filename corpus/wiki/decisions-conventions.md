@@ -1,11 +1,12 @@
 ---
-summary: Almanac's locked calls on the estate's conventions, split from decisions.md on 2026-11-13, each with date, rejected alternatives and reason. The house style, formatted and checked (Prettier at 120, vendored configs, one gate, the two convention checkers strict); the server grouped by feature with a schema on every route, the error body unchanged, and the process settings.
-updated: 2026-11-13
+summary: Almanac's locked calls on the estate's conventions, split from decisions.md on 2026-11-13 (Base UI on 2026-12-02), each with date, rejected alternatives and reason. Base UI under the dialogs, popovers, menus and drawer, styled with Tailwind, native selects kept; the house style, formatted and checked (Prettier at 120, vendored configs, one gate, the two convention checkers strict); the server grouped by feature with a schema on every route, the error body unchanged, and the process settings.
+updated: 2026-12-02
 ---
 
 # Decisions: the conventions
 
-These two entries moved here from [decisions.md](decisions.md) on 2026-11-13,
+The house style and the server's structure moved here from
+[decisions.md](decisions.md) on 2026-11-13, and Base UI on 2026-12-02, each
 unchanged, when that page passed 200 lines. They pass the same three tests
 and change the same way: an explicit revisit and a `log.md` entry.
 
@@ -57,3 +58,33 @@ folder), `@fastify/autoload` (the registration order is the architecture, and
 a feature registered by name is found with grep), and TypeBox (the shared
 schemas are zod and the web imports them). The before-and-after JSON comparison is in
 [log.md](../log.md).
+
+## Base UI under the dialogs, popovers, menus and drawer
+_2026-10-23_, the owner's call, to match their other apps (atrium,
+imbatranimOS, sports-app, trips and others). `Dialog`, `Popover`, `Menu` and
+the phone drawer sit on `@base-ui/react` (pinned 1.9.0), styled by Almanac's
+own CSS; their props didn't change ([overlays.md](overlays.md)).
+Base UI owns focus, keys, placement and nesting, which `layer.ts` and the
+hand-written key handling did before. It costs about 50 kB gzip on the main
+chunk. Native selects, checkboxes and radios stay native, and so does the
+time field's list. Rejected: keeping the hand-built components, and shadcn,
+which brings Tailwind, which Almanac doesn't use.
+
+_2026-11-11_, revisited. The wrappers are styled with Tailwind now, by the
+owner's call of 2026-11-09 (whole apps move to Tailwind v4, Almanac's web app
+included: one stylesheet, `web/src/styles/index.css`, and utilities on the
+markup). Both halves of the old entry change: "styled by Almanac's own CSS"
+and "Tailwind, which Almanac doesn't use". shadcn stays rejected, for a reason
+of its own: Base UI is used directly, without a styled kit on top.
+
+_2026-11-11_, the base-ui skill's conventions (the owner's grilling of
+2026-11-10): Base UI is imported only under `web/src/components/ui/`, and the
+widgets Almanac had built by hand moved onto it: the toast (`Toast`), the
+delete-calendar confirm (`AlertDialog`), the time zone list (`RadioGroup`), the
+weekday toggles and the colour palette (`ToggleGroup`, guarded for the
+palette because it saves on each choice), and the notifications switch. The
+phone drawer is Base UI's `Drawer` (Q40), closed by a swipe too; it replaces
+the "a side panel without swipe is a positioned Dialog" call above. No
+`SwipeArea`, which would fight the swipe on the view. Native text, date and
+time inputs and selects stay native (Q16). `Button` and tooltips stay as
+they were (decision 4 of the brief). Styling moved to Tailwind afterwards (above).

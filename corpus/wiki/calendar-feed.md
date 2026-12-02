@@ -25,7 +25,10 @@ stored. The calendar app expands the rules; the server expands nothing.
 | Reminder | nothing: never a `VALARM` |
 
 - `UID` is `event-<id>-<created, UTC>@almanac`, so an id SQLite hands out again
-  after the newest row is deleted is still another event.
+  after the newest row is deleted is still another event. An imported row keeps
+  its file's `UID` in `source_uid` ([data-model.md](data-model.md)), but the
+  feed doesn't write it back: it keeps its own `UID`s, so a calendar app that
+  holds both the original calendar and this feed shows an imported event twice.
 - `DTSTAMP`, `CREATED` and `LAST-MODIFIED` come from the row, so the same rows
   give the same bytes and the same `ETag`.
 - Title, location and notes are TEXT values: `\`, `;` and `,` escaped, every

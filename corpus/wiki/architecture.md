@@ -1,5 +1,5 @@
 ---
-summary: How Almanac is put together, built on 2026-10-16. Shelfmark's three workspaces (shared, server, web), what each owns, the API routes (the calendar feed's public link since 2026-11-13, the notification centre's since 2026-12-02), the rate limits, request paths behind Caddy, dev and production ports (API 8809, Vite 5177, VPS 8797), time zones on both sides, where data lives, where the reminder timer runs, and secrets.
+summary: How Almanac is put together, built on 2026-10-16. Shelfmark's three workspaces (shared, server, web), what each owns, the API routes (the calendar feed's public link since 2026-11-13, the notification centre's and the .ics import's since 2026-12-02), the rate limits, request paths behind Caddy, dev and production ports (API 8809, Vite 5177, VPS 8797), time zones on both sides, where data lives, where the reminder timer runs, and secrets.
 updated: 2026-12-02
 ---
 
@@ -45,6 +45,7 @@ TypeScript strict, Vitest, ESLint:
 | `GET /api/notifications`, `POST /api/notifications/read`, `DELETE /api/notifications`, `DELETE /api/notifications/:id` | the notification centre: the newest 50 and the unread count, mark read (`{ ids }` or `{ all: true }`), clear all, remove one ([notifications.md](notifications.md)) |
 | `GET`, `POST`, `DELETE /api/feed` | the calendar feed: on or off, a new link (shown once), off ([calendar-feed.md](calendar-feed.md)) |
 | `GET /api/feed/:token/almanac.ics` | the feed itself, `text/calendar`, answered from the token in the path with no session |
+| `POST /api/import/ics` | an `.ics` file's text into a calendar or a new one, `dryRun` to review; up to 5 MB (a 10 MB `bodyLimit` for the JSON around it) and 2000 events, else 413 or 422 naming the limit ([features.md](features.md), "Import") |
 | `/auth/*` | the vendored Ward auth plugin: local login and Sign in with Ward |
 
 Every query is scoped to the signed-in user. Every route but `GET
