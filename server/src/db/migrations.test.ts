@@ -50,6 +50,20 @@ describe("openDb", () => {
     const second = open(path);
     expect(version(second)).toBe(migrations.length);
   });
+
+  it("has a notifications table that takes the known kinds only", () => {
+    const db = open();
+    db.prepare(
+      `INSERT INTO auth_users (id, username, username_folded, password_hash, role, created_at, updated_at)
+       VALUES ('u1', 'ana', 'ana', NULL, 'user', 0, 0)`,
+    ).run();
+    const insert = db.prepare<[string]>(
+      "INSERT INTO notifications (user_id, kind, title, url, created_at) VALUES ('u1', ?, 'Dentist', '/day/2026/10/27', 1)",
+    );
+    expect(insert.run("reminder").changes).toBe(1);
+    expect(() => insert.run("email")).toThrow(/CHECK constraint failed/);
+    expect(db.prepare("SELECT body, read_at AS readAt FROM notifications").get()).toEqual({ body: "", readAt: null });
+  });
 });
 
 describe("migrate", () => {

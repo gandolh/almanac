@@ -99,6 +99,28 @@ export const migrations: readonly string[] = [
     created_at  TEXT NOT NULL
   );
   `,
+  `
+  CREATE TABLE notifications (
+    id          INTEGER PRIMARY KEY,
+    user_id     TEXT    NOT NULL REFERENCES auth_users (id) ON DELETE CASCADE,
+    -- A list, so a later kind (an import result, a sync error) is a new value, not a new table.
+    kind        TEXT    NOT NULL CHECK (kind IN ('reminder')),
+    title       TEXT    NOT NULL,
+    body        TEXT    NOT NULL DEFAULT '',
+    -- The day path under the web base, as in the push.
+    url         TEXT    NOT NULL,
+    event_id    INTEGER REFERENCES events (id) ON DELETE SET NULL,
+    -- UTC epoch milliseconds.
+    created_at  INTEGER NOT NULL,
+    read_at     INTEGER
+  );
+  CREATE INDEX notifications_user_created ON notifications (user_id, created_at);
+  CREATE INDEX notifications_created ON notifications (created_at);
+  -- SET NULL on an event's delete finds its rows through this.
+  CREATE INDEX notifications_event ON notifications (event_id) WHERE event_id IS NOT NULL;
+  -- The reminder timer's one query for the users it looks at each minute.
+  CREATE INDEX events_user_reminder ON events (user_id) WHERE reminder_minutes IS NOT NULL;
+  `,
 ];
 
 export function migrate(db: Database, list: readonly string[] = migrations): void {

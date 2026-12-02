@@ -10,6 +10,7 @@ import { calendarRoutes, createCalendarStore, type CalendarStore } from "./featu
 import { createEventStore, eventRoutes, type EventStore } from "./features/events/index.js";
 import { createFeedTokenStore, feedRoutes } from "./features/feed/index.js";
 import { healthRoutes } from "./features/health/index.js";
+import { createNotificationStore, notificationRoutes, type NotificationStore } from "./features/notifications/index.js";
 import { occurrenceRoutes } from "./features/occurrences/index.js";
 import {
   createPushService,
@@ -28,6 +29,7 @@ export interface FeatureContext {
   calendars: CalendarStore;
   events: EventStore;
   settings: SettingsStore;
+  notifications: NotificationStore;
   pushSubscriptions: PushSubscriptionStore;
   push: PushService | undefined;
 }
@@ -42,6 +44,7 @@ const FEATURES: Feature[] = [
   (app, ctx) => app.register(searchRoutes, ctx),
   (app, ctx) => app.register(settingsRoutes, ctx),
   (app, ctx) => app.register(pushRoutes, ctx),
+  (app, ctx) => app.register(notificationRoutes, ctx),
   (app, ctx) => app.register(feedRoutes, { ...ctx, feedTokens: createFeedTokenStore(ctx.db) }),
 ];
 
@@ -78,6 +81,7 @@ export async function buildApp(config: Config, options: BuildAppOptions = {}): P
     calendars: createCalendarStore(db),
     events: createEventStore(db),
     settings: createSettingsStore(db),
+    notifications: createNotificationStore(db),
     pushSubscriptions,
     push: config.push && createPushService({ vapid: config.push, subscriptions: pushSubscriptions, log: app.log }),
   };
