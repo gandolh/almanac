@@ -110,6 +110,23 @@ describe("the ⋮ menu", () => {
   });
 });
 
+describe("a linked calendar's row", () => {
+  const holidays: Calendar = { ...work, id: 7, name: "Holidays", linked: true };
+  const actions = { rename: vi.fn(), chooseColor: vi.fn(), remove: vi.fn() };
+
+  it("keeps Rename and Colour, and its last item reads Remove, never disabled", () => {
+    const items = rowMenuSections(holidays, true, actions).flatMap((section) => section.items);
+    expect(items.map((item) => item.label)).toEqual(["Rename", "Colour…", "Remove"]);
+    expect(items[2]?.disabled).toBeFalsy();
+    expect(items[2]?.detail).toBeUndefined();
+  });
+
+  it("still shows the visibility checkbox", () => {
+    const html = row({ calendar: holidays });
+    expect(tagWith(html, "input", 'type="checkbox"')).toContain('checked=""');
+  });
+});
+
 describe("DeleteCalendarDialog", () => {
   const dialog = (isOnly: boolean) =>
     renderToStaticMarkup(

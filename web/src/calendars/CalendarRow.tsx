@@ -1,6 +1,7 @@
 import { CALENDAR_NAME_MAX, calendarCreateSchema, type Calendar, type CalendarColor } from "@almanac/shared";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AlertIcon } from "../components/Field";
+import { RemoveLinkedDialog } from "./RemoveLinkedDialog";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { CheckIcon } from "../components/icons";
 import { Menu, type MenuSection } from "../components/ui/Menu";
@@ -36,9 +37,16 @@ export function rowMenuSections(calendar: Calendar, isOnly: boolean, actions: Ro
       ],
     },
     {
-      items: [
-        { label: "Delete", detail: isOnly ? "Only calendar" : undefined, disabled: isOnly, onSelect: actions.remove },
-      ],
+      items: calendar.linked
+        ? [{ label: "Remove", onSelect: actions.remove }]
+        : [
+            {
+              label: "Delete",
+              detail: isOnly ? "Only calendar" : undefined,
+              disabled: isOnly,
+              onSelect: actions.remove,
+            },
+          ],
     },
   ];
 }
@@ -268,7 +276,10 @@ export function CalendarRow({ calendar, isOnly, onVisibleChange, onRename, onRec
           />
         </Popover>
       )}
-      {deleting && (
+      {deleting && calendar.linked && (
+        <RemoveLinkedDialog calendar={calendar} onConfirm={onDelete} onClose={() => setDeleting(false)} />
+      )}
+      {deleting && !calendar.linked && (
         <DeleteCalendarDialog
           calendar={calendar}
           isOnly={isOnly}

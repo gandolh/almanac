@@ -15,6 +15,7 @@ import { showToast } from "../components/ui/Toast";
 import { useCalendars } from "../data/calendars";
 import { notifyOccurrencesChanged } from "../data/occurrences";
 import { CalendarRow, checkCalendarName, LAST_CALENDAR_REASON } from "./CalendarRow";
+import { useRemoveLinked } from "./RemoveLinkedDialog";
 import { ColorPicker } from "./ColorPicker";
 import { ICON_BUTTON_SMALL } from "../components/looks";
 
@@ -26,6 +27,10 @@ export function CalendarList() {
   const { calendars, status, create, update, remove, refresh } = useCalendars();
   const [creating, setCreating] = useState(false);
   const headingId = useId();
+  const otherHeadingId = useId();
+  const removeLinked = useRemoveLinked();
+  const mine = calendars.filter((calendar) => !calendar.linked);
+  const other = calendars.filter((calendar) => calendar.linked);
 
   const change = (calendar: Calendar, patch: Parameters<typeof update>[1], failure: string) => {
     update(calendar.id, patch).catch((error: unknown) => showToast(reason(error, failure), { type: "error" }));
@@ -45,52 +50,86 @@ export function CalendarList() {
   };
 
   return (
-    <section
-      className="flex flex-col gap-0.5 rounded-card border border-hairline bg-surface p-3 shadow-card"
-      aria-labelledby={headingId}
-      aria-busy={status === "loading" || undefined}
-    >
-      <header className="mb-1 flex min-h-9 items-center justify-between pl-1">
-        <h2 id={headingId} className="text-heading leading-tight font-semibold text-ink">
-          My calendars
-        </h2>
-        <button type="button" className={ICON_BUTTON_SMALL} aria-label="New calendar" onClick={() => setCreating(true)}>
-          <PlusIcon size={22} />
-        </button>
-      </header>
-      {status === "error" && (
-        <div className="flex items-center justify-between gap-2 px-1 text-small text-muted" role="status">
-          <span>Your calendars couldn't be loaded.</span>
-          <Button variant="quiet" size="compact" onClick={() => void refresh()}>
-            Try again
-          </Button>
-        </div>
-      )}
-      <ul className="flex flex-col p-0">
-        {calendars.map((calendar) => (
-          <CalendarRow
-            key={calendar.id}
-            calendar={calendar}
-            isOnly={calendars.length === 1}
-            onVisibleChange={(visible) =>
-              change(calendar, { visible }, `Couldn't ${visible ? "show" : "hide"} "${calendar.name}". Try again.`)
-            }
-            onRename={(name) => change(calendar, { name }, "Couldn't rename the calendar. Try again.")}
-            onRecolor={(color) => change(calendar, { color }, "Couldn't change the colour. Try again.")}
-            onDelete={() => deleteCalendar(calendar)}
+    <>
+      <section
+        className="flex flex-col gap-0.5 rounded-card border border-hairline bg-surface p-3 shadow-card"
+        aria-labelledby={headingId}
+        aria-busy={status === "loading" || undefined}
+      >
+        <header className="mb-1 flex min-h-9 items-center justify-between pl-1">
+          <h2 id={headingId} className="text-heading leading-tight font-semibold text-ink">
+            My calendars
+          </h2>
+          <button
+            type="button"
+            className={ICON_BUTTON_SMALL}
+            aria-label="New calendar"
+            onClick={() => setCreating(true)}
+          >
+            <PlusIcon size={22} />
+          </button>
+        </header>
+        {status === "error" && (
+          <div className="flex items-center justify-between gap-2 px-1 text-small text-muted" role="status">
+            <span>Your calendars couldn't be loaded.</span>
+            <Button variant="quiet" size="compact" onClick={() => void refresh()}>
+              Try again
+            </Button>
+          </div>
+        )}
+        <ul className="flex flex-col p-0">
+          {mine.map((calendar) => (
+            <CalendarRow
+              key={calendar.id}
+              calendar={calendar}
+              isOnly={mine.length === 1}
+              onVisibleChange={(visible) =>
+                change(calendar, { visible }, `Couldn't ${visible ? "show" : "hide"} "${calendar.name}". Try again.`)
+              }
+              onRename={(name) => change(calendar, { name }, "Couldn't rename the calendar. Try again.")}
+              onRecolor={(color) => change(calendar, { color }, "Couldn't change the colour. Try again.")}
+              onDelete={() => deleteCalendar(calendar)}
+            />
+          ))}
+        </ul>
+        {creating && (
+          <NewCalendarDialog
+            usedColors={calendars.map((calendar) => calendar.color)}
+            onCreate={async (body) => {
+              await create(body);
+            }}
+            onClose={() => setCreating(false)}
           />
-        ))}
-      </ul>
-      {creating && (
-        <NewCalendarDialog
-          usedColors={calendars.map((calendar) => calendar.color)}
-          onCreate={async (body) => {
-            await create(body);
-          }}
-          onClose={() => setCreating(false)}
-        />
+        )}
+      </section>
+      {other.length > 0 && (
+        <section
+          className="flex flex-col gap-0.5 rounded-card border border-hairline bg-surface p-3 shadow-card"
+          aria-labelledby={otherHeadingId}
+        >
+          <header className="mb-1 flex min-h-9 items-center pl-1">
+            <h2 id={otherHeadingId} className="text-heading leading-tight font-semibold text-ink">
+              Other calendars
+            </h2>
+          </header>
+          <ul className="flex flex-col p-0">
+            {other.map((calendar) => (
+              <CalendarRow
+                key={calendar.id}
+                calendar={calendar}
+                isOnly={false}
+                onVisibleChange={(visible) =>
+                  change(calendar, { visible }, `Couldn't ${visible ? "show" : "hide"} "${calendar.name}". Try again.`)
+                }
+                onRename={(name) => change(calendar, { name }, "Couldn't rename the calendar. Try again.")}
+                onRecolor={(color) => change(calendar, { color }, "Couldn't change the colour. Try again.")}
+                onDelete={() => removeLinked(calendar)}
+              />
+            ))}
+          </ul>
+        </section>
       )}
-    </section>
+    </>
   );
 }
 
