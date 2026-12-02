@@ -32,7 +32,9 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
 - **Notifications** (2026-10-27). Web Push plumbing, a reminder on each event,
   and the minute tick that sends them. A real push reached FCM from the built
   server on this machine; no browser or phone has shown one yet
-  ([notifications.md](notifications.md)).
+  ([notifications.md](notifications.md)). The notification centre (brief 14,
+  2026-12-02): a bell in the top bar over a stored list of sent reminders, fed
+  by the timer whether or not push is on. Built, not deployed.
 - **Deploy and docs** (2026-10-16). Docker image and compose file here, the
   stack in `vps-deploy` and the seed entry in `wzd_auth`, all committed; the
   README and `docs/` follow the readme-docs standard (images retaken
@@ -109,6 +111,9 @@ three lanes.
 8. The image tidy (brief 08): `node cli.ts almanac server`. The build stage
    installs only the server, on `node:24.22.1-alpine`; the image that runs is
    the same within a few megabytes.
+9. The notification centre (brief 14) changes both halves and adds a table:
+   `node cli.ts almanac all`. Then give an event a reminder a few minutes out
+   and check the bell shows it at the next minute, with push on or off.
 
 ## Open
 

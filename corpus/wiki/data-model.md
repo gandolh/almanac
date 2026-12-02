@@ -78,8 +78,10 @@ replaces the hash in one statement, so the old link stops at once.
 
 **`notifications`**: what the bell's panel lists
 ([notifications.md](notifications.md)). `id`, `user_id` → `auth_users(id)`
-ON DELETE CASCADE, `kind` (CHECK in `reminder`; a later kind is a new value
-in the CHECK and in `NOTIFICATION_KINDS`, not a new table), `title`, `body`
+ON DELETE CASCADE, `kind` (CHECK in `reminder`, the brief's call; SQLite
+can't alter a CHECK, so a second kind means a migration that rebuilds the
+table, copies the rows and widens the list, plus the value in
+`NOTIFICATION_KINDS`), `title`, `body`
 (the location, or empty), `url` (the day path under the web base, as in the
 push), `event_id` → `events(id)` ON DELETE SET NULL (the row outlives its
 event), `created_at` (epoch ms, indexed with `user_id` and alone for the

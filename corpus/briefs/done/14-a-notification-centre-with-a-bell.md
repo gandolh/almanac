@@ -51,11 +51,11 @@ All settled. None of them is open.
 
 ## Acceptance
 
-- [ ] A due reminder creates one `notifications` row whether or not the user has a push subscription, and the push still goes only to subscribers. The claim-before-send rule still holds (no duplicate row on a second tick).
-- [ ] The bell shows the unread count; the panel lists, marks read (one and all), removes one and clears all; a foreign id answers 404.
-- [ ] The panel is operable by keyboard (Base UI focus handling; Esc closes) and has no contrast failure in light or dark, checked in the shots.
-- [ ] The server and web tests for the changed code pass; no new full-suite requirement.
-- [ ] `npm run check` exits 0; `bash corpus/lint.sh` passes.
+- [x] A due reminder creates one `notifications` row whether or not the user has a push subscription, and the push still goes only to subscribers. The claim-before-send rule still holds (no duplicate row on a second tick).
+- [x] The bell shows the unread count; the panel lists, marks read (one and all), removes one and clears all; a foreign id answers 404.
+- [x] The panel is operable by keyboard (Base UI focus handling; Esc closes) and has no contrast failure in light or dark, checked in the shots.
+- [x] The server and web tests for the changed code pass; no new full-suite requirement.
+- [x] `npm run check` exits 0; `bash corpus/lint.sh` passes.
 
 ## Owner steps
 
@@ -65,3 +65,26 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): "Notifications should be a notification center component."
 - The controller's calls: a stored list in a new table (the only way a centre can show what was sent), the poll rather than a push channel, the 30 day and 200 row caps, and no confirmation on "Clear all".
+
+## Outcome (2026-12-02)
+
+Built as specified, with the deviations below. Commits bc852e4, 39a97e7, 501bfd9, f6c4e2d, 371fc6d, 3cef9ca, edb3223. Ready for deploy with `node cli.ts almanac all`.
+
+- **Server.** Migration 6 adds `notifications` as the brief lists it, indexed on (`user_id`, `created_at`) and on `created_at`. `server/src/features/notifications/` holds the store and the four routes, with their schemas in `shared/src/notifications.ts`. `GET` answers the newest 50 and the count of every unread row. An id that isn't the caller's answers 404 on `DELETE /:id`, and on `POST read` it makes the whole list a 404 that marks nothing. The API sends `createdAt` as an ISO instant and `read` as a boolean, and leaves `event_id` out since nothing reads it.
+- **Timer.** It walks the users who have an event with a reminder (`reminders/users.ts`, one query). `SentLog.claim` takes the row write as a callback in the same transaction, so a second tick writes no second row and a failed write leaves no claim. The push goes only to subscribers. Each tick drops rows older than 30 days.
+- **Web.** `web/src/notifications/` holds the store (`createResource`, reset on sign-out, changes applied before the request, a 404 taken as already gone), the poll (on mount, every 60 s while visible, on return to the tab), `NotificationBell` and `NotificationList`. The bell sits before `AccountMenu` in `TopBar`, on every layout and on the Settings page.
+- **Walk.** A real server on a scratch data folder and account, push off. An event two minutes out with the reminder "at the start" showed on the bell at the next tick ("Walk check, 15:03", "Kitchen", "Just now"). Opening it marked it read, a reload agreed, and Clear all left the server's list empty.
+- **Shots.** `corpus/verify/2026-12-02-notification-centre/` has the bell, the panel with three items (one unread) and the empty panel at 1280 light and 390 dark, plus one from the walk. Every text pair on the panel measures 5.77:1 or better; the lowest is the time on an unread row in light.
+- **Checks.** `npm run check` exit 0 (942 tests). On the light project, the notifications, phone, focus, first-screen and settings specs passed (40). `bash corpus/lint.sh` exit 0.
+
+Deviations:
+
+- The timer used to start only with push on (`startReminders`). It now starts whenever `REMINDER_TIMER` isn't `off` (`server/src/features/reminders/index.ts:23`), or the centre would stay empty on a server without VAPID keys, as production is today.
+- Migration 6 also adds a partial index, `events_user_reminder` on `events (user_id) WHERE reminder_minutes IS NOT NULL`, for the timer's per-minute user query (`server/src/db/migrations.ts:122`).
+- The 200-row cap is trimmed on each insert, in the store (`server/src/features/notifications/store.ts:77`), not by the tick; the 30-day prune is the tick's.
+- Files outside the owned list: `web/e2e/fixtures.ts` (the stub answers `/api/notifications`, empty unless a spec asks for the three fixture items; without it every spec would get a 404 from the bell), `web/e2e/notifications.spec.ts` (new) and `web/e2e/shots.spec.ts` (three shots).
+- "Mark all as read" and "Clear all" are text buttons built from the Button's `danger` variant with the accent ink (`web/src/notifications/NotificationList.tsx:12`); the Button has no text variant.
+- `account/Notifications.tsx` is the push switch and didn't fit the list, so the bell and panel are new components; the Settings card was already "Phone notifications" and stays, as the brief says.
+- Closing the panel returns focus to the bell only when focus fell to the page (`web/src/notifications/NotificationBell.tsx:43`), so a click on another control keeps its focus.
+
+Left: a real phone push (production push is still off). A second kind of notification needs a migration that rebuilds the table, since SQLite can't widen a CHECK.

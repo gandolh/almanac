@@ -100,8 +100,9 @@ list is a 400 naming the choices.
   stack of stale alerts. A failed tick leaves `from` alone, so the next one
   retries. Series with a reminder are expanded over the window plus a day;
   all-day rows are looked up by the dates from 10 hours before the window to
-  16 hours after it, in the user's zone. Every query goes through the events
-  store.
+  16 hours after it, in the user's zone. The occurrence lookups go through
+  the events store; the one query for which users to look at
+  (`reminders/users.ts`) reads `events` directly.
 - **Once only.** A reminder is **claimed (`INSERT OR IGNORE` into
   `reminders_sent`) before it is sent**, not recorded after. Two ticks or two
   processes can't both send it, and a push that fails is not retried. Sent
@@ -145,8 +146,10 @@ stored. The screen is described in [features.md](features.md); the table in
   `DELETE /api/notifications/:id` removes one, each answering 204. An id that
   isn't the caller's answers 404, and a read list with one such id marks
   nothing. The schemas are `shared/src/notifications.ts`.
-- **Kinds.** `reminder` only, in a CHECK and in `NOTIFICATION_KINDS`, so an
-  import result or a sync error later is a new value, not a new table.
+- **Kinds.** `reminder` only, in a CHECK and in `NOTIFICATION_KINDS`. The
+  API and the web read the kind from the list, so an import result or a sync
+  error later needs no new routes; the CHECK does need a table rebuild
+  ([data-model.md](data-model.md)).
 - **Caps.** 200 rows a user, trimmed on each insert; 30 days, pruned by the
   tick.
 - **Web** (`web/src/notifications/`): `store.ts` keeps `{ items, unread }` in a

@@ -534,3 +534,7 @@ The selection is a draft block (accent tint, accent left edge) that survives Esc
 ## [2026-12-02] brief | Brief 13 done: a Settings page
 
 The avatar menu holds the username, Settings and Sign out; `/settings` has Account (username, password, Ward link), Time zone, Appearance, Phone notifications and Calendar feed as cards, with the zone list and the Ward link still in dialogs. See [briefs/done/13-a-settings-page-reached-from-the-account-menu.md](briefs/done/13-a-settings-page-reached-from-the-account-menu.md).
+
+## [2026-12-02] brief | Brief 14 done: a notification centre with a bell
+
+A bell beside the account button shows the unread count and opens the reminders Almanac has sent: a popover on a computer, the bottom sheet on a phone, with Mark all as read, Clear all, and a remove button on each item. Migration 6 adds the `notifications` table. The reminder timer writes a row in the same transaction as each claim, for every user with a reminder, and now runs when push is off. Ready for deploy with `node cli.ts almanac all`. See [wiki/notifications.md](wiki/notifications.md) and [briefs/done/14-a-notification-centre-with-a-bell.md](briefs/done/14-a-notification-centre-with-a-bell.md).
