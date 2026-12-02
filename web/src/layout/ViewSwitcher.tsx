@@ -14,12 +14,12 @@ export interface ViewSwitcherProps {
 
 export function ViewSwitcher({ view, date }: ViewSwitcherProps) {
   return (
-    <nav className="flex flex-none gap-0.5 rounded-[12px] border border-outline bg-surface p-0.5" aria-label="View">
+    <nav className="flex flex-none gap-0.5 rounded-[12px] bg-field p-0.5" aria-label="View">
       {VIEWS.map((each) => (
         <Link
           key={each}
           to={viewRoute(each, date)}
-          className="inline-flex h-[30px] items-center justify-center rounded-[9px] px-3.5 text-meta leading-tight font-medium text-ink no-underline transition-[background-color] duration-(--duration-fast) ease-out hover:bg-field hover:text-ink aria-[current]:bg-accent-tint aria-[current]:font-semibold aria-[current]:text-accent-ink aria-[current]:shadow-[inset_0_0_0_1px_var(--color-accent)] aria-[current]:hover:bg-accent-tint"
+          className="inline-flex h-8 items-center justify-center rounded-[10px] px-3.5 text-meta leading-tight font-medium text-ink-2 no-underline transition-[background-color] duration-(--duration-fast) ease-out hover:bg-hover hover:text-ink aria-[current]:bg-surface aria-[current]:font-semibold aria-[current]:text-ink aria-[current]:shadow-raised aria-[current]:hover:bg-surface dark:aria-[current]:bg-control dark:aria-[current]:hover:bg-control"
           aria-current={each === view ? "page" : undefined}
           aria-keyshortcuts={KEY_OF[each].toLowerCase()}
           title={`${VIEW_LABELS[each]} (${KEY_OF[each]})`}
@@ -75,7 +75,7 @@ export function ViewBar({ view, date, className }: ViewSwitcherProps & { classNa
           <Link
             key={each}
             to={viewRoute(each, date)}
-            className="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-small leading-tight font-medium text-muted no-underline hover:text-ink aria-[current]:bg-accent-tint aria-[current]:font-semibold aria-[current]:text-accent-ink aria-[current]:shadow-[inset_0_0_0_1px_var(--color-accent)] aria-[current]:hover:text-accent-ink"
+            className="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-small leading-tight font-medium text-muted no-underline hover:text-ink aria-[current]:bg-accent-tint aria-[current]:font-semibold aria-[current]:text-accent-ink aria-[current]:hover:text-accent-ink"
             aria-current={each === view ? "page" : undefined}
             aria-keyshortcuts={KEY_OF[each].toLowerCase()}
           >

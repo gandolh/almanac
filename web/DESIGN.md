@@ -26,7 +26,8 @@ shadows differ by theme, in the `[data-theme="dark"]` blocks after the theme.
 |---|---|---|---|
 | `ground` | #edede8 | #11110d | the page, behind the cards (on `html` and `body`) |
 | `surface` | #fdfdfa | #22231e | cards, the header band, menus, popovers, dialogs |
-| `field` | #e4e4de | #090907 | the search field, fields in a dialog, the all-day row |
+| `field` | #e4e4de | #090907 | wells that are not inputs: the all-day row, the view switch's track |
+| `input`, `input-edge` | #fdfdfa, #848990 | #090907, #808178 | the fill and edge of inputs, selects and the search field (white in light, the sunk fill in dark) |
 | `control` | #e4e4de | #2c2d27 | a control under the pointer, the secondary button |
 | `hairline`, `divider` | #d6d6cf | #3f3f38 | a card's edge, the grid's lines, rules inside a surface |
 | `outline` | #808178 | #808178 | edges that must be seen: buttons, fields, checkboxes |

@@ -39,6 +39,8 @@
   --color-hairline: light-dark(#d5d9df, #34383e);
   --color-divider: light-dark(#d5d9df, #34383e);
   --color-outline: light-dark(#7e8084, #7e8184);
+  --color-input: light-dark(var(--color-surface), var(--color-field));
+  --color-input-edge: light-dark(#848990, var(--color-outline));
   --color-ink: light-dark(#1a1b14, #eaeae4);
   --color-ink-2: light-dark(#3d3e35, #cfcfc7);
   --color-muted: light-dark(#5d5f56, #abaca3);

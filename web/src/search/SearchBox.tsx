@@ -8,7 +8,7 @@ import { normalizeQuery } from "./search-api";
 import { ICON_BUTTON } from "../components/looks";
 
 const FORM_CLASS = [
-  "flex h-9 w-search-field flex-none items-center gap-0.5 rounded-control border border-outline bg-field px-1",
+  "flex h-9 w-search-field flex-none items-center gap-0.5 rounded-control border border-input-edge bg-input px-1",
   "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring",
   "max-[1200px]:w-search-field-narrow max-[900px]:w-search-field-narrowest",
   "max-md:absolute max-md:inset-0 max-md:z-[1] max-md:h-auto max-md:w-auto max-md:rounded-none max-md:border-0 max-md:bg-surface max-md:pr-gutter-phone max-md:pl-2 max-md:focus-within:outline-0",
@@ -93,7 +93,7 @@ export function SearchBox({ wide = false }: { wide?: boolean }) {
         type="button"
         className={
           wide
-            ? "flex h-9 w-search-field flex-none items-center gap-2 rounded-control border border-outline bg-field px-2.5 text-meta text-muted transition-[background-color] duration-(--duration-fast) ease-out hover:bg-control-hover max-[1200px]:w-search-field-narrow"
+            ? "flex h-9 w-search-field flex-none items-center gap-2 rounded-control border border-input-edge bg-input px-2.5 text-meta text-muted transition-[background-color] duration-(--duration-fast) ease-out hover:bg-control-hover max-[1200px]:w-search-field-narrow"
             : ICON_BUTTON
         }
         aria-label="Search"

@@ -24,7 +24,7 @@ export function AlertIcon({ size = 18 }: { size?: number }) {
 
 /** One field height with the event editor; 16 px type, so iOS doesn't zoom into it. */
 const INPUT_CLASS = [
-  "h-editor-field w-full appearance-none rounded-field border border-outline bg-field px-3 text-input-phone text-ink max-md:h-(--size-touch)",
+  "h-editor-field w-full appearance-none rounded-field border border-input-edge bg-input px-3 text-input-phone text-ink max-md:h-(--size-touch)",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
   "aria-invalid:border-danger",
 ].join(" ");
