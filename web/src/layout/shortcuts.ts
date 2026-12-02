@@ -70,7 +70,8 @@ const TEXT_INPUT_TYPES: ReadonlySet<string> = new Set([
 const OWN_KEYS =
   '[role="menu"], [role="listbox"], [role="combobox"], [role="slider"], [role="textbox"], [contenteditable=""], [contenteditable="true"]';
 
-const OVERLAY_SELECTOR = 'dialog[open], [aria-modal="true"], [role="dialog"], [role="alertdialog"], [role="menu"]';
+const OVERLAY_SELECTOR =
+  'dialog[open], :is([aria-modal="true"], [role="dialog"], [role="alertdialog"], [role="menu"]):not([data-ending-style])';
 
 export function shortcutFor(press: KeyPress, overlayOpen: boolean): Shortcut | null {
   if (press.defaultPrevented || press.isComposing || overlayOpen) return null;

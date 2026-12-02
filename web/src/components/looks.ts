@@ -16,15 +16,23 @@ export const ERROR_NOTE =
 export const ERROR_NOTE_TEXT = "min-w-0 flex-1";
 
 export const DIALOG = {
-  backdrop: "fixed inset-0 z-float bg-scrim",
-  popup:
+  backdrop: [
+    "fixed inset-0 z-float bg-scrim motion-safe:animate-scrim-in max-md:motion-safe:animate-scrim-in-sheet",
+    "motion-safe:transition-opacity motion-safe:duration-(--duration-fast) motion-safe:ease-in max-md:motion-safe:duration-(--duration)",
+    "data-ending-style:pointer-events-none data-ending-style:opacity-0",
+  ].join(" "),
+  popup: [
     "fixed inset-0 z-float m-auto flex h-fit overflow-hidden rounded-container border border-hairline bg-surface p-0 text-ink shadow-dialog max-md:h-full max-md:w-full max-md:rounded-none max-md:border-0 max-md:shadow-none",
+    "motion-safe:animate-dialog-in max-md:motion-safe:animate-sheet-in",
+    "motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-fast) motion-safe:ease-in max-md:motion-safe:duration-(--duration)",
+    "data-ending-style:pointer-events-none data-ending-style:translate-y-1 data-ending-style:opacity-0 max-md:data-ending-style:translate-y-6",
+  ].join(" "),
   small: "w-[min(var(--container-dialog-small),calc(100vw-32px))]",
   medium: "w-[min(var(--container-dialog-medium),calc(100vw-32px))]",
   large: "w-[min(var(--container-dialog-large),calc(100vw-32px))]",
   frame: [
-    "flex max-h-[calc(100dvh-48px)] min-w-0 flex-1 flex-col motion-safe:animate-dialog-in",
-    "max-md:max-h-none max-md:pt-[env(safe-area-inset-top)] max-md:pr-[env(safe-area-inset-right)] max-md:pl-[env(safe-area-inset-left)] max-md:motion-safe:animate-sheet-in",
+    "flex max-h-[calc(100dvh-48px)] min-w-0 flex-1 flex-col",
+    "max-md:max-h-none max-md:pt-[env(safe-area-inset-top)] max-md:pr-[env(safe-area-inset-right)] max-md:pl-[env(safe-area-inset-left)]",
   ].join(" "),
   head: "flex flex-none items-center gap-2 pt-4 pr-3 pb-2 pl-6 max-md:flex-row-reverse max-md:p-2 max-md:pr-4",
   title: "min-w-0 flex-1 text-range leading-tight font-semibold text-ink",

@@ -3,6 +3,7 @@ import { isApiError } from "../api";
 import { Button } from "../components/Button";
 import { CalendarIcon, ClockIcon, CloseIcon } from "../components/icons";
 import { Popover } from "../components/ui/Popover";
+import { useDismiss } from "../components/ui/exit";
 import { useCalendars } from "../data/calendars";
 import { createEvent } from "../data/occurrences";
 import { useSettings } from "../data/settings";
@@ -57,6 +58,7 @@ export function QuickCreateForm({ init, onClose, onSaved, onMoreOptions }: Quick
   const failureId = useId();
   const titleRef = useRef<HTMLInputElement>(null);
   const calendarId = chosen ?? pickCalendar(calendars, lastCalendar);
+  const dismiss = useDismiss(onClose);
 
   const initShown = useRef(init);
   useEffect(() => {
@@ -93,7 +95,7 @@ export function QuickCreateForm({ init, onClose, onSaved, onMoreOptions }: Quick
   return (
     <form className="flex flex-col gap-3 px-5 pt-1 pb-4" onSubmit={onSubmit} noValidate>
       <div className="-mx-3 flex justify-end">
-        <button type="button" className={ICON_BUTTON} aria-label="Close" title="Close" onClick={onClose}>
+        <button type="button" className={ICON_BUTTON} aria-label="Close" title="Close" onClick={dismiss}>
           <CloseIcon size={ICON} />
         </button>
       </div>

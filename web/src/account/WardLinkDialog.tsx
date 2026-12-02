@@ -4,7 +4,7 @@ import { accountMessage } from "../auth/messages";
 import { Button } from "../components/Button";
 import { AlertIcon, AuthField } from "../components/Field";
 import { ERROR_NOTE, ERROR_NOTE_TEXT } from "../components/looks";
-import { Dialog } from "../components/ui/Dialog";
+import { Dialog, DialogCancel } from "../components/ui/Dialog";
 import { AccountActionError, linkWard, unlinkWard } from "./actions";
 
 export type WardLinkMode = "link" | "unlink";
@@ -64,11 +64,7 @@ export function WardLinkDialog(props: { mode: WardLinkMode; onClose: () => void;
     );
   };
 
-  const cancel = (
-    <Button variant="quiet" onClick={onClose}>
-      Cancel
-    </Button>
-  );
+  const cancel = <DialogCancel />;
 
   const fieldError = failure !== null && PASSWORD_CODES.has(failure.code) ? failure.message : undefined;
   const blockError = failure !== null && !PASSWORD_CODES.has(failure.code) ? failure.message : null;

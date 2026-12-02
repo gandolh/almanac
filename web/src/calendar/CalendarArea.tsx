@@ -145,7 +145,7 @@ export function CalendarArea({ view, date, onNavigate }: CalendarAreaProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || selected.current === null) return;
-      if (document.querySelector("[role=dialog], dialog[open]")) return;
+      if (document.querySelector("[role=dialog]:not([data-ending-style]), dialog[open]")) return;
       api()?.unselect();
     };
     document.addEventListener("keydown", onKeyDown, true);

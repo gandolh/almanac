@@ -7,6 +7,7 @@ import { Sheet } from "../components/ui/Sheet";
 import { useIsDesktop } from "../components/viewport";
 import { cn } from "../lib/cn";
 import { Popover } from "../components/ui/Popover";
+import { useDismiss } from "../components/ui/exit";
 import { showToast } from "../components/ui/Toast";
 import { calendarColor, useCalendars } from "../data/calendars";
 import { useSettings } from "../data/settings";
@@ -96,6 +97,7 @@ export function EventDetails({
   const reminder =
     occurrence.reminderMinutes === null ? null : describeReminder(occurrence.reminderMinutes, occurrence.allDay);
   const when = whenLines(occurrence, timeZone);
+  const dismiss = useDismiss(onClose);
   const swatch = calendar ? ({ "--calendar-color": calendarColor(calendar) } as CSSProperties) : undefined;
   return (
     <div className="flex flex-col gap-3 pt-2 pb-1 focus:outline-none md:p-4 md:pb-3" tabIndex={-1} data-autofocus="">
@@ -108,7 +110,7 @@ export function EventDetails({
         <h2 id={titleId} className="min-w-0 flex-1 text-range leading-7 font-semibold wrap-anywhere text-ink">
           {displayTitle(occurrence.title)}
         </h2>
-        <button type="button" className={ICON_BUTTON} aria-label="Close" title="Close" onClick={onClose}>
+        <button type="button" className={ICON_BUTTON} aria-label="Close" title="Close" onClick={dismiss}>
           <CloseIcon size={ICON} />
         </button>
       </div>

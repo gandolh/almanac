@@ -3,7 +3,7 @@ import { isApiError } from "../api";
 import { AuthField } from "../components/Field";
 import { Button } from "../components/Button";
 import { RADIO_ROW, RADIO_TICK } from "../components/looks";
-import { Dialog } from "../components/ui/Dialog";
+import { Dialog, DialogCancel } from "../components/ui/Dialog";
 import { RadioGroup, RadioIndicator, RadioItem } from "../components/ui/RadioGroup";
 import { CheckIcon } from "../components/icons";
 import { useSettings } from "../data/settings";
@@ -65,9 +65,7 @@ function OpenTimeZoneDialog({ onClose }: Pick<TimeZoneDialogProps, "onClose">) {
       dismissOnBackdrop={false}
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button variant="primary" onClick={() => void save()} disabled={saving || selected === timeZone}>
             Save
           </Button>

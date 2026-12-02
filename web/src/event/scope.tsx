@@ -2,7 +2,7 @@ import type { EditScope } from "@almanac/shared";
 import { useId, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../components/Button";
-import { Dialog } from "../components/ui/Dialog";
+import { Dialog, DialogCancel } from "../components/ui/Dialog";
 
 export interface AskScopeOptions {
   action: "edit" | "delete";
@@ -40,9 +40,7 @@ export function ScopeDialog({ action, allowThis, onDone }: ScopeDialogProps) {
       size="small"
       footer={
         <>
-          <Button variant="quiet" onClick={() => onDone(null)}>
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button type="submit" form={formId} variant="primary">
             OK
           </Button>

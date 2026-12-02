@@ -1,8 +1,10 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { useRef, type ReactNode } from "react";
+import { useContext, useRef, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { ICON_BUTTON, DIALOG } from "../looks";
 import { CloseIcon } from "../icons";
+import { Button } from "../Button";
+import { DismissContext, useExit } from "./exit";
 
 export interface DialogProps {
   open: boolean;
@@ -31,12 +33,14 @@ export function Dialog({
   const popupRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
+  const exit = useExit(onClose, { open });
 
   return (
     <BaseDialog.Root
-      open={open}
+      open={exit.open}
+      onOpenChangeComplete={exit.settle}
       onOpenChange={(next, details) => {
-        if (!next && !(details.reason === "escape-key" && details.event.defaultPrevented)) onClose();
+        if (!next && !(details.reason === "escape-key" && details.event.defaultPrevented)) exit.dismiss();
       }}
       disablePointerDismissal={!dismissOnBackdrop}
     >
@@ -52,24 +56,35 @@ export function Dialog({
             true
           }
         >
-          <div className={DIALOG.frame}>
-            <header className={DIALOG.head}>
-              <BaseDialog.Title className={DIALOG.title}>{title}</BaseDialog.Title>
-              <BaseDialog.Close className={ICON_BUTTON} aria-label="Close">
-                <CloseIcon size={20} />
-              </BaseDialog.Close>
-            </header>
-            <div ref={bodyRef} className={DIALOG.body}>
-              {children}
+          <DismissContext value={exit.dismiss}>
+            <div className={DIALOG.frame}>
+              <header className={DIALOG.head}>
+                <BaseDialog.Title className={DIALOG.title}>{title}</BaseDialog.Title>
+                <BaseDialog.Close className={ICON_BUTTON} aria-label="Close">
+                  <CloseIcon size={20} />
+                </BaseDialog.Close>
+              </header>
+              <div ref={bodyRef} className={DIALOG.body}>
+                {children}
+              </div>
+              {footer && (
+                <footer ref={footerRef} className={DIALOG.footer}>
+                  {footer}
+                </footer>
+              )}
             </div>
-            {footer && (
-              <footer ref={footerRef} className={DIALOG.footer}>
-                {footer}
-              </footer>
-            )}
-          </div>
+          </DismissContext>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
+  );
+}
+
+export function DialogCancel() {
+  const dismiss = useContext(DismissContext);
+  return (
+    <Button variant="quiet" onClick={dismiss ?? undefined}>
+      Cancel
+    </Button>
   );
 }

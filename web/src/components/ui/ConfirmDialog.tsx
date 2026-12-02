@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Button } from "../Button";
 import { CloseIcon } from "../icons";
 import { DIALOG, ICON_BUTTON } from "../looks";
+import { useExit } from "./exit";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -32,6 +33,7 @@ export function ConfirmDialog({
   const [pending, setPending] = useState(false);
   const running = useRef(false);
   const popupRef = useRef<HTMLDivElement>(null);
+  const exit = useExit(onClose, { open });
 
   const confirm = () => {
     if (running.current) return;
@@ -46,11 +48,12 @@ export function ConfirmDialog({
 
   return (
     <AlertDialog.Root
-      open={open}
+      open={exit.open}
+      onOpenChangeComplete={exit.settle}
       onOpenChange={(next, details) => {
         if (next || running.current) return;
         if (details.reason === "escape-key" && details.event.defaultPrevented) return;
-        onClose();
+        exit.dismiss();
       }}
     >
       <AlertDialog.Portal>

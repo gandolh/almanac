@@ -12,7 +12,7 @@ import {
 import { isApiError } from "../api";
 import { occurrencePatch } from "../calendar/events";
 import { Button } from "../components/Button";
-import { Dialog } from "../components/ui/Dialog";
+import { Dialog, DialogCancel } from "../components/ui/Dialog";
 import { BellIcon, CalendarIcon, ClockIcon, DeleteIcon, NotesIcon, PlaceIcon, RepeatIcon } from "../components/icons";
 import { showToast } from "../components/ui/Toast";
 import { calendarColor, useCalendars } from "../data/calendars";
@@ -194,9 +194,7 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
               Delete
             </Button>
           )}
-          <Button variant="quiet" onClick={onClose}>
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button id={saveId} type="submit" form={formId} variant="primary" disabled={busy}>
             Save
           </Button>

@@ -2,9 +2,11 @@ import { Toast } from "@base-ui/react/toast";
 import { CloseIcon } from "../icons";
 
 const VIEWPORT_CLASS =
-  "pointer-events-none fixed bottom-6 left-6 z-toast flex max-w-[min(var(--container-toast),calc(100vw-48px))] max-md:right-2 max-md:bottom-[max(8px,env(safe-area-inset-bottom))] max-md:left-2 max-md:max-w-none";
-const TOAST_CLASS =
-  "pointer-events-auto flex min-h-12 [translate:var(--toast-swipe-movement-x,0)_var(--toast-swipe-movement-y,0)] items-center gap-1 rounded-control bg-toast-surface py-1.5 pr-2 pl-4 text-meta leading-tight text-toast-ink shadow-float motion-safe:animate-toast-in data-limited:hidden max-md:flex-1 [&_:focus-visible]:outline-toast-action";
+  "pointer-events-none fixed bottom-6 left-6 z-toast grid max-w-[min(var(--container-toast),calc(100vw-48px))] items-end justify-items-start max-md:right-2 max-md:bottom-[max(8px,env(safe-area-inset-bottom))] max-md:left-2 max-md:max-w-none max-md:justify-items-stretch";
+const TOAST_CLASS = [
+  "pointer-events-auto flex min-h-12 [translate:var(--toast-swipe-movement-x,0)_var(--toast-swipe-movement-y,0)] items-center gap-1 rounded-control bg-toast-surface py-1.5 pr-2 pl-4 text-meta leading-tight text-toast-ink shadow-float [grid-area:1/1] data-limited:hidden [&_:focus-visible]:outline-toast-action",
+  "motion-safe:animate-toast-in motion-safe:transition-opacity motion-safe:duration-100 motion-safe:ease-in data-ending-style:pointer-events-none data-ending-style:opacity-0",
+].join(" ");
 const ACTION_CLASS =
   "min-h-9 rounded-small bg-transparent px-3 text-meta font-semibold text-toast-action hover:bg-toast-hover";
 const CLOSE_CLASS =

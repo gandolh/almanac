@@ -9,7 +9,7 @@ import { useId, useState, type FormEvent } from "react";
 import { isApiError } from "../api";
 import { AuthField } from "../components/Field";
 import { Button } from "../components/Button";
-import { Dialog } from "../components/ui/Dialog";
+import { Dialog, DialogCancel } from "../components/ui/Dialog";
 import { PlusIcon } from "../components/icons";
 import { showToast } from "../components/ui/Toast";
 import { useCalendars } from "../data/calendars";
@@ -131,9 +131,7 @@ function NewCalendarDialog({ usedColors, onCreate, onClose }: NewCalendarDialogP
       dismissOnBackdrop={false}
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>
-            Cancel
-          </Button>
+          <DialogCancel />
           <Button variant="primary" type="submit" form={formId} disabled={saving}>
             Create
           </Button>
