@@ -1,6 +1,6 @@
 ---
-summary: How Almanac is put together, built on 2026-10-16. Shelfmark's three workspaces (shared, server, web), what each owns, the API routes (the calendar feed's public link since 2026-11-13), the rate limits, request paths behind Caddy, dev and production ports (API 8809, Vite 5177, VPS 8797), time zones on both sides, where data lives, where the reminder timer runs, and secrets.
-updated: 2026-11-13
+summary: How Almanac is put together, built on 2026-10-16. Shelfmark's three workspaces (shared, server, web), what each owns, the API routes (the calendar feed's public link since 2026-11-13, the notification centre's since 2026-12-02), the rate limits, request paths behind Caddy, dev and production ports (API 8809, Vite 5177, VPS 8797), time zones on both sides, where data lives, where the reminder timer runs, and secrets.
+updated: 2026-12-02
 ---
 
 # Architecture
@@ -42,6 +42,7 @@ TypeScript strict, Vitest, ESLint:
 | `GET /api/search?q` | the user's events matching title, location or notes |
 | `GET`, `PATCH /api/settings` | display time zone |
 | `GET /api/push/key`, `PUT`, `DELETE /api/push/subscriptions`, `POST /api/push/test` | Web Push: the server's key, this browser's subscription, a test notification ([notifications.md](notifications.md)) |
+| `GET /api/notifications`, `POST /api/notifications/read`, `DELETE /api/notifications`, `DELETE /api/notifications/:id` | the notification centre: the newest 50 and the unread count, mark read (`{ ids }` or `{ all: true }`), clear all, remove one ([notifications.md](notifications.md)) |
 | `GET`, `POST`, `DELETE /api/feed` | the calendar feed: on or off, a new link (shown once), off ([calendar-feed.md](calendar-feed.md)) |
 | `GET /api/feed/:token/almanac.ics` | the feed itself, `text/calendar`, answered from the token in the path with no session |
 | `/auth/*` | the vendored Ward auth plugin: local login and Sign in with Ward |
@@ -100,8 +101,9 @@ re-includes that folder with `!web/src/data/`.
 ## Reminders
 
 Since 2026-10-27 a tick a minute inside the API process sends due reminders
-(`server/src/features/reminders/`), started by `buildApp` while push is on and
-`REMINDER_TIMER` isn't `off`. One process sends; a second on the same database
+(`server/src/features/reminders/`). Since 2026-12-02 it also writes each one to
+the `notifications` table, and `buildApp` starts it whenever `REMINDER_TIMER`
+isn't `off`, push or no push. One process sends; a second on the same database
 sets `REMINDER_TIMER=off`. How it works: [notifications.md](notifications.md).
 
 ## Secrets

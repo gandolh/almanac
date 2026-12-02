@@ -1,5 +1,5 @@
 ---
-summary: How Almanac's phone notifications work end to end, built 2026-10-27. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Phone notifications card's states, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send, the message text, and what has not been tried on a real phone.
+summary: How Almanac's notifications work end to end, push built 2026-10-27 and the notification centre 2026-12-02. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Phone notifications card's states, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send with the stored row, the message text, the centre's routes, store and poll, and what has not been tried on a real phone.
 updated: 2026-12-02
 ---
 
@@ -106,21 +106,62 @@ list is a 400 naming the choices.
   `reminders_sent`) before it is sent**, not recorded after. Two ticks or two
   processes can't both send it, and a push that fails is not retried. Sent
   rows go after three days.
-- **Who.** Only users with a push subscription
-  (`PushSubscriptionStore.userIds()`), each about their own events.
+- **Who.** Since 2026-12-02, every user with at least one event that has a
+  reminder (`createReminderUsers` in `users.ts`, one query on a partial
+  index), each about their own events. The push goes only to those in
+  `PushSubscriptionStore.userIds()`, and to nobody while push is off; the row
+  is written either way.
+- **The row.** The claim and the `notifications` row are one transaction
+  (`SentLog.claim` takes the write as a callback), so a reminder is stored
+  exactly when it is claimed: a second tick or a second process writes no
+  second row, and a failed write leaves no claim, so the next tick retries.
+  The row carries the push's title, body and day path, the event's id and the
+  tick's time. The tick also drops rows older than 30 days.
 - **The message.** "Dentist, 14:30" on the day, "Dentist, tomorrow at 14:30"
   from the day before, "Name day, today" or "Name day, tomorrow", judged at
   the moment it falls due in the user's zone. The body is the location. A tap
   opens `<base>day/y/m/d` (unpadded, the router's form) on the occurrence's
   date. The tag is unique per occurrence, so two reminders due together don't
   replace each other.
-- **Lifecycle.** `buildApp` starts the timer only while push is on and
-  `REMINDER_TIMER` isn't `off`. The first tick runs a minute after start; a
+- **Lifecycle.** `buildApp` starts the timer whenever `REMINDER_TIMER` isn't
+  `off`; before 2026-12-02 it also needed push on, which the centre's rows
+  can't. The first tick runs a minute after start; a
   tick still running is never overlapped. The `onClose` hook stops the timer
   and waits for a running tick. Fastify runs a closing app's hooks last-added
   first, so this happens before the database closes. A second process on the
   same database would set `REMINDER_TIMER=off`, though the claim keeps even
   two from double-sending.
+
+## The notification centre
+
+Built 2026-12-02: a bell in the top bar whose panel lists what the timer
+stored. The screen is described in [features.md](features.md); the table in
+[data-model.md](data-model.md).
+
+- **Routes** (`server/src/features/notifications/`): `GET /api/notifications`
+  answers `{ items, unread }`, the newest 50 (`NOTIFICATIONS_LISTED`) and the
+  count of every unread row; `POST /api/notifications/read` takes `{ ids }`
+  (1 to 200) or `{ all: true }`; `DELETE /api/notifications` clears all and
+  `DELETE /api/notifications/:id` removes one, each answering 204. An id that
+  isn't the caller's answers 404, and a read list with one such id marks
+  nothing. The schemas are `shared/src/notifications.ts`.
+- **Kinds.** `reminder` only, in a CHECK and in `NOTIFICATION_KINDS`, so an
+  import result or a sync error later is a new value, not a new table.
+- **Caps.** 200 rows a user, trimmed on each insert; 30 days, pruned by the
+  tick.
+- **Web** (`web/src/notifications/`): `store.ts` keeps `{ items, unread }` in a
+  `createResource`, resets on sign-out, and applies mark read, remove and
+  clear at once before the request; a 404 means already gone and refetches,
+  any other failure refetches and shows an error toast. `pollWhileVisible`
+  fetches when the bell mounts, every 60 s while the tab is visible and when
+  it comes back: no websocket or worker message, so a push just received
+  shows at the next poll. A failed poll keeps the last list quietly.
+  `NotificationBell.tsx` draws the bell and badge and opens `Popover` or
+  `Sheet` by `useIsDesktop()`; focus returns to the bell when it closes, and
+  after a remove it moves to the next row. `NotificationList.tsx` is the
+  panel; an item's day path goes through `matchRoute` and `navigate`, as a
+  push tap does.
+- **Not built:** other kinds, email, snooze.
 
 ## Not tried yet
 

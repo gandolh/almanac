@@ -1,6 +1,6 @@
 ---
-summary: The SQLite schema as shipped on 2026-10-16, with the push subscriptions, reminder column and sent log added on 2026-10-27 and the calendar feed's token hashes on 2026-11-13. Calendars, events (one-offs, series and exceptions in one table, timed as UTC ms or all-day as dates, the tzid that anchors repeats, exdates as JSON, reminder_minutes) and user settings; push_subscriptions; reminders_sent; feed_tokens; the CHECKs and indexes; the wire format for instants, dates and occurrence keys; why there is no CHECK on colour or reminder; and how every row is scoped to a user.
-updated: 2026-11-13
+summary: The SQLite schema as shipped on 2026-10-16, with the push subscriptions, reminder column and sent log added on 2026-10-27, the calendar feed's token hashes on 2026-11-13 and the notification centre's rows on 2026-12-02. Calendars, events (one-offs, series and exceptions in one table, timed as UTC ms or all-day as dates, the tzid that anchors repeats, exdates as JSON, reminder_minutes) and user settings; push_subscriptions; reminders_sent; feed_tokens; notifications and their caps; the CHECKs and indexes; the wire format for instants, dates and occurrence keys; why there is no CHECK on colour or reminder; and how every row is scoped to a user.
+updated: 2026-12-02
 ---
 
 # Data model
@@ -8,7 +8,10 @@ updated: 2026-11-13
 Migration 1 in `server/src/db/migrations.ts` (2026-10-16); migrations 2-4
 (2026-10-27) add `push_subscriptions`, `events.reminder_minutes` and
 `reminders_sent` for [notifications.md](notifications.md); migration 5
-(2026-11-13) adds `feed_tokens` for [calendar-feed.md](calendar-feed.md). The vendored Ward
+(2026-11-13) adds `feed_tokens` for [calendar-feed.md](calendar-feed.md);
+migration 6 (2026-12-02) adds `notifications` and a partial index on
+`events (user_id) WHERE reminder_minutes IS NOT NULL` for the reminder timer.
+The vendored Ward
 library keeps its own tables (`auth_users`, `auth_sessions`,
 `auth_ward_links`) and its own version table; `openDb` runs its migration
 first so the foreign keys below always have a target. Both runners go in one
@@ -72,6 +75,18 @@ CASCADE, `token_hash` (unique, 64 hex characters: the SHA-256 of the secret in
 the user's feed link, never the secret), `created_at` (ISO text, when the link
 was made). One row per user while the feed is on; no row is off. A new link
 replaces the hash in one statement, so the old link stops at once.
+
+**`notifications`**: what the bell's panel lists
+([notifications.md](notifications.md)). `id`, `user_id` → `auth_users(id)`
+ON DELETE CASCADE, `kind` (CHECK in `reminder`; a later kind is a new value
+in the CHECK and in `NOTIFICATION_KINDS`, not a new table), `title`, `body`
+(the location, or empty), `url` (the day path under the web base, as in the
+push), `event_id` → `events(id)` ON DELETE SET NULL (the row outlives its
+event), `created_at` (epoch ms, indexed with `user_id` and alone for the
+prune) and `read_at` (epoch ms, NULL while unread). A user keeps the newest
+200 (`NOTIFICATIONS_KEPT_PER_USER`, trimmed on each insert, ties broken by
+the later id), and the timer drops rows older than 30 days. The API sends
+`createdAt` as an ISO instant and `read` as a boolean.
 
 ## Wire format
 
