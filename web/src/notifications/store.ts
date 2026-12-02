@@ -13,7 +13,7 @@ export interface NotificationsSource {
   clear(): Promise<void>;
 }
 
-export const notificationsApi: NotificationsSource = {
+const notificationsApi: NotificationsSource = {
   list: () => apiRequest("/api/notifications", { schema: notificationListSchema }),
   read: (body) => apiRequest("/api/notifications/read", { method: "POST", body }),
   remove: (id) => apiRequest(`/api/notifications/${id}`, { method: "DELETE" }),
@@ -70,8 +70,6 @@ export function createNotificationsStore(source: NotificationsSource) {
     },
   };
 }
-
-export type NotificationsStore = ReturnType<typeof createNotificationsStore>;
 
 export interface VisibleDocument {
   readonly visibilityState: DocumentVisibilityState;

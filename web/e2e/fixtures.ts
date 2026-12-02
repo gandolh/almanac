@@ -132,7 +132,7 @@ export interface StubOptions {
   notifications?: boolean;
 }
 
-export const NOTIFICATIONS = [
+const NOTIFICATIONS = [
   {
     id: 3,
     kind: "reminder",

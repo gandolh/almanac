@@ -7,7 +7,7 @@ import { cn } from "../lib/cn";
 import { relativeTime } from "./relative-time";
 
 export const EMPTY_TEXT = "No notifications yet. Reminders you set on events show up here.";
-export const LOAD_FAILED_TEXT = "Your notifications couldn't be loaded.";
+const LOAD_FAILED_TEXT = "Your notifications couldn't be loaded.";
 
 const TEXT_BUTTON = buttonClass({ variant: "danger", size: "compact" }, "px-2.5 text-accent-ink");
 
