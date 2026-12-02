@@ -3,13 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { databasePath, openDb, type Db } from "../../db/open.js";
 import type { PushService } from "../push/index.js";
 import { createEventStore } from "../events/index.js";
+import { createNotificationStore } from "../notifications/index.js";
 import { createPushSubscriptionStore } from "../push/index.js";
 import { createSettingsStore } from "../settings/index.js";
 import { startSignedInApp, type SignedInTestApp } from "../../testing/testApp.js";
 import { dueAt } from "./due.js";
 import { dayPath, reminderPayload } from "./message.js";
 import { createSentLog } from "./sent-log.js";
-import { SENT_KEEP_MS, createReminders, type Reminders } from "./timer.js";
+import { NOTIFICATION_KEEP_MS, SENT_KEEP_MS, createReminders, type Reminders } from "./timer.js";
+import { createReminderUsers } from "./users.js";
 
 let t: SignedInTestApp;
 let db: Db;
@@ -40,13 +42,15 @@ function subscribe(username: string): void {
   });
 }
 
-function start(): Reminders {
+function start({ pushOn = true } = {}): Reminders {
   return createReminders({
     events: createEventStore(db),
     settings: createSettingsStore(db),
+    users: createReminderUsers(db),
     subscriptions: createPushSubscriptionStore(db),
     sentLog: createSentLog(db),
-    push,
+    notifications: createNotificationStore(db),
+    push: pushOn ? push : undefined,
     webBase: "/almanac/",
     log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
     now: () => clock,
@@ -81,6 +85,10 @@ async function patch(id: number, payload: object): Promise<void> {
 }
 
 const titles = () => sent.map((each) => each.payload.title);
+
+function rows(username: string) {
+  return createNotificationStore(db).list(userId(username));
+}
 
 beforeEach(async () => {
   t = await startSignedInApp({ REMINDER_TIMER: "off" });
@@ -366,13 +374,13 @@ describe("what was changed before it fired", () => {
 });
 
 describe("who is told", () => {
-  it("only users with a subscription, each about their own events", async () => {
+  it("every user with a due reminder gets a row, each about their own events; only subscribers get a push", async () => {
     const other = await t.signInAs("other");
     const nobody = await t.signInAs("nobody");
     subscribe("other");
     await create({ ...dentist, reminderMinutes: 10 });
     await create({ ...dentist, title: "Theirs", reminderMinutes: 10 }, other.inject);
-    await create({ ...dentist, title: "Unheard", reminderMinutes: 10 }, nobody.inject);
+    await create({ ...dentist, title: "Unheard", location: "Str. Mare 4", reminderMinutes: 10 }, nobody.inject);
     clock = DENTIST_DUE - MINUTE;
     await tickAt(start(), DENTIST_DUE);
     expect(sent.map((each) => [each.userId, each.payload.title]).sort()).toEqual(
@@ -381,6 +389,84 @@ describe("who is told", () => {
         [userId("other"), "Theirs, 14:30"],
       ].sort(),
     );
+    expect(rows("owner").map((row) => row.title)).toEqual(["Dentist, 14:30"]);
+    expect(rows("other").map((row) => row.title)).toEqual(["Theirs, 14:30"]);
+    expect(rows("nobody")).toEqual([
+      {
+        id: expect.any(Number),
+        kind: "reminder",
+        title: "Unheard, 14:30",
+        body: "Str. Mare 4",
+        url: "/almanac/day/2026/10/27",
+        createdAt: new Date(DENTIST_DUE).toISOString(),
+        read: false,
+      },
+    ]);
+  });
+});
+
+describe("the notification centre's rows", () => {
+  it("one per reminder, with the push's words, and none again on a second tick or a second process", async () => {
+    const event = await create({ ...dentist, location: "Str. Mare 4", reminderMinutes: 10 });
+    clock = DENTIST_DUE - MINUTE;
+    const reminders = start();
+    await tickAt(reminders, DENTIST_DUE, DENTIST_DUE);
+    clock = DENTIST_DUE - MINUTE;
+    await tickAt(start(), DENTIST_DUE);
+    expect(rows("owner")).toEqual([
+      expect.objectContaining({ title: "Dentist, 14:30", body: "Str. Mare 4", url: "/almanac/day/2026/10/27" }),
+    ]);
+    expect(sent).toHaveLength(1);
+    expect(db.prepare("SELECT event_id AS eventId FROM notifications").get()).toEqual({ eventId: event.eventId });
+  });
+
+  it("are written with push off on this server, and nothing is sent", async () => {
+    await create({ ...dentist, reminderMinutes: 10 });
+    clock = DENTIST_DUE - MINUTE;
+    await tickAt(start({ pushOn: false }), DENTIST_DUE);
+    expect(sent).toEqual([]);
+    expect(rows("owner").map((row) => row.title)).toEqual(["Dentist, 14:30"]);
+  });
+
+  it("leave no claim behind when the row can't be written, so the next tick tries again", async () => {
+    await create({ ...dentist, reminderMinutes: 10 });
+    clock = DENTIST_DUE - MINUTE;
+    const failing = createReminders({
+      events: createEventStore(db),
+      settings: createSettingsStore(db),
+      users: createReminderUsers(db),
+      subscriptions: createPushSubscriptionStore(db),
+      sentLog: createSentLog(db),
+      notifications: {
+        ...createNotificationStore(db),
+        add: () => {
+          throw new Error("database is locked");
+        },
+      },
+      push,
+      webBase: "/almanac/",
+      log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+      now: () => clock,
+    });
+    clock = DENTIST_DUE;
+    await expect(failing.tick()).rejects.toThrow("database is locked");
+    expect(sent).toEqual([]);
+    expect((db.prepare("SELECT COUNT(*) AS n FROM reminders_sent").get() as { n: number }).n).toBe(0);
+    clock = DENTIST_DUE - MINUTE;
+    await tickAt(start(), DENTIST_DUE + MINUTE);
+    expect(titles()).toEqual(["Dentist, 14:30"]);
+    expect(rows("owner")).toHaveLength(1);
+  });
+
+  it("go after 30 days", async () => {
+    await create({ ...dentist, reminderMinutes: 10 });
+    clock = DENTIST_DUE - MINUTE;
+    const reminders = start();
+    await tickAt(reminders, DENTIST_DUE);
+    await tickAt(reminders, DENTIST_DUE + NOTIFICATION_KEEP_MS - MINUTE);
+    expect(rows("owner")).toHaveLength(1);
+    await tickAt(reminders, DENTIST_DUE + NOTIFICATION_KEEP_MS + MINUTE);
+    expect(rows("owner")).toEqual([]);
   });
 });
 

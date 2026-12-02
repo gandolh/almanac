@@ -55,4 +55,21 @@ describe("the reminder timer", () => {
     const t = await startTestApp(vapidEnv());
     await expect(t.close()).resolves.toBeUndefined();
   });
+
+  it("starts with push off too, since the notification centre still needs its rows", async () => {
+    const intervals = vi.spyOn(globalThis, "setInterval");
+    const t = await startTestApp();
+    expect(t.config.push).toBeUndefined();
+    expect(intervals.mock.calls.some(([, ms]) => ms === TICK_MS)).toBe(true);
+    await expect(t.close()).resolves.toBeUndefined();
+    intervals.mockRestore();
+  });
+
+  it("stays off with REMINDER_TIMER=off", async () => {
+    const intervals = vi.spyOn(globalThis, "setInterval");
+    const t = await startTestApp({ REMINDER_TIMER: "off" });
+    expect(intervals.mock.calls.some(([, ms]) => ms === TICK_MS)).toBe(false);
+    await t.close();
+    intervals.mockRestore();
+  });
 });
