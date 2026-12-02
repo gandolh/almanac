@@ -1,5 +1,5 @@
 ---
-summary: How Almanac's web app is put together, as built 2026-10-16. The hand-rolled router and its URL scheme, the external-store data layer and the occurrences-changed signal, commands and keyboard shortcuts, the shell at three widths since brief 05 (header band and column from 1100 px, drawer, the phone's week strip, bottom bar and swipe, data-no-swipe), how FullCalendar is wired (its CSS in a layer and the Monarch palette on :root, in a sheet that loads with the lazy chunk; utilities through its class-name options; slots and snapping), and the rules the event editor, year view, calendar list, time zone dialog and search follow that the code alone doesn't explain.
+summary: How Almanac's web app is put together, as built 2026-10-16. The hand-rolled router and its URL scheme, the external-store data layer and the occurrences-changed signal, commands and keyboard shortcuts, the shell at three widths since brief 05 (header band and column from 1100 px, drawer, the phone's week strip, bottom bar and swipe, data-no-swipe), how FullCalendar is wired (its CSS in a layer and the Monarch palette on :root, in a sheet that loads with the lazy chunk; utilities through its class-name options; slots and snapping), the motion (every duration and easing, the sidebar tween, the view fade, since 2026-12-02), and the rules the event editor, year view, calendar list, time zone dialog and search follow that the code alone doesn't explain.
 updated: 2026-12-02
 ---
 
@@ -64,6 +64,44 @@ inputs, with modifiers, or while a dialog or popover is open are ignored.
   (extended, or a 56 px round button under 380 px).
 - `CalendarArea` is lazy-loaded in `AppShell.tsx`, so the shell, year view and
   search load without FullCalendar, which is most of the bundle.
+
+## Motion
+
+Since 2026-12-02 (brief 15) nothing appears or goes in one frame. Motion is
+CSS only, no library: transitions and the `--animate-*` keyframes in
+`styles/index.css`, every one under `motion-safe:`, so with reduced motion the
+change is instant (`e2e/motion.spec.ts` checks it). Only the sidebar's width
+animates layout; everything else is opacity and `translate`, and no transition
+names `all`. Exits are shorter than enters and run on `--ease-in`
+(`cubic-bezier(0.4, 0, 1, 1)`); enters and changes on `--ease-out`
+(`cubic-bezier(0.22, 1, 0.36, 1)`).
+
+| What | Enter | Exit |
+|---|---|---|
+| Sidebar column (from 1100 px) | width 220 ms, content fades in over the last 120 ms | width 220 ms, content fades out over the first 120 ms |
+| Popover, menu, account menu, notification panel | fade + 4 px from the anchor's side, 140 ms | fade, 100 ms |
+| Dialog | 8 px rise, 180 ms (`--duration`) | fade + 4 px down, 120 ms (`--duration-fast`) |
+| Sheet and the phone's full-screen form | 24 px rise, 240 ms (`--duration-sheet`) | fade + 24 px down, 180 ms |
+| Phone drawer | slides in, 240 ms | slides out, 200 ms |
+| Scrim | fades in step with its panel | fades in step with its panel |
+| Toast | rises from below, 240 ms | fade, 100 ms |
+| View or range change | the new grid fades from 50 %, 150 ms | none: the old grid isn't held |
+| Hover and press | background, 120 ms | |
+
+- **The column** is a wrapper whose width runs from the column's to 12 px (the
+  gutter `main` had) around an aside of fixed width, so text never reflows.
+  Closed, the wrapper is `inert` and turns `invisible` when the width has run.
+  A trace of one collapse at 1280x800 dropped no frame: FullCalendar re-lays
+  out each frame within budget, so it needed neither fallback (a fixed width
+  during the tween, or a translate).
+- **The fade** is keyed in `AppShell` on the view and the first day of its
+  range (`layout/range-fade.ts`); two identical keyframes take turns so a
+  quick second click restarts it. No fade on the first paint or coming back
+  from Settings or Search.
+- **Exits** are Base UI's `data-ending-style`; how the popups their owners
+  unmount still play them is in [overlays.md](overlays.md).
+- The names follow the skills library's motion tokens later (`--duration` to
+  `--duration-normal`); this brief renamed nothing.
 
 ## FullCalendar
 

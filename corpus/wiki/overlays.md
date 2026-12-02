@@ -1,6 +1,6 @@
 ---
-summary: How Almanac's dialogs, popovers, menus, phone drawer, toast, switch, confirm, time zone list, weekday toggles and colour palette sit on Base UI (overlays since 2026-10-23, the rest since 2026-11-11). Every wrapper lives in web/src/components/ui/. What each maps to, the behaviours that needed explicit code (Esc a control already handled, rename from a menu via finalFocus, a press on a popover's anchor, Home and End in the radio group, the guarded toggle group), the dialog stub and the jsdom tests, what stayed native, and the visual differences that were kept.
-updated: 2026-11-13
+summary: How Almanac's dialogs, popovers, menus, phone drawer, toast, switch, confirm, time zone list, weekday toggles and colour palette sit on Base UI (overlays since 2026-10-23, the rest since 2026-11-11). Every wrapper lives in web/src/components/ui/. What each maps to, the behaviours that needed explicit code (Esc a control already handled, rename from a menu via finalFocus, a press on a popover's anchor, Home and End in the radio group, the guarded toggle group), how popups their owners mount only while open still play an exit (since 2026-12-02), the dialog stub and the jsdom tests, what stayed native, and the visual differences that were kept.
+updated: 2026-12-02
 ---
 
 # Overlays
@@ -84,6 +84,37 @@ to what had it. `DetailsPopover` chooses the popover or the sheet by
   then the item runs.
 - **A press on a popover's anchor** is ignored in `onOpenChange`, so the
   anchor's own click still toggles it.
+
+## Exits
+
+Since 2026-12-02 every popup animates out (the durations are in
+[web-app.md](web-app.md), "Motion"). Base UI keeps a popup mounted until the
+animations on the popup element itself end (not its children), so the motion
+sits on `Popup` and `Backdrop`, keyed on `data-ending-style`.
+
+Most owners mount a popover, a sheet or a dialog only while it is open and
+unmount it in `onClose`, which would cut the exit. `components/ui/exit.ts`
+bridges that: `useExit` holds the wrapper's own open state, a dismissal (Esc,
+a click outside, the scrim, a Close or Cancel) closes it there, and the owner's
+`onClose` runs from `onOpenChangeComplete(false)`, after the exit.
+
+- **A Close or Cancel the owner draws** reaches the same path: dialog footers
+  use `DialogCancel`, and content inside a popover or sheet calls
+  `useDismiss(onClose)` (the event details' and quick create's X).
+- **A choice closes at once**: a menu item, Save, a colour, a notification. The
+  menu marks the popup `data-chosen` and drops its transition, because the item
+  runs from `finalFocus`, after the menu unmounts; an exit would delay it.
+- **A popover pointed at a new anchor during its exit opens again** there (a
+  click on another event while one's details close), and its owner's
+  `onClose` doesn't run.
+- **An owner that keeps the popup mounted** and closes it through `open={false}`
+  (the feed's confirms, the drawer) is told at once; Base UI plays the exit
+  when `open` drops. `useExit` knows it from having seen `open={false}`; else a
+  second open during the exit would be lost.
+- **A closing popup isn't open**: it takes no clicks (`pointer-events: none`),
+  and the shortcuts and the calendar's second Esc skip
+  `[data-ending-style]`. Focus goes back when it unmounts, after the exit.
+- Toasts share one grid cell, so a replaced toast fades out under the new one.
 
 ## Tests
 
