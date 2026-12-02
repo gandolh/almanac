@@ -31,6 +31,7 @@ export interface Config {
   trustedProxies: string[];
   push: VapidKeys | undefined;
   reminderTimer: boolean;
+  linkSync: boolean;
 }
 
 export class ConfigError extends Error {
@@ -65,6 +66,9 @@ const envSchema = z.object({
     }),
   ).transform((value) => value ?? "/almanac/"),
   REMINDER_TIMER: optional(z.enum(["on", "off"], { message: "REMINDER_TIMER must be on or off." })).transform(
+    (value) => value !== "off",
+  ),
+  LINK_SYNC: optional(z.enum(["on", "off"], { message: "LINK_SYNC must be on or off." })).transform(
     (value) => value !== "off",
   ),
 });
@@ -186,6 +190,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     trustedProxies: proxies,
     push,
     reminderTimer: values.REMINDER_TIMER,
+    linkSync: values.LINK_SYNC,
   };
 }
 

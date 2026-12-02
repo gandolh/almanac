@@ -26,6 +26,7 @@ describe("loadConfig", () => {
       trustedProxies: [],
       push: undefined,
       reminderTimer: true,
+      linkSync: true,
     });
   });
 
@@ -51,6 +52,13 @@ describe("loadConfig", () => {
     expect(loadConfig({ REMINDER_TIMER: "on" }).reminderTimer).toBe(true);
     expect(loadConfig({ REMINDER_TIMER: "" }).reminderTimer).toBe(true);
     expect(problems({ REMINDER_TIMER: "no" })).toContain("REMINDER_TIMER must be on or off.");
+  });
+
+  it("turns the linked calendars' sync off only with LINK_SYNC=off", () => {
+    expect(loadConfig({ LINK_SYNC: "off" }).linkSync).toBe(false);
+    expect(loadConfig({ LINK_SYNC: "on" }).linkSync).toBe(true);
+    expect(loadConfig({ LINK_SYNC: "" }).linkSync).toBe(true);
+    expect(problems({ LINK_SYNC: "no" })).toContain("LINK_SYNC must be on or off.");
   });
 
   it("wants a base with both slashes", () => {

@@ -11,9 +11,11 @@ export interface EventStore {
   listInRange(userId: string, range: EventRange): EventRecord[];
   listSeries(userId: string, range: EventRange): EventRecord[];
   listExceptions(userId: string, seriesId: number): EventRecord[];
-  search(userId: string, query: string): EventRecord[];
+  search(userId: string, query: string): SourcedRecord[];
   listAll(userId: string): EventRecord[];
   listSources(userId: string, calendarId: number): EventSource[];
+  listSourced(userId: string, calendarId: number): SourcedRecord[];
+  isLinked(userId: string, calendarId: number): boolean;
 
   setExdates(userId: string, id: number, exdates: readonly string[]): EventRecord | undefined;
   setRrule(userId: string, id: number, rrule: string | null, tzid?: string): EventRecord | undefined;
@@ -61,6 +63,10 @@ export interface EventRecord extends EventContent {
   updatedAt: string;
 }
 
+export interface SourcedRecord extends EventRecord {
+  source: EventSource | null;
+}
+
 export interface EventRange {
   from: number;
   to: number;
@@ -84,6 +90,8 @@ interface EventRow {
   exdates: string;
   seriesId: number | null;
   originalStart: string | null;
+  sourceUid: string | null;
+  sourceRecurrenceId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -92,7 +100,7 @@ const SELECT = `
   SELECT id, calendar_id AS calendarId, title, location, notes, all_day AS allDay,
          start_at AS startAt, end_at AS endAt, start_date AS startDate, end_date AS endDate,
          reminder_minutes AS reminderMinutes, tzid, rrule, exdates, series_id AS seriesId, original_start AS originalStart,
-         created_at AS createdAt, updated_at AS updatedAt
+         source_uid AS sourceUid, source_recurrence_id AS sourceRecurrenceId, created_at AS createdAt, updated_at AS updatedAt
   FROM events`;
 
 function toRecord(row: EventRow): EventRecord {
@@ -115,6 +123,11 @@ function toRecord(row: EventRow): EventRecord {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
+}
+
+function toSourced(row: EventRow): SourcedRecord {
+  const source = row.sourceUid === null ? null : { uid: row.sourceUid, recurrenceId: row.sourceRecurrenceId };
+  return { ...toRecord(row), source };
 }
 
 function contentParams(content: EventContent): Record<string, unknown> {
@@ -197,6 +210,12 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     WHERE user_id = ? AND calendar_id = ? AND source_uid IS NOT NULL`);
   const searchRows = db.prepare<[string, string], EventRow>(
     `${SELECT} WHERE user_id = ? AND instr(search_text, ?) > 0 ORDER BY id`,
+  );
+  const sourcedRows = db.prepare<[string, number], EventRow>(
+    `${SELECT} WHERE user_id = ? AND calendar_id = ? AND source_uid IS NOT NULL ORDER BY id`,
+  );
+  const linkedCalendar = db.prepare<[string, number], { found: number }>(
+    "SELECT 1 AS found FROM calendar_links WHERE user_id = ? AND calendar_id = ?",
   );
 
   function get(userId: string, id: number): EventRecord | undefined {
@@ -304,10 +323,10 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     return [...keys.keys()];
   });
 
-  function search(userId: string, query: string): EventRecord[] {
+  function search(userId: string, query: string): SourcedRecord[] {
     const needle = foldSearchText(query);
     if (needle === "") return [];
-    return searchRows.all(userId, needle).map(toRecord);
+    return searchRows.all(userId, needle).map(toSourced);
   }
 
   return {
@@ -322,6 +341,8 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     search,
     listAll: (userId) => allRows.all(userId).map(toRecord),
     listSources: (userId, calendarId) => sourceRows.all(userId, calendarId),
+    listSourced: (userId, calendarId) => sourcedRows.all(userId, calendarId).map(toSourced),
+    isLinked: (userId, calendarId) => linkedCalendar.get(userId, calendarId) !== undefined,
     setExdates,
     setRrule,
     insertException: (userId, seriesId, originalStart, content, source) =>
