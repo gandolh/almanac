@@ -278,8 +278,8 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
     if (parent === undefined) {
       if (item.cancelled) continue;
       const why = master
-        ? "Its repeating event is imported without its repeat, so this changed occurrence has no series to join."
-        : "Its repeating event isn't in the file.";
+        ? "The event it changes is imported without its repeat, so this change has nowhere to go."
+        : "The event it changes isn't in the file.";
       notes.push(noted(item.index, item.content.title, item.content.start, "no_series", why));
       continue;
     }

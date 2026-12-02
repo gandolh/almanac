@@ -11,6 +11,7 @@ import { WardLinkDialog, type WardLinkMode } from "../account/WardLinkDialog";
 import { Button } from "../components/Button";
 import { AlertIcon } from "../components/Field";
 import { useSettings } from "../data/settings";
+import { Import } from "./ImportCard";
 
 export const PASSWORD_HEADING_ID = "settings-password";
 
@@ -150,6 +151,9 @@ export function SettingsPage() {
       </Card>
       <Card title="Calendar feed">
         <CalendarFeed />
+      </Card>
+      <Card title="Import">
+        <Import />
       </Card>
     </div>
   );

@@ -24,6 +24,7 @@ vi.mock("../../vendor/ward/ward-auth-react.js", () => ({
   useWardResult: () => ({ clear: vi.fn() }),
 }));
 vi.mock("../data/settings", () => ({ useSettings: () => ({ timeZone: "Europe/Bucharest" }) }));
+vi.mock("../data/calendars", () => ({ useCalendars: () => ({ calendars: [], refresh: vi.fn() }) }));
 vi.mock("@base-ui/react/dialog", () => import("../components/ui/dialog-stub"));
 
 import { SettingsPage } from "./SettingsPage";
@@ -32,8 +33,8 @@ describe("SettingsPage", () => {
   const html = renderToStaticMarkup(createElement(SettingsPage));
   const headings = [...html.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((match) => match[1]);
 
-  it("draws the five cards in order", () => {
-    expect(headings).toEqual(["Account", "Time zone", "Appearance", "Phone notifications", "Calendar feed"]);
+  it("draws the six cards in order", () => {
+    expect(headings).toEqual(["Account", "Time zone", "Appearance", "Phone notifications", "Calendar feed", "Import"]);
   });
 
   it("holds the username, the password and the Ward link in the account card", () => {

@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 import { OPEN } from "./helpers";
 
-const ORDER = ["Account", "Time zone", "Appearance", "Phone notifications", "Calendar feed"];
+const ORDER = ["Account", "Time zone", "Appearance", "Phone notifications", "Calendar feed", "Import"];
 
 test("the avatar menu holds the username, Settings and Sign out, and Settings opens the page", async ({
   app: page,

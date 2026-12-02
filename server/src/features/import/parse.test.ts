@@ -341,7 +341,7 @@ describe("parseIcs repeats", () => {
         title: "Moved",
         start: "2026-12-09T17:00:00Z",
         reason: "no_series",
-        detail: "Its repeating event isn't in the file.",
+        detail: "The event it changes isn't in the file.",
       },
     ]);
     const dropped = parse(

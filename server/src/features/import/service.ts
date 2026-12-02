@@ -69,7 +69,7 @@ function plan(parsed: ParsedFile, existing: ReadonlySet<string>): Plan {
         event,
         sourceKey(event.uid, null),
         "repeat_dropped",
-        "Its repeat has no occurrence on its own rule, so only its start is imported.",
+        "Its repeat ends before it first happens, so only its start is imported.",
       ),
     );
   }
@@ -78,11 +78,10 @@ function plan(parsed: ParsedFile, existing: ReadonlySet<string>): Plan {
     if (event.recurrenceId === null) continue;
     if (existing.has(sourceKey(event.uid, event.recurrenceId))) result.alreadyImported++;
     else if (before.has(event.uid)) {
-      const why = "Its repeating event was imported before, and an import doesn't change what is already there.";
+      const why = "The event it changes was imported before, and an import doesn't change what is already there.";
       result.notes.push(planNote(event, null, "no_series", why));
     } else if (unrepeated.has(event.uid)) {
-      const why =
-        "Its repeating event is imported without its repeat, so this changed occurrence has no series to join.";
+      const why = "The event it changes is imported without its repeat, so this change has nowhere to go.";
       result.notes.push(planNote(event, null, "no_series", why));
     } else result.exceptions.push(event);
   }
