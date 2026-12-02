@@ -73,7 +73,7 @@ All settled. None of them is open.
 ## Owner steps
 
 - `node cli.ts almanac all` from the vps-deploy checkout, with brief 18 if it isn't deployed yet.
-- Then the check the research asks for. In Google Calendar on a computer, copy one calendar's secret address and link it in Almanac's Settings; its events show. Change an event's time in Google Calendar, wait a minute and press Sync now. If the change hasn't reached Almanac 15 minutes after the edit, the secret address is stale, and the API route in [wiki/google-calendar-sync.md](../../wiki/google-calendar-sync.md) ("If the API route is needed") replaces it. The end move asks this as a board question.
+- Then the check the research asks for. In Google Calendar on a computer, copy one calendar's secret address and link it in Almanac's Settings; its events show. If the link fails, note the message the card shows (no private address was tried while writing this, so its shape and any redirect are unproven). Change an event's time in Google Calendar, wait a minute and press Sync now. If the change hasn't reached Almanac 15 minutes after the edit, the secret address is stale, and the API route in [wiki/google-calendar-sync.md](../../wiki/google-calendar-sync.md) ("If the API route is needed") replaces it. The end move asks both as board questions: did the first link work, and did the edit arrive within 15 minutes.
 
 ## Owner decisions
 

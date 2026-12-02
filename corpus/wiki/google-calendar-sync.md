@@ -75,7 +75,8 @@ Freshness of route 2, as far as public sources go:
   links, the other direction.
 - The public holiday address answered `Cache-Control: no-cache, no-store, max-age=0, must-revalidate`, with no `ETag`
   and no `Last-Modified`, and every `DTSTAMP` equal to the response's time on both fetches. That file is built per
-  request. Whether a private address reads live data is untested.
+  request, and the two copies differed only in their `DTSTAMP` lines. Whether a private address reads live data is
+  untested.
 - With no `ETag`, every poll downloads the whole file. Google sends gzip (the 155 KB holiday file came as 15 KB).
   Almanac hashes the file without its `DTSTAMP` lines and parses only when the hash or the window's first day changed.
 
@@ -91,9 +92,9 @@ considered sensitive or restricted before your project has completed verificatio
 total, after the app presents the unverified app screen" that "applies over the entire lifetime of the project". The
 owner would click Google Auth Platform, Branding (app name, support email, contact), Audience (External, then Publish
 app), Clients (Create client, Web application, the redirect URI), then on each Connect get past the warning ("If the
-warning has an Advanced option, you can click it and proceed", AppSheet Help; the link's exact words aren't on a
-Google page read). Production tokens still stop when "The refresh token has not been used for six months" or past "a
-limit of 100 refresh tokens per Google Account per OAuth 2.0 client ID".
+warning screen has an Advanced option, you can click it and proceed with your sign in", AppSheet Help; the link's
+exact words aren't on a Google page read). Production tokens still stop when "The refresh token has not been used for
+six months" or past "a limit of 100 refresh tokens per Google Account per OAuth 2.0 client ID".
 
 Personal mode replaces all of that (Manage App Audience): "Personal mode apps do not require OAuth app verification,
 are not subject to the OAuth user cap or 7-day test user token expiration, and do not display the unverified app
@@ -140,11 +141,11 @@ single events carry an offset in `dateTime`, and the end is "The (exclusive) end
 **6. Where secrets live.** Route 2: the address sits plain in SQLite (the decision below). Route 3, if ever built:
 `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and a 32-byte key in the box's `.env`. In `vps-deploy`,
 `stacks/almanac.ts` declares each with `estate.secret("almanac", …)` in `service.environment` (as `stacks/satchel.ts`
-does its VAPID keys); `npm run setup -- --stack almanac` asks for missing values, can generate the key (the script's
-`GENERATED` list) and writes `secrets/almanac.env`; and `node cli.ts almanac server` writes the container's env file
-on the box, mode 0600. The refresh token is stored encrypted with that key (AES-256-GCM). The redirect URI is
-`<origin>/almanac-api/api/google/callback`, behind the session like every `/api/*` route. Nothing goes in the repo or
-the corpus.
+does its VAPID keys); `npm run setup -- --stack almanac` asks for missing values, can generate the key once an entry
+for it is added to the script's `GENERATED` list, and writes `secrets/almanac.env`; and `node cli.ts almanac server`
+writes the container's env file on the box, mode 0600. The refresh token is stored encrypted with that key
+(AES-256-GCM). The redirect URI is `<origin>/almanac-api/api/google/callback`, behind the session like every `/api/*`
+route. Nothing goes in the repo or the corpus.
 
 The address at rest: plain, with no key. The linked rows, which are that calendar's content, sit in the same database,
 so encrypting the address would hide only what changes after a theft. A key costs a new `vps-deploy` secret and a
