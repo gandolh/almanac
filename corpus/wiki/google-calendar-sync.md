@@ -16,7 +16,7 @@ settings and pastes it into Almanac's Settings. The server fetches it every 15 m
 the calendar's events from 12 months back to 24 months ahead, one row per occurrence (both numbers are Almanac's
 choice). It needs no Google Cloud project, no client secret, no consent screen, no refresh token and no change in
 `vps-deploy`. The one secret it holds is the address itself. Brief
-[18](../briefs/todo/18-the-server-keeps-a-read-only-copy-of-a-google-calendar.md) built the server side and brief
+[18](../briefs/done/18-the-server-keeps-a-read-only-copy-of-a-google-calendar.md) built the server side and brief
 [19](../briefs/todo/19-settings-links-a-google-calendar-and-the-views-show-it-read-only.md) the Settings card and the
 read-only display.
 

@@ -94,3 +94,40 @@ All settled. None of them is open.
 - Asked 2026-12-02 (owner): "We should have some import functionality that let's you import or sync your events with google accounts (google calendars). I don't know how to do it yet, but do your research."
 - Brief 17's calls, with their reasons in [wiki/google-calendar-sync.md](../../wiki/google-calendar-sync.md): the secret address over the Calendar API; a read-only linked calendar; one row per occurrence from 12 months back to 24 ahead; a 15-minute poll; Google's host only.
 - Controller's calls (owner may overrule): linked calendars left out of the feed, which changes the owner's "every calendar" of 2026-11-13; no reminders on linked events; the address stored plain, without a key.
+
+## Outcome (2026-12-02)
+
+Built with the deviations below. Commits 96947ba, 449181b, cf86b21, ccf7305, 66e3f7c, 35f3458. Ready for deploy with `node cli.ts almanac all`, together with brief 19 (server and shared change; migration 8 runs at start). The table and a linked calendar's rows are in [wiki/data-model.md](../../wiki/data-model.md), the routes and the tick in [wiki/architecture.md](../../wiki/architecture.md), what the user gets in [wiki/features.md](../../wiki/features.md), "Google calendars", and the feed's changed call in [wiki/decisions.md](../../wiki/decisions.md).
+
+- **Server** (`server/src/features/links/`). `store.ts` (the claims in `BEGIN IMMEDIATE`), `window.ts`, `rule.ts`, `ends.ts` and `expand.ts` (the expander, on brief 16's reader exported through `import/index.ts`), `address.ts` and `fetch.ts` (Google's host only, no redirect followed, 30 s, 20 MB after decompression), `hash.ts`, `write.ts`, `service.ts`, `tick.ts`, `routes.ts`. The guards are `events/read-only.ts`, called from `events/service.ts`, and one line in `import/service.ts`. `calendars/store.ts` sends `linked` and counts only unlinked calendars for the last-calendar rule. The feed's one filter is `feedEvents` in `feed/routes.ts`.
+- **Speed.** 10,000 occurrences expand in about 0.4 s. Writing them takes about 0.4 s the first time and about 0.06 s when nothing changed. A daily series from 1995 with no end gives its 1,096 rows in the window.
+- **Walk**, at ccf7305, before 35f3458 changed `calendar-name.ts`. A scratch server and account with `LINK_SYNC=off`, and 2 live fetches of the public Romanian holidays address:
+  - The link answered 201 in 0.6 s: "Holidays in Romania", 111 events, the address in no response.
+  - `GET /api/occurrences` gave 38 holidays in 2026, all-day, with no reminder.
+  - Sync now within a minute of linking answered 429. The `POST`'s own fetch is the last attempt.
+  - A minute later sync now answered 200. The events' count, ids and newest `updated_at` were unchanged.
+  - `POST`, `PATCH` and `DELETE` on its events answered 409. Deleting the last unlinked calendar answered 409.
+  - Search for "Christmas Day" listed each year: Google's holiday file gives every year its own `UID`, so these are one-offs, not a series.
+  - Deleting the calendar removed its 111 rows and the link.
+  - The address was in no log line.
+  - The brief's "sync now twice (the second is 429)" in the other order, 200 and then 429, is in `server/src/features/links/routes.test.ts:312`.
+- **Checks.** `npm run check` exit 0 at 35f3458: typecheck, lint, format, conventions and 1083 tests. `bash corpus/lint.sh` exit 0. The first run of the gate failed on lint, format and a reminder-timer test, and 35f3458 fixed all three.
+
+Deviations:
+
+- A change whose main event isn't in the file (a `RECURRENCE-ID` alone) shows as one row keyed by its own occurrence (`server/src/features/links/expand.ts:305`); the brief is silent on it.
+- rrule-temporal stops after 10,000 steps. An hourly series with no end has more than 10,000 occurrences in the window, so it is skipped as unreadable rather than refused as `too_many` (`server/src/features/links/expand.ts:296`). Series with fewer occurrences expand fully, however old they are.
+- A floating `UNTIL` on a zoned series is read in the series' zone, since rrule-temporal refuses it (`server/src/features/links/rule.ts:8`). `includeDtstart` is on, as RFC 5545 counts `DTSTART` (`rule.ts:38`).
+- Sync now's 429 counts from the last claim (`next_sync_at` minus 15 minutes, `server/src/features/links/store.ts:103`). The `POST`, the `PUT`, the tick and sync now all claim, so the first sync now within a minute of linking is 429. A success also clears `last_error_at` (`store.ts:84`).
+- The 422 bodies carry the code `validation`, brief 16's precedent (`server/src/features/links/errors.ts:4`). `ERROR_STATUS` is unchanged.
+- The links feature is registered after the features loop, beside the reminder timer, rather than through new `FeatureContext` fields (`server/src/app.ts:104`). The feed's and search's options gained `calendars` (`server/src/features/feed/routes.ts:22`, `server/src/features/search/routes.ts:24`).
+- The events store gained `listSourced` and `isLinked`, and `search` returns each row's source (`server/src/features/events/store.ts:14`). `events/service.ts` went from 473 to 477 lines, a rule-11 warning it already had.
+- The test app starts with `LINK_SYNC=off` unless a test asks for it (`server/src/testing/testApp.ts:55`). A test in `sync.test.ts` checks that the tick starts and stops with the app.
+- The calendar name unescapes `\\`, `\;`, `\,` and `\n` in one pass (`server/src/features/links/calendar-name.ts:11`).
+- Files outside the owned list: `server/src/features/feed/routes.test.ts` (the new option), `web/e2e/fixtures.ts` (`linked: false` in the stub, since the web parses calendars at run time), `server/src/testing/link-fixtures.ts` (hand-written in Google's shape), and `corpus/wiki/status.md`.
+
+Left:
+
+- No private Google address has been tried, since there is no account here.
+- Playwright wasn't run. The brief names none, and `web/e2e/fixtures.ts` changed.
+- The web parses calendars with a required `linked`, so this web against an older server fails. Deploy with `all`.
