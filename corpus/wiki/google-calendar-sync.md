@@ -16,7 +16,7 @@ settings and pastes it into Almanac's Settings. The server fetches it every 15 m
 the calendar's events from 12 months back to 24 months ahead, one row per occurrence (both numbers are Almanac's
 choice). It needs no Google Cloud project, no client secret, no consent screen, no refresh token and no change in
 `vps-deploy`. The one secret it holds is the address itself. Brief
-[18](../briefs/todo/18-the-server-keeps-a-read-only-copy-of-a-google-calendar.md) builds the server side and brief
+[18](../briefs/todo/18-the-server-keeps-a-read-only-copy-of-a-google-calendar.md) built the server side and brief
 [19](../briefs/todo/19-settings-links-a-google-calendar-and-the-views-show-it-read-only.md) the Settings card and the
 read-only display.
 
@@ -196,3 +196,9 @@ deleted ("inactive for six months are automatically deleted"); a running sync ke
   times, and that is what Almanac keeps.
 - Other providers' addresses (Outlook, iCloud): brief 18 accepts Google's host only. A wider list is a later brief.
 - The file import stays for a one-time copy into an editable calendar.
+
+## What the build learned
+
+Brief 18, 2026-12-02: the holidays address linked in 0.6 s with 111 events in the window, each year its own `UID` (so
+search lists every year), and a second sync wrote nothing. rrule-temporal refuses a floating `UNTIL` on a zoned series
+(the expander reads it in the series' zone) and stops past 10,000 steps (skipped as unreadable).

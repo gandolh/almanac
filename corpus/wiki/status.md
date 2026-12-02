@@ -60,7 +60,8 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   projects) and `scripts/contrast.mjs` came with it. Built, not deployed.
 - **Calendar feed** (2026-11-13). Brief 06: Calendar feed… in the account
   menu turns on one private, read-only `.ics` link per user that a phone's
-  calendar app subscribes to (every calendar, no alarms, the link shown once
+  calendar app subscribes to (every calendar but the linked ones since
+  2026-12-02, no alarms, the link shown once
   and kept as a hash, 30 fetches a minute per address). Built, not deployed;
   no phone has subscribed yet ([calendar-feed.md](calendar-feed.md)).
 - **Import** (2026-12-02). Brief 16: a Settings card imports an `.ics` file
@@ -69,8 +70,11 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   tried yet ([features.md](features.md), "Import").
 - **Google calendars** (2026-12-02). Brief 17's research
   ([google-calendar-sync.md](google-calendar-sync.md)): link a Google calendar
-  by its secret address, read-only, fetched every 15 minutes. Briefs 18 (the
-  server) and 19 (the Settings card, the read-only display) are filed, not built.
+  by its secret address, read-only, fetched every 15 minutes. Brief 18 built
+  the server half on 2026-12-02 (migration 8, the link routes, the tick,
+  linked calendars read-only and out of the feed), walked with the public
+  holidays address; not deployed, and no private address tried yet. Brief 19
+  (the Settings card, the read-only display) is filed, not built.
 - **Sibling repos** (2026-10-27). The stale app lists in `wzd_auth` and
   `shelfmark` that the deploy work left behind were fixed; both are pushed.
 
@@ -131,6 +135,9 @@ three lanes.
     `node cli.ts almanac all`. Then in Google Calendar, Settings, Import and
     export, Export, unzip, and import one of the `.ics` files from Settings,
     Import; import it again and check it says already imported.
+12. Linked calendars (brief 18) change the server and add a table (migration
+    8 runs at start): `node cli.ts almanac all`, best together with brief 19,
+    since nothing in the web app links a calendar before it.
 
 ## Open
 

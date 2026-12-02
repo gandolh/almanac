@@ -1,5 +1,5 @@
 ---
-summary: How Almanac is put together, built on 2026-10-16. Shelfmark's three workspaces (shared, server, web), what each owns, the API routes (the calendar feed's public link since 2026-11-13, the notification centre's and the .ics import's since 2026-12-02), the rate limits, request paths behind Caddy, dev and production ports (API 8809, Vite 5177, VPS 8797), time zones on both sides, where data lives, where the reminder timer runs, and secrets.
+summary: How Almanac is put together, built on 2026-10-16. Shelfmark's three workspaces (shared, server, web), what each owns, the API routes (the calendar feed's public link since 2026-11-13, the notification centre's, the .ics import's and the linked calendars' since 2026-12-02), the rate limits, request paths behind Caddy, dev and production ports (API 8809, Vite 5177, VPS 8797), time zones on both sides, where data lives, where the reminder timer and the link sync run, and secrets.
 updated: 2026-12-02
 ---
 
@@ -19,7 +19,7 @@ TypeScript strict, Vitest, ESLint:
   `server.ts` listens, `app.ts` builds, `config.ts` reads the environment,
   `plugins/` holds errors, the JSON body and sign-in, `features/<name>/` holds
   health, calendars, events, occurrences, search, settings, push,
-  reminders and feed (each with its store, the only module that runs SQL, apart from
+  reminders, feed, import and links (each with its store, the only module that runs SQL, apart from
   the vendored auth library), and `lib/` holds the pure helpers. Occurrence
   expansion is `server/src/features/events/expand.ts` with rrule-temporal
   ([recurrence.md](recurrence.md)). The `/api/*` routes declare their zod
@@ -46,6 +46,7 @@ TypeScript strict, Vitest, ESLint:
 | `GET`, `POST`, `DELETE /api/feed` | the calendar feed: on or off, a new link (shown once), off ([calendar-feed.md](calendar-feed.md)) |
 | `GET /api/feed/:token/almanac.ics` | the feed itself, `text/calendar`, answered from the token in the path with no session |
 | `POST /api/import/ics` | an `.ics` file's text into a calendar or a new one, `dryRun` to review; up to 5 MB (a 10 MB `bodyLimit` for the JSON around it) and 2000 events, else 413 or 422 naming the limit ([features.md](features.md), "Import") |
+| `GET`, `POST /api/links`, `PUT /api/links/:calendarId`, `POST /api/links/:calendarId/sync` | linked calendars: the list, link a Google address (the first sync runs inside the `POST`), a new address, sync now (429 within a minute of the last attempt) ([google-calendar-sync.md](google-calendar-sync.md)) |
 | `/auth/*` | the vendored Ward auth plugin: local login and Sign in with Ward |
 
 Every query is scoped to the signed-in user. Every route but `GET
@@ -107,8 +108,21 @@ the `notifications` table, and `buildApp` starts it whenever `REMINDER_TIMER`
 isn't `off`, push or no push. One process sends; a second on the same database
 sets `REMINDER_TIMER=off`. How it works: [notifications.md](notifications.md).
 
+## Linked calendars
+
+Since 2026-12-02 a second tick a minute (`server/src/features/links/tick.ts`)
+syncs linked calendars: one `BEGIN IMMEDIATE` transaction claims up to 3 due
+links by moving `next_sync_at` 15 minutes on, then each is fetched and written
+in turn. `buildApp` starts it after the reminder timer unless `LINK_SYNC` is
+`off`, which a second process on the same database sets. The fetcher asks
+`calendar.google.com` only, follows no redirect, and gives up after 30
+seconds or 20 MB; it is a `buildApp` option, so tests pass a stub and never
+reach the network.
+
 ## Secrets
 
 `.env` (gitignored) holds the seed user values, the `WARD_OIDC_*` values the
 Ward seed writes, and the `VAPID_*` push keys `npm run vapid-keys` writes.
-`.env.example` lists the keys with no values.
+`.env.example` lists the keys with no values. A linked calendar's Google
+address is a secret too; it lives in the database (`calendar_links.url`),
+never in a response after it is linked or in a log line.

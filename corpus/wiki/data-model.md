@@ -1,5 +1,5 @@
 ---
-summary: The SQLite schema as shipped on 2026-10-16, with the push subscriptions, reminder column and sent log added on 2026-10-27, the calendar feed's token hashes on 2026-11-13, the notification centre's rows on 2026-12-02 and an import's source on events the same day. Calendars, events (one-offs, series and exceptions in one table, timed as UTC ms or all-day as dates, the tzid that anchors repeats, exdates as JSON, reminder_minutes) and user settings; push_subscriptions; reminders_sent; feed_tokens; notifications and their caps; the CHECKs and indexes; the wire format for instants, dates and occurrence keys; why there is no CHECK on colour or reminder; and how every row is scoped to a user.
+summary: The SQLite schema as shipped on 2026-10-16, with the push subscriptions, reminder column and sent log added on 2026-10-27, the calendar feed's token hashes on 2026-11-13, the notification centre's rows on 2026-12-02, an import's source on events the same day and the linked calendars' table after it. Calendars, events (one-offs, series and exceptions in one table, timed as UTC ms or all-day as dates, the tzid that anchors repeats, exdates as JSON, reminder_minutes) and user settings; push_subscriptions; reminders_sent; feed_tokens; notifications and their caps; calendar_links and a linked calendar's rows; the CHECKs and indexes; the wire format for instants, dates and occurrence keys; why there is no CHECK on colour or reminder; and how every row is scoped to a user.
 updated: 2026-12-02
 ---
 
@@ -12,7 +12,9 @@ Migration 1 in `server/src/db/migrations.ts` (2026-10-16); migrations 2-4
 migration 6 (2026-12-02) adds `notifications` and a partial index on
 `events (user_id) WHERE reminder_minutes IS NOT NULL` for the reminder timer;
 migration 7 (2026-12-02) adds `events.source_uid` and
-`events.source_recurrence_id` for the `.ics` import.
+`events.source_recurrence_id` for the `.ics` import; migration 8 (2026-12-02)
+adds `calendar_links` for linked calendars
+([google-calendar-sync.md](google-calendar-sync.md)).
 The vendored Ward
 library keeps its own tables (`auth_users`, `auth_sessions`,
 `auth_ward_links`) and its own version table; `openDb` runs its migration
@@ -27,8 +29,10 @@ wins where this page and it disagree.
 `name` (1-60), `color` (a key of `CALENDAR_COLORS`, checked by zod only, so
 the palette can grow without rebuilding the table), `visible` 0/1,
 `position`, `created_at`, `updated_at` (ISO text). A user always has at
-least one: `GET /api/calendars` creates "Personal" in blue when there is
-none, and the last one can't be deleted (409 `conflict`).
+least one that isn't linked: `GET /api/calendars` creates "Personal" in blue
+when there is none, and the last one can't be deleted (409 `conflict`). A
+linked calendar doesn't count and deletes like any other; the API sends
+`linked` (a row in `calendar_links`) with each calendar.
 
 **`events`**: one table for every kind of event row.
 
@@ -100,6 +104,27 @@ prune) and `read_at` (epoch ms, NULL while unread). A user keeps the newest
 200 (`NOTIFICATIONS_KEPT_PER_USER`, trimmed on each insert, ties broken by
 the later id), and the timer drops rows older than 30 days. The API sends
 `createdAt` as an ISO instant and `read` as a boolean.
+
+**`calendar_links`**: one row per linked calendar
+([google-calendar-sync.md](google-calendar-sync.md)). `calendar_id` primary
+key → `calendars(id)` ON DELETE CASCADE, so deleting the calendar ends the
+link and takes its rows; `user_id` → `auth_users(id)` ON DELETE CASCADE;
+`url`, the Google address, plain (the controller's call of 2026-12-02) and
+unique per user, never sent by the API; `content_hash` (64 hex characters,
+the SHA-256 of the last file with its `DTSTAMP` lines left out, so a file
+that changed only those writes nothing); `window_from` (the first date of
+the window the rows were written for: 12 months back to 24 ahead of today in
+the display time zone); `next_sync_at` (epoch ms, indexed: claiming a link
+sets it 15 minutes on); `last_synced_at`, `last_error` (a link error code)
+and `last_error_at` (epoch ms); `created_at`.
+
+A linked calendar's events are `events` rows, one per occurrence in the
+window: `rrule` NULL, `reminder_minutes` NULL, `source_uid` the event's
+Google `UID` and `source_recurrence_id` the occurrence key of a series'
+occurrence (NULL for a one-off), so the unique source index holds one row
+per occurrence. A sync updates a row by that key only when a field differs,
+so an unchanged occurrence keeps its id; `tzid` is the event's own zone, the
+display time zone for an all-day one.
 
 ## Wire format
 

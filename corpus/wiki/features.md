@@ -1,5 +1,5 @@
 ---
-summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the notification centre (a bell in the band since 2026-12-02), the account menu and the Settings page (with the calendar feed since 2026-11-13 and an .ics import since 2026-12-02), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
+summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the notification centre (a bell in the band since 2026-12-02), the account menu and the Settings page (with the calendar feed since 2026-11-13 and an .ics import since 2026-12-02), Google calendars linked read-only (the server since 2026-12-02), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
 updated: 2026-12-02
 ---
 
@@ -145,10 +145,28 @@ into the same calendar skips every event it already holds, and a changed
 occurrence the file gained since is listed rather than added: nothing already
 there is updated or deleted.
 
+## Google calendars
+
+Since 2026-12-02 ([decisions.md](decisions.md), "Google calendars linked by
+their secret address"; the why in
+[google-calendar-sync.md](google-calendar-sync.md)). A Google calendar is
+linked by its secret address, or a public calendar's address on
+`calendar.google.com`: Almanac makes a calendar named after it (its
+`X-WR-CALNAME`, else "Google Calendar") and copies its events, one row per
+occurrence from 12 months back to 24 ahead, every 15 minutes and on Sync now,
+at most once a minute. The calendar is read-only: adding, changing, moving or
+deleting its events, and importing into it, answer "This calendar shows a
+Google calendar. Change its events in Google Calendar." It renames, recolours,
+hides and deletes like any other, and deleting it ends the link. Its events
+have no reminders and stay out of the calendar feed, and search shows a
+repeating one once. Up to 10 links per user and 10,000 events per calendar.
+The server half is built; the Settings card that links one and the read-only
+display are brief 19's.
+
 ## Left out of v1
 
-Import of any kind (a one-time `.ics` import came on 2026-12-02, above; there is
-still no sync), reminders (the first follow-up, built after v1 on
+Import of any kind (a one-time `.ics` import came on 2026-12-02, above, and a
+read-only copy of a Google calendar the same day, "Google calendars"), reminders (the first follow-up, built after v1 on
 2026-10-27, [notifications.md](notifications.md)), sharing, guests and
 invitations, attachments, per-event time zones, a custom repeat editor, dark
 mode, offline use.

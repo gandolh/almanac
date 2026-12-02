@@ -1,5 +1,5 @@
 ---
-summary: How Almanac's calendar feed works, built 2026-11-13. One private read-only .ics link per user that a phone's calendar app subscribes to; how rows become VEVENTs (UTC one-offs, series in their zone with RRULE, EXDATE and RECURRENCE-ID, dates for all-day, a VTIMEZONE from the runtime's zone data, no VALARM); the token (256 bits, kept as its SHA-256, shown once); the routes, the 404, the rate limit, the cache headers and the log redaction; the Settings card; subscribing on Android; the known edges.
+summary: How Almanac's calendar feed works, built 2026-11-13. One private read-only .ics link per user that a phone's calendar app subscribes to; how rows become VEVENTs (UTC one-offs, series in their zone with RRULE, EXDATE and RECURRENCE-ID, dates for all-day, a VTIMEZONE from the runtime's zone data, no VALARM; linked calendars left out since 2026-12-02); the token (256 bits, kept as its SHA-256, shown once); the routes, the 404, the rate limit, the cache headers and the log redaction; the Settings card; subscribing on Android; the known edges.
 updated: 2026-12-02
 ---
 
@@ -11,8 +11,9 @@ in [glossary.md](glossary.md). The code wins where this page and it disagree.
 
 ## What it holds
 
-Every row the user has, in every calendar, hidden ones included, written as
-stored. The calendar app expands the rules; the server expands nothing.
+Every row the user has, in every calendar but the linked ones, hidden ones
+included, written as stored. The calendar app expands the rules; the server
+expands nothing.
 
 | Row | In the feed |
 |---|---|
@@ -29,6 +30,10 @@ stored. The calendar app expands the rules; the server expands nothing.
   its file's `UID` in `source_uid` ([data-model.md](data-model.md)), but the
   feed doesn't write it back: it keeps its own `UID`s, so a calendar app that
   holds both the original calendar and this feed shows an imported event twice.
+- A linked calendar's rows are left out (since 2026-12-02,
+  [decisions.md](decisions.md)): the phone already has the Google account, and
+  the feed would show those events twice. The one filter is `feedEvents` in
+  `server/src/features/feed/routes.ts`.
 - `DTSTAMP`, `CREATED` and `LAST-MODIFIED` come from the row, so the same rows
   give the same bytes and the same `ETag`.
 - Title, location and notes are TEXT values: `\`, `;` and `,` escaped, every

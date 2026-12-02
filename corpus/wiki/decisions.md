@@ -1,5 +1,5 @@
 ---
-summary: Locked calls for Almanac, each with date, rejected alternatives and reason. React + Fastify + SQLite on Shelfmark's layout; FullCalendar v7 for day, week and month with a year view of our own; several users, each with a private calendar and no sign-up; named calendars; common repeats with three edit scopes, expanded on the server; import by .ics file into one calendar, once (2026-12-02, was no import); Google calendars linked read-only by their secret address (2026-12-02); a read-only calendar feed out, with the secret in its URL and no alarms (2026-11-13); one reminder per event by Web Push (since 2026-10-27, none in v1); one display time zone per user, Bucharest by default; phone browser without offline; Google Calendar's layout, with a Light / Dark / System switch, light on a first visit; Base UI, the house style, the server's code structure and the deploy on the VPS are on decisions-conventions.md.
+summary: Locked calls for Almanac, each with date, rejected alternatives and reason. React + Fastify + SQLite on Shelfmark's layout; FullCalendar v7 for day, week and month with a year view of our own; several users, each with a private calendar and no sign-up; named calendars; common repeats with three edit scopes, expanded on the server; import by .ics file into one calendar, once (2026-12-02, was no import); Google calendars linked read-only by their secret address (2026-12-02); a read-only calendar feed out, with the secret in its URL and no alarms (2026-11-13; linked calendars left out since 2026-12-02); one reminder per event by Web Push (since 2026-10-27, none in v1); one display time zone per user, Bucharest by default; phone browser without offline; Google Calendar's layout, with a Light / Dark / System switch, light on a first visit; Base UI, the house style, the server's code structure and the deploy on the VPS are on decisions-conventions.md.
 updated: 2026-12-02
 ---
 
@@ -105,16 +105,14 @@ refresh token and a deploy change; the fallback, in Personal mode, if the addres
 which the next sync would overwrite or double; two-way sync. Why: [google-calendar-sync.md](google-calendar-sync.md);
 built by briefs 18 and 19.
 
-## A calendar feed out: read-only, every calendar, no alarms, the secret in the URL
-_2026-11-13_, the owner's answer to the backlog grill ("go with recommended";
-the questions are in the todo the brief came from). Each user can turn on one
-private `.ics` link that a phone's calendar app (ICSx⁵ on Android) subscribes
-to. It holds every event of every one of the user's calendars, the hidden ones
-too, as stored: a series as its `RRULE` in its own zone, deleted occurrences as
-`EXDATE`, exceptions as `RECURRENCE-ID`s. It writes no `VALARM`: the reminder
-stays Web Push's, so a phone never alerts twice. Edits happen in Almanac and
-reach the phone at the app's next refresh. This sends events out; it didn't
-reopen import (that came by file on 2026-12-02, the entry above).
+## A calendar feed out: read-only, every calendar but the linked ones, no alarms, the secret in the URL
+_2026-11-13_, the owner's answer to the backlog grill ("go with recommended"; the questions are in the todo the brief
+came from). Each user can turn on one private `.ics` link that a phone's calendar app (ICSx⁵ on Android) subscribes
+to. It holds every event of every one of the user's calendars but the linked ones, the hidden ones too, as stored: a
+series as its `RRULE` in its own zone, deleted occurrences as `EXDATE`, exceptions as `RECURRENCE-ID`s. It writes no
+`VALARM`: the reminder stays Web Push's, so a phone never alerts twice. Edits happen in Almanac and reach the phone at
+the app's next refresh. This sends events out; it didn't reopen import (that came by file on 2026-12-02,
+"Import by file" above).
 
 The secret is in the URL because a calendar app can't do Almanac's cookie
 sign-in and Google Calendar's "From URL" can't send a password; Google's own
@@ -135,6 +133,10 @@ show the link again at the cost of every link in a database copy;
 ical-generator, which needs another package for `VTIMEZONE` and whose folding
 would need checking anyway (the writer is Almanac's own, in
 `server/src/features/feed/`). How it works: [calendar-feed.md](calendar-feed.md).
+
+_Was, 2026-11-13 to 2026-12-02_: "every calendar" in the heading, and "every event of every one of the user's
+calendars, the hidden ones too". Changed by the controller's call in brief 18 (the owner may overrule it): the phone
+already has the Google account, so the feed would show a linked calendar's events twice.
 
 ## Reminders by Web Push, one per event
 _2026-10-16_, v1: no reminders, to keep v1 small; Web Push (Satchel's code)
