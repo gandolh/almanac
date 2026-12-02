@@ -129,16 +129,64 @@ export interface StubOptions {
   calendarsFail?: boolean;
   empty?: boolean;
   slow?: boolean;
+  notifications?: boolean;
 }
+
+export const NOTIFICATIONS = [
+  {
+    id: 3,
+    kind: "reminder",
+    title: "Team standup, 09:30",
+    body: "",
+    url: "/almanac/day/2026/11/11",
+    createdAt: "2026-11-11T07:15:00.000Z",
+    read: false,
+  },
+  {
+    id: 2,
+    kind: "reminder",
+    title: "Dentist, 08:30",
+    body: "Str. Mare 4",
+    url: "/almanac/day/2026/11/10",
+    createdAt: "2026-11-10T06:20:00.000Z",
+    read: true,
+  },
+  {
+    id: 1,
+    kind: "reminder",
+    title: "Planning, 14:00",
+    body: "Room 2",
+    url: "/almanac/day/2026/11/9",
+    createdAt: "2026-11-09T11:45:00.000Z",
+    read: true,
+  },
+] as const;
 
 export const FEED_TOKENS = ["A", "B", "C", "D"].map((letter) => letter.repeat(43));
 
 export async function stubApi(page: Page, options: StubOptions = {}): Promise<void> {
   const feed = { on: false, made: 0 };
+  let notifications: { id: number; read: boolean }[] = options.notifications
+    ? NOTIFICATIONS.map((each) => ({ ...each }))
+    : [];
   await page.route(API, async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/almanac-api/, "");
+    if (path.startsWith("/api/notifications")) {
+      const method = request.method();
+      if (method === "GET") {
+        return json(route, { items: notifications, unread: notifications.filter((each) => !each.read).length });
+      }
+      if (method === "POST") {
+        const body = request.postDataJSON() as { ids?: number[]; all?: true };
+        notifications = notifications.map((each) =>
+          body.all === true || body.ids?.includes(each.id) ? { ...each, read: true } : each,
+        );
+      } else if (path === "/api/notifications") notifications = [];
+      else notifications = notifications.filter((each) => `/api/notifications/${each.id}` !== path);
+      return route.fulfill({ status: 204 });
+    }
     if (path === "/api/feed") {
       if (request.method() === "POST") {
         const token = FEED_TOKENS[feed.made % FEED_TOKENS.length] ?? "";

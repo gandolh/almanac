@@ -3,6 +3,7 @@ import type { Temporal } from "temporal-polyfill";
 import { CalendarPageIcon, ChevronLeftIcon, ChevronRightIcon, MenuIcon } from "../components/icons";
 import { Link } from "../components/Link";
 import { formatDayLong, type View } from "../dates";
+import { NotificationBell } from "../notifications/NotificationBell";
 import { HOME } from "../router";
 import { SearchBox } from "../search/SearchBox";
 import { AccountMenu } from "./AccountMenu";
@@ -130,6 +131,7 @@ export function TopBar(props: TopBarProps) {
             </button>
           )}
           {layout === "wide" && !page && <ViewSwitcher view={view} date={date} />}
+          <NotificationBell />
           <AccountMenu />
         </div>
       </header>
