@@ -223,14 +223,25 @@ export function AppShell() {
       </div>
       <div className="flex min-h-0 flex-1">
         {wide && place.kind !== "settings" && (
-          <aside
-            id="sidebar"
-            className="w-[calc(var(--width-sidebar)+28px)] flex-none overflow-y-auto overscroll-contain pt-4 pb-7 pl-7"
-            aria-label="Calendars"
-            hidden={!columnOpen}
+          <div
+            className={cn(
+              "flex-none overflow-hidden motion-safe:transition-[width,visibility] motion-safe:duration-220 motion-safe:ease-out",
+              columnOpen ? "w-[calc(var(--width-sidebar)+28px)]" : "invisible w-3",
+            )}
+            inert={!columnOpen}
           >
-            {sidebar}
-          </aside>
+            <aside
+              id="sidebar"
+              className={cn(
+                "h-full w-[calc(var(--width-sidebar)+28px)] overflow-y-auto overscroll-contain pt-4 pb-7 pl-7",
+                "motion-safe:transition-opacity motion-safe:duration-(--duration-fast) motion-safe:ease-out",
+                columnOpen ? "motion-safe:delay-100" : "opacity-0",
+              )}
+              aria-label="Calendars"
+            >
+              {sidebar}
+            </aside>
+          </div>
         )}
         <main
           ref={mainRef}
@@ -239,7 +250,6 @@ export function AppShell() {
             "flex min-w-0 flex-1 flex-col overflow-auto focus:outline-none",
             desktop ? "p-4" : "p-2",
             wide && "pt-3 pr-7 pb-1",
-            wide && !columnOpen && "pl-7",
             agenda && "p-0",
           )}
           tabIndex={-1}
