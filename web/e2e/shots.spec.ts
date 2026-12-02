@@ -129,6 +129,14 @@ const SHOTS: Shot[] = [
       await page.getByRole("dialog", { name: "Time zone" }).waitFor();
     },
   },
+  { name: "notifications-bell", path: "week/2026/11/11", options: { notifications: true } },
+  {
+    name: "notifications-panel",
+    path: "week/2026/11/11",
+    options: { notifications: true },
+    steps: async (page) => openNotifications(page),
+  },
+  { name: "notifications-empty", path: "week/2026/11/11", steps: async (page) => openNotifications(page) },
   {
     name: "drawer",
     path: "week/2026/11/11",
@@ -147,6 +155,11 @@ const SHOTS: Shot[] = [
     },
   },
 ];
+
+async function openNotifications(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /^Notifications/ }).click();
+  await page.getByRole("dialog", { name: "Notifications" }).waitFor();
+}
 
 async function optionsOfWork(page: Page): Promise<void> {
   await page.getByRole("checkbox", { name: "Work" }).focus();
