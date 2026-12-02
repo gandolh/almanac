@@ -6,7 +6,10 @@ import { ImportLimitError } from "./limits.js";
 import { NO_TITLE, parseIcs } from "./parse.js";
 
 const ZONE = "Europe/Bucharest";
-const parse = (text: string) => parseIcs(text, { timeZone: ZONE });
+function parse(text: string) {
+  const { events, notes } = parseIcs(text, { timeZone: ZONE });
+  return { events: events.map(({ index: _index, ...event }) => event), notes: notes.map((each) => each.note) };
+}
 
 function only(text: string) {
   const { events, notes } = parse(text);

@@ -191,6 +191,49 @@ describe("update", () => {
   });
 });
 
+describe("an import's source", () => {
+  it("is kept on a row and an exception and listed per calendar", () => {
+    const series = store.create(ana, {
+      ...timed("2026-10-16T07:00:00Z", "2026-10-16T08:00:00Z"),
+      tzid: ZONE,
+      rrule: "FREQ=DAILY",
+      source: { uid: "s@file", recurrenceId: null },
+    });
+    store.insertException(
+      ana,
+      series.id,
+      "2026-10-17T07:00:00Z",
+      timed("2026-10-17T09:00:00Z", "2026-10-17T10:00:00Z"),
+      {
+        uid: "s@file",
+        recurrenceId: "2026-10-17T07:00:00Z",
+      },
+    );
+    store.create(ana, { ...timed("2026-10-18T07:00:00Z", "2026-10-18T08:00:00Z"), tzid: ZONE });
+    expect(store.listSources(ana, work)).toEqual([
+      { uid: "s@file", recurrenceId: null },
+      { uid: "s@file", recurrenceId: "2026-10-17T07:00:00Z" },
+    ]);
+    expect(store.listSources(ion, work)).toEqual([]);
+  });
+
+  it("is forgotten when the row moves to another calendar, so the copies never collide", () => {
+    const home = createCalendarStore(db, clock).create(ana, { name: "Home" }).id;
+    const source = { uid: "walk@file", recurrenceId: null };
+    const here = store.create(ana, { ...timed("2026-10-16T07:00:00Z", "2026-10-16T08:00:00Z"), tzid: ZONE, source });
+    store.create(ana, {
+      ...timed("2026-10-16T07:00:00Z", "2026-10-16T08:00:00Z", { calendarId: home }),
+      tzid: ZONE,
+      source,
+    });
+    store.update(ana, here.id, { title: "Walk" });
+    expect(store.listSources(ana, work)).toEqual([source]);
+    store.update(ana, here.id, { calendarId: home });
+    expect(store.listSources(ana, work)).toEqual([]);
+    expect(store.listSources(ana, home)).toEqual([source]);
+  });
+});
+
 describe("search text", () => {
   it("is set on create and every update, folded", () => {
     const event = store.create(ana, {

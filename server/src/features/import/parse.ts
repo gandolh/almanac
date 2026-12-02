@@ -1,13 +1,9 @@
-import { createHash } from "node:crypto";
 import {
   EVENT_LOCATION_MAX,
   EVENT_NOTES_MAX,
   EVENT_TITLE_MAX,
   IMPORT_MAX_EVENTS,
-  addDays,
   eventInputSchema,
-  formatInstant,
-  remindersFor,
   type ImportNote,
   type ImportReason,
   type Repeat,
@@ -20,29 +16,20 @@ import {
   property,
   rawSummary,
   splitEvents,
-  subcomponents,
   textOf,
   valuesOf,
   type EventBlock,
   type JComponent,
   type JProperty,
 } from "./blocks.js";
+import { clip, endOf, keyOf, messageOf, reminderOf, uidOf } from "./fields.js";
 import { tooManyEvents } from "./limits.js";
 import { presetOf } from "./repeat.js";
-import {
-  addSpan,
-  occurrenceKeyOf,
-  readSpan,
-  readStamp,
-  spanSeconds,
-  wallOf,
-  type SeriesClock,
-  type Stamp,
-} from "./values.js";
+import { occurrenceKeyOf, readStamp, wallOf, type SeriesClock, type Stamp } from "./values.js";
 
 export const NO_TITLE = "(No title)";
 
-export interface ImportedContent {
+interface ImportedContent {
   title: string;
   location: string;
   notes: string;
@@ -53,6 +40,7 @@ export interface ImportedContent {
 }
 
 export interface ImportedEvent {
+  index: number;
   uid: string;
   recurrenceId: string | null;
   content: ImportedContent;
@@ -61,19 +49,22 @@ export interface ImportedEvent {
   exdates: string[];
 }
 
+export interface FileNote {
+  index: number;
+  key: string | null;
+  note: ImportNote;
+}
+
 export interface ParsedFile {
   events: ImportedEvent[];
-  notes: ImportNote[];
+  notes: FileNote[];
 }
 
 export interface ParseOptions {
   timeZone: string;
 }
 
-interface Noted {
-  index: number;
-  note: ImportNote;
-}
+type Noted = FileNote;
 
 interface Read {
   index: number;
@@ -91,76 +82,15 @@ interface Read {
 const ANY_CALENDAR_ID = 1;
 
 function noted(index: number, title: string, start: string | null, reason: ImportReason, detail: string): Noted {
-  return { index, note: { title, start, reason, detail } };
+  return { index, key: null, note: { title, start, reason, detail } };
 }
 
-function messageOf(error: unknown): string {
-  const text = error instanceof Error ? error.message : String(error);
-  return text.length > 120 ? `${text.slice(0, 119)}…` : text;
+export function sourceKey(uid: string, recurrenceId: string | null): string {
+  return `${uid}\n${recurrenceId ?? ""}`;
 }
 
-function clip(value: string, max: number): { text: string; cut: boolean } {
-  const trimmed = value.trim();
-  if (trimmed.length <= max) return { text: trimmed, cut: false };
-  let cut = trimmed.slice(0, max);
-  if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
-  return { text: cut.trimEnd(), cut: true };
-}
-
-function keyOf(stamp: Stamp): string {
-  return stamp.allDay ? stamp.date : formatInstant(stamp.ms);
-}
-
-type End = { end: string; unknown: string | null } | { problem: string };
-
-function endOf(component: JComponent, start: Stamp, displayZone: string): End {
-  const endProp = property(component, "dtend");
-  const spanProp = property(component, "duration");
-  if (endProp) {
-    const end = readStamp(endProp, displayZone);
-    if (end === undefined) return { problem: "Its end can't be read." };
-    if (end.allDay !== start.allDay)
-      return { problem: "Its start and its end are of different kinds, a date and a time." };
-    if (end.allDay && start.allDay) {
-      if (end.date < start.date) return { problem: "It ends before it starts." };
-      return { end: end.date === start.date ? addDays(start.date, 1) : end.date, unknown: null };
-    }
-    if (!end.allDay && !start.allDay) {
-      if (end.ms < start.ms) return { problem: "It ends before it starts." };
-      if (end.ms === start.ms) return { problem: "It ends when it starts, and an event needs a length." };
-      return { end: formatInstant(end.ms), unknown: end.unknown };
-    }
-  }
-  if (spanProp) {
-    const span = readSpan(valuesOf(spanProp)[0]);
-    if (span === undefined || span.negative) return { problem: "Its length can't be read." };
-    if (start.allDay) return { end: addDays(start.date, Math.max(1, span.weeks * 7 + span.days)), unknown: null };
-    const ms = addSpan(start.ms, start.zone, span);
-    if (ms <= start.ms) return { problem: "It ends when it starts, and an event needs a length." };
-    return { end: formatInstant(ms), unknown: null };
-  }
-  if (start.allDay) return { end: addDays(start.date, 1), unknown: null };
-  return { problem: "It has no end." };
-}
-
-function reminderOf(component: JComponent, allDay: boolean): number | null {
-  for (const alarm of subcomponents(component, "valarm")) {
-    const trigger = property(alarm, "trigger");
-    if (trigger === undefined || trigger[2] !== "duration") continue;
-    if ((paramOf(trigger, "related") ?? "START").toUpperCase() !== "START") return null;
-    const span = readSpan(valuesOf(trigger)[0]);
-    if (span === undefined) return null;
-    const before = 0 - spanSeconds(span);
-    if (before % 60 !== 0) return null;
-    return remindersFor(allDay).includes(before / 60) ? before / 60 : null;
-  }
-  return null;
-}
-
-function uidOf(component: JComponent, block: EventBlock): string {
-  const uid = textOf(component, "uid").trim();
-  if (uid !== "") return uid;
-  return `sha256:${createHash("sha256").update(block.lines.join("\n")).digest("hex")}`;
+function about(key: string, notes: readonly Noted[]): Noted[] {
+  return notes.map((each) => ({ ...each, key }));
 }
 
 function clippedNote(index: number, title: string, start: string, cuts: [string, number][]): Noted {
@@ -317,7 +247,7 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
       notes.push(noted(item.index, item.content.title, item.content.start, "malformed", result.problem));
       continue;
     }
-    notes.push(...dropped, ...item.changes);
+    notes.push(...about(sourceKey(item.uid, null), [...dropped, ...item.changes]));
     const exdates = new Set<string>();
     if (repeat !== null) {
       for (const prop of item.exdates) {
@@ -328,6 +258,7 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
       }
     }
     const event: ImportedEvent = {
+      index: item.index,
       uid: item.uid,
       recurrenceId: null,
       content: result.content,
@@ -383,8 +314,9 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
       continue;
     }
     seen.add(`${item.uid}\n${key}`);
-    notes.push(...item.changes);
+    notes.push(...about(sourceKey(item.uid, key), item.changes));
     events.push({
+      index: item.index,
       uid: item.uid,
       recurrenceId: key,
       content: result.content,
@@ -396,5 +328,5 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
   for (const { event, keys } of series.values()) event.exdates = [...keys].sort();
 
   notes.sort((a, b) => a.index - b.index);
-  return { events, notes: notes.map((each) => each.note) };
+  return { events, notes };
 }

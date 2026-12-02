@@ -44,7 +44,7 @@ export type Calendar = z.infer<typeof calendarSchema>;
 export const calendarListSchema = z.object({ calendars: z.array(calendarSchema) });
 export type CalendarList = z.infer<typeof calendarListSchema>;
 
-const calendarNameSchema = z
+export const calendarNameSchema = z
   .string({ error: "a calendar needs a name" })
   .trim()
   .min(1, { message: "a calendar needs a name" })

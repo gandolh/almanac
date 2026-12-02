@@ -13,6 +13,7 @@ export interface EventStore {
   listExceptions(userId: string, seriesId: number): EventRecord[];
   search(userId: string, query: string): EventRecord[];
   listAll(userId: string): EventRecord[];
+  listSources(userId: string, calendarId: number): EventSource[];
 
   setExdates(userId: string, id: number, exdates: readonly string[]): EventRecord | undefined;
   setRrule(userId: string, id: number, rrule: string | null, tzid?: string): EventRecord | undefined;
@@ -21,6 +22,7 @@ export interface EventStore {
     seriesId: number,
     originalStart: string,
     content: EventContent,
+    source?: EventSource,
   ): EventRecord | undefined;
   moveException(userId: string, id: number, seriesId: number, originalStart: string): EventRecord | undefined;
   releaseCalendar(userId: string, calendarId: number): number[];
@@ -37,9 +39,15 @@ export interface EventContent {
   reminderMinutes: number | null;
 }
 
+export interface EventSource {
+  uid: string;
+  recurrenceId: string | null;
+}
+
 export interface NewEvent extends EventContent {
   tzid: string;
   rrule?: string | null;
+  source?: EventSource;
 }
 
 export interface EventRecord extends EventContent {
@@ -135,13 +143,17 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
 
   const insertRow = db.prepare<[Record<string, unknown>]>(`
     INSERT INTO events (user_id, calendar_id, title, location, notes, all_day, start_at, end_at, start_date, end_date,
-                        reminder_minutes, tzid, rrule, series_id, original_start, search_text, created_at, updated_at)
+                        reminder_minutes, tzid, rrule, series_id, original_start, search_text, source_uid,
+                        source_recurrence_id, created_at, updated_at)
     VALUES (@userId, @calendarId, @title, @location, @notes, @allDay, @startAt, @endAt, @startDate, @endDate,
-            @reminderMinutes, @tzid, @rrule, @seriesId, @originalStart, @searchText, @at, @at)`);
+            @reminderMinutes, @tzid, @rrule, @seriesId, @originalStart, @searchText, @sourceUid,
+            @sourceRecurrenceId, @at, @at)`);
   const updateRow = db.prepare<[Record<string, unknown>]>(`
     UPDATE events SET calendar_id = @calendarId, title = @title, location = @location, notes = @notes,
                       all_day = @allDay, start_at = @startAt, end_at = @endAt, start_date = @startDate,
                       end_date = @endDate, reminder_minutes = @reminderMinutes, search_text = @searchText,
+                      source_uid = CASE WHEN calendar_id = @calendarId THEN source_uid END,
+                      source_recurrence_id = CASE WHEN calendar_id = @calendarId THEN source_recurrence_id END,
                       updated_at = @updatedAt
     WHERE user_id = @userId AND id = @id`);
   const deleteRow = db.prepare<[string, number]>("DELETE FROM events WHERE user_id = ? AND id = ?");
@@ -180,6 +192,9 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     `${SELECT} WHERE user_id = ? AND series_id = ? ORDER BY original_start`,
   );
   const allRows = db.prepare<[string], EventRow>(`${SELECT} WHERE user_id = ? ORDER BY id`);
+  const sourceRows = db.prepare<[string, number], EventSource>(`
+    SELECT source_uid AS uid, source_recurrence_id AS recurrenceId FROM events
+    WHERE user_id = ? AND calendar_id = ? AND source_uid IS NOT NULL`);
   const searchRows = db.prepare<[string, string], EventRow>(
     `${SELECT} WHERE user_id = ? AND instr(search_text, ?) > 0 ORDER BY id`,
   );
@@ -199,14 +214,31 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     if (!ownsCalendar.get(userId, calendarId)) throw new ApiError("not_found", "There is no such calendar.");
   }
 
-  function insert(userId: string, content: EventContent, extra: Record<string, unknown>): EventRecord {
+  function insert(
+    userId: string,
+    content: EventContent,
+    extra: Record<string, unknown>,
+    source: EventSource | undefined,
+  ): EventRecord {
     checkCalendar(userId, content.calendarId);
-    const params = { ...contentParams(content), userId, at: now().toISOString(), ...extra };
+    const params = {
+      ...contentParams(content),
+      userId,
+      at: now().toISOString(),
+      sourceUid: source?.uid ?? null,
+      sourceRecurrenceId: source?.recurrenceId ?? null,
+      ...extra,
+    };
     return reread(userId, Number(insertRow.run(params).lastInsertRowid));
   }
 
   const create = db.transaction((userId: string, event: NewEvent): EventRecord =>
-    insert(userId, event, { tzid: event.tzid, rrule: event.rrule ?? null, seriesId: null, originalStart: null }),
+    insert(
+      userId,
+      event,
+      { tzid: event.tzid, rrule: event.rrule ?? null, seriesId: null, originalStart: null },
+      event.source,
+    ),
   );
 
   const update = db.transaction(
@@ -225,10 +257,16 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
   );
 
   const insertException = db.transaction(
-    (userId: string, seriesId: number, originalStart: string, content: EventContent): EventRecord | undefined => {
+    (
+      userId: string,
+      seriesId: number,
+      originalStart: string,
+      content: EventContent,
+      source?: EventSource,
+    ): EventRecord | undefined => {
       const series = get(userId, seriesId);
       if (!series || series.rrule === null) return undefined;
-      return insert(userId, content, { tzid: series.tzid, rrule: null, seriesId, originalStart });
+      return insert(userId, content, { tzid: series.tzid, rrule: null, seriesId, originalStart }, source);
     },
   );
 
@@ -283,10 +321,11 @@ export function createEventStore(db: Db, now: () => Date = () => new Date()): Ev
     listExceptions: (userId, seriesId) => exceptionsOf.all(userId, seriesId).map(toRecord),
     search,
     listAll: (userId) => allRows.all(userId).map(toRecord),
+    listSources: (userId, calendarId) => sourceRows.all(userId, calendarId),
     setExdates,
     setRrule,
-    insertException: (userId, seriesId, originalStart, content) =>
-      insertException(userId, seriesId, originalStart, content),
+    insertException: (userId, seriesId, originalStart, content, source) =>
+      insertException(userId, seriesId, originalStart, content, source),
     moveException: (userId, id, seriesId, originalStart) => moveException(userId, id, seriesId, originalStart),
     releaseCalendar: (userId, calendarId) => releaseCalendar(userId, calendarId),
   };

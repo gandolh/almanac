@@ -2,7 +2,7 @@ import { formatInstant, isIanaZone } from "@almanac/shared";
 import { Temporal } from "temporal-polyfill";
 import { paramOf, valuesOf, type JProperty } from "./blocks.js";
 
-export interface Zone {
+interface Zone {
   zone: string;
   unknown: string | null;
 }
@@ -26,7 +26,7 @@ const DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(Z?)$/;
 const DATE_AS_TIME = /^(\d{4})-(\d{2})-(\d{2})T::$/;
 const DURATION = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/;
 
-export function zoneOf(tzid: string | undefined, displayZone: string): Zone {
+function zoneOf(tzid: string | undefined, displayZone: string): Zone {
   if (tzid === undefined) return { zone: displayZone, unknown: null };
   const name = tzid.trim();
   if (isIanaZone(name)) return { zone: name, unknown: null };

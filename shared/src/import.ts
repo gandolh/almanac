@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { calendarNameSchema } from "./calendar.js";
 
 export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 export const IMPORT_MAX_EVENTS = 2000;
@@ -20,3 +21,36 @@ export const importNoteSchema = z.object({
   detail: z.string(),
 });
 export type ImportNote = z.infer<typeof importNoteSchema>;
+
+const calendarIdSchema = z
+  .number({ error: "must be a calendar id" })
+  .int()
+  .positive({ message: "must be a calendar id" });
+
+export const importRequestSchema = z
+  .strictObject({
+    calendarId: calendarIdSchema.optional(),
+    newCalendarName: calendarNameSchema.optional(),
+    ics: z.string({ error: "must be the file's text" }),
+    dryRun: z.boolean({ error: "must be true to review, or false to import" }),
+  })
+  .superRefine((value, ctx) => {
+    if ((value.calendarId === undefined) === (value.newCalendarName === undefined)) {
+      ctx.addIssue({ code: "custom", path: ["calendarId"], message: "give either a calendarId or a newCalendarName" });
+    }
+  });
+export type ImportRequest = z.infer<typeof importRequestSchema>;
+
+export const importResultSchema = z.object({
+  dryRun: z.boolean(),
+  calendar: z.object({ id: z.number().int().positive().nullable(), name: z.string() }),
+  events: z.object({
+    oneOffs: z.number().int().min(0),
+    series: z.number().int().min(0),
+    exceptions: z.number().int().min(0),
+  }),
+  alreadyImported: z.number().int().min(0),
+  skipped: z.number().int().min(0),
+  notes: z.array(importNoteSchema),
+});
+export type ImportResult = z.infer<typeof importResultSchema>;

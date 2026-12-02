@@ -121,6 +121,14 @@ export const migrations: readonly string[] = [
   -- The reminder timer's one query for the users it looks at each minute.
   CREATE INDEX events_user_reminder ON events (user_id) WHERE reminder_minutes IS NOT NULL;
   `,
+  `
+  -- An imported row: the file's UID, and for an exception the occurrence key it replaced.
+  ALTER TABLE events ADD COLUMN source_uid TEXT;
+  ALTER TABLE events ADD COLUMN source_recurrence_id TEXT;
+  -- One copy per calendar; a series and a one-off have no recurrence id, and NULLs never collide.
+  CREATE UNIQUE INDEX events_source ON events (calendar_id, source_uid, ifnull(source_recurrence_id, ''))
+    WHERE source_uid IS NOT NULL;
+  `,
 ];
 
 export function migrate(db: Database, list: readonly string[] = migrations): void {

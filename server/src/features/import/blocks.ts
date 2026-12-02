@@ -14,7 +14,7 @@ export interface SplitFile {
 export type JProperty = [string, Record<string, unknown>, string, ...unknown[]];
 export type JComponent = [string, JProperty[], JComponent[]];
 
-export function unfoldLines(text: string): string[] {
+function unfoldLines(text: string): string[] {
   return text
     .replace(/^\uFEFF/, "")
     .replace(/(?:\r\n|\n|\r)[ \t]/g, "")

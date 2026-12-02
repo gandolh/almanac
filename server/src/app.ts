@@ -10,6 +10,7 @@ import { calendarRoutes, createCalendarStore, type CalendarStore } from "./featu
 import { createEventStore, eventRoutes, type EventStore } from "./features/events/index.js";
 import { createFeedTokenStore, feedRoutes } from "./features/feed/index.js";
 import { healthRoutes } from "./features/health/index.js";
+import { importRoutes } from "./features/import/index.js";
 import { createNotificationStore, notificationRoutes, type NotificationStore } from "./features/notifications/index.js";
 import { occurrenceRoutes } from "./features/occurrences/index.js";
 import {
@@ -46,6 +47,7 @@ const FEATURES: Feature[] = [
   (app, ctx) => app.register(pushRoutes, ctx),
   (app, ctx) => app.register(notificationRoutes, ctx),
   (app, ctx) => app.register(feedRoutes, { ...ctx, feedTokens: createFeedTokenStore(ctx.db) }),
+  (app, ctx) => app.register(importRoutes, ctx),
 ];
 
 export type ServerOptions = Pick<

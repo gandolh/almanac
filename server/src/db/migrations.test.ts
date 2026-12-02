@@ -66,6 +66,33 @@ describe("openDb", () => {
   });
 });
 
+describe("the events table's import source", () => {
+  it("keeps one imported copy per calendar, UID and replaced occurrence, and lets other rows be", () => {
+    const db = open();
+    db.prepare(
+      `INSERT INTO auth_users (id, username, username_folded, password_hash, role, created_at, updated_at)
+       VALUES ('u1', 'ana', 'ana', NULL, 'user', 0, 0)`,
+    ).run();
+    const calendar = db.prepare<[number]>(
+      "INSERT INTO calendars (id, user_id, name, color, position, created_at, updated_at) VALUES (?, 'u1', 'C', 'blue', 0, '', '')",
+    );
+    calendar.run(1);
+    calendar.run(2);
+    const insert = db.prepare<[number, string | null, string | null]>(
+      `INSERT INTO events (user_id, calendar_id, title, all_day, start_date, end_date, tzid, search_text, created_at,
+                           updated_at, source_uid, source_recurrence_id)
+       VALUES ('u1', ?, 'Walk', 1, '2026-12-01', '2026-12-02', 'UTC', 'walk', '', '', ?, ?)`,
+    );
+    expect(insert.run(1, "a@example", null).changes).toBe(1);
+    expect(() => insert.run(1, "a@example", null)).toThrow(/UNIQUE constraint failed/);
+    expect(insert.run(1, "a@example", "2026-12-08").changes).toBe(1);
+    expect(() => insert.run(1, "a@example", "2026-12-08")).toThrow(/UNIQUE constraint failed/);
+    expect(insert.run(2, "a@example", null).changes).toBe(1);
+    expect(insert.run(1, null, null).changes).toBe(1);
+    expect(insert.run(1, null, null).changes).toBe(1);
+  });
+});
+
 describe("migrate", () => {
   it("applies each entry in order and records the version", () => {
     const db = new Database(":memory:");
