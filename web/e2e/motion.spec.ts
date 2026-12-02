@@ -20,6 +20,21 @@ async function running(page: import("@playwright/test").Page): Promise<string[]>
   );
 }
 
+async function longerThanAMillisecond(page: import("@playwright/test").Page): Promise<string[]> {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((animation) => {
+        const timing = animation.effect?.getComputedTiming();
+        return Number(timing?.duration ?? 0) > 1 || Number(timing?.delay ?? 0) > 0;
+      })
+      .map(
+        (animation) =>
+          `${animation.constructor.name} ${(animation as CSSAnimation).animationName ?? (animation as CSSTransition).transitionProperty}`,
+      ),
+  );
+}
+
 test.describe("with reduced motion nothing keeps moving", () => {
   for (const screen of SCREENS) {
     test(screen.name, async ({ app: page }) => {
@@ -50,5 +65,32 @@ test.describe("with reduced motion nothing keeps moving", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await OPEN.drawer(page);
     expect(await running(page)).toEqual([]);
+  });
+
+  test("the sidebar column, a popover, a menu and a range change", async ({ app: page }) => {
+    await page.goto("week/2026/11/11");
+    await page
+      .locator("[data-view]")
+      .getByRole("button", { name: /Design review/ })
+      .first()
+      .waitFor();
+    const menuButton = page.getByRole("button", { name: "Main menu" });
+    await menuButton.click();
+    expect(await longerThanAMillisecond(page)).toEqual([]);
+    await expect(page.getByRole("complementary", { name: "Calendars" })).toHaveCount(0);
+    await menuButton.click();
+    expect(await longerThanAMillisecond(page)).toEqual([]);
+    await expect(page.getByRole("complementary", { name: "Calendars" })).toBeVisible();
+    await OPEN.details(page);
+    expect(await longerThanAMillisecond(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    expect(await longerThanAMillisecond(page)).toEqual([]);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await OPEN.account(page);
+    expect(await longerThanAMillisecond(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    expect(await longerThanAMillisecond(page)).toEqual([]);
+    await page.getByRole("button", { name: "Next" }).first().click();
+    expect(await longerThanAMillisecond(page)).toEqual([]);
   });
 });
