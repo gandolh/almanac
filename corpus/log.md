@@ -518,3 +518,7 @@ The owner asked for the look as well as the words. The brief now also runs impec
 ## [2026-12-01] brief | Brief 10 done: AI tells in Almanac's UI text and look
 
 Researched, no code changed. Words: 4 Change, 5 Owner, 15 Keep. Look: detector 0 hits on 128 files, 1 Change, 10 Keep. See [wiki/ai-tells.md](wiki/ai-tells.md) and [todos/unslop-the-ui.md](todos/unslop-the-ui.md); the todo waits for the owner's go. The brief is [briefs/done/10-find-the-ai-tells-in-the-ui-text.md](briefs/done/10-find-the-ai-tells-in-the-ui-text.md).
+
+## [2026-12-02] brief | Briefs 11-17 filed from the owner's asks
+
+The owner's asks of 2026-12-02, one brief each: 11 the view switch as one segmented control, search and white inputs; 12 a selected interval stays visible as a draft block; 13 a settings page (username, password, time zone, theme, phone notifications, calendar feed) reached from the account menu; 14 a notification centre with a bell (a stored list, a new table); 15 smoother transitions (sidebar width and opacity, overlay exits, a view fade) with a short research step; 16 import events from an .ics file (overrides the 2026-10-16 "no import" call); 17 research on a live Google Calendar link, which files its own build briefs. Nothing is built. The unslop todo's calendar feed row is folded into brief 13.
