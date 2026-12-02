@@ -39,6 +39,7 @@ import {
   plainDateOf,
   toEventInputs,
   wireSpan,
+  type WireSpan,
 } from "./events";
 import { holdSelection } from "./selection";
 
@@ -119,19 +120,45 @@ export function CalendarArea({ view, date, onNavigate }: CalendarAreaProps) {
 
   useEffect(() => holdSelection(() => api()?.unselect()), [api]);
 
+  const selected = useRef<WireSpan | null>(null);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("[data-no-swipe], a, button, [role=button], [role=link]")) return;
-      if (onSelection(root, event.clientX, event.clientY)) event.stopPropagation();
+      if (!target?.closest(".cal-mirror") && target?.closest("[data-no-swipe], a, button, [role=button], [role=link]"))
+        return;
+      if (!onSelection(root, event.clientX, event.clientY)) return;
+      event.stopPropagation();
+      const span = selected.current;
+      if (span && event.button === 0) {
+        event.preventDefault();
+        const anchor = selectionElement(root) ?? pointRect({ x: event.clientX, y: event.clientY });
+        if (anchor) latest.current.editor.openQuickCreate({ ...span, anchor });
+      }
     };
-    root.addEventListener("pointerdown", onPointerDown);
-    return () => root.removeEventListener("pointerdown", onPointerDown);
+    root.addEventListener("pointerdown", onPointerDown, true);
+    return () => root.removeEventListener("pointerdown", onPointerDown, true);
   }, []);
 
-  const select = useCallback((info: DateSelectInfo) => selectionMade(info, latest.current, rootRef.current), []);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || selected.current === null) return;
+      if (document.querySelector("[role=dialog], dialog[open]")) return;
+      api()?.unselect();
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [api]);
+
+  const select = useCallback((info: DateSelectInfo) => {
+    const span = selectionMade(info, latest.current, rootRef.current);
+    if (span) selected.current = span;
+  }, []);
+  const unselected = useCallback(() => {
+    selected.current = null;
+  }, []);
   const eventClick = useCallback((info: EventClickInfo) => {
     info.jsEvent.preventDefault();
     const occurrence = occurrenceOf(info.event);
@@ -174,6 +201,7 @@ export function CalendarArea({ view, date, onNavigate }: CalendarAreaProps) {
         events={events}
         eventSourceFailure={fetchFailed}
         select={select}
+        unselect={unselected}
         eventClick={eventClick}
         eventDrop={eventMoved}
         eventResize={eventMoved}
@@ -268,11 +296,11 @@ interface Details {
   anchor: Element;
 }
 
-function selectionMade(info: DateSelectInfo, latest: Latest, root: HTMLElement | null): void {
+function selectionMade(info: DateSelectInfo, latest: Latest, root: HTMLElement | null): WireSpan | null {
   const longer = clickEnd(info.start, info.end, info.allDay, SNAP_MS);
   if (longer !== null) {
     info.view.calendar.select({ start: info.start, end: longer, allDay: false });
-    return;
+    return null;
   }
   const span = wireSpan(info.start, info.end, info.allDay, latest.timeZone);
   const pointer = pointerOf(info.jsEvent);
@@ -280,6 +308,7 @@ function selectionMade(info: DateSelectInfo, latest: Latest, root: HTMLElement |
     const anchor = selectionElement(root) ?? pointRect(pointer) ?? root?.getBoundingClientRect();
     if (anchor) latest.editor.openQuickCreate({ ...span, anchor });
   });
+  return span;
 }
 
 async function saveMove(info: EventChangeInfo, timeZone: string): Promise<void> {

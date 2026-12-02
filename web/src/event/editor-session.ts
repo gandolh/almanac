@@ -27,3 +27,9 @@ export function quickSession(current: Session | null, init: QuickCreateInit, key
 function sameSpan(a: QuickCreateInit, b: QuickCreateInit): boolean {
   return a.start === b.start && a.end === b.end && a.allDay === b.allDay;
 }
+
+export type CloseReason = "saved" | "more options" | "dismissed";
+
+export function releasesSelection(reason: CloseReason): boolean {
+  return reason !== "dismissed";
+}

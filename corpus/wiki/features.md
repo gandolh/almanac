@@ -1,6 +1,6 @@
 ---
 summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the account menu (with the calendar feed since 2026-11-13), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 
 # Features
@@ -37,7 +37,8 @@ a first visit ([decisions.md](decisions.md)). Words follow [glossary.md](glossar
 ## Interactions
 
 - Click or drag across empty time opens quick create. "More options" opens the
-  event form.
+  event form. The selected interval stays drawn as a draft block after the
+  popover closes; click it to reopen, click elsewhere or press Esc again to clear it.
 - Click an event: a details popover with Edit and Delete.
 - Day and week: drag an event to move it, drag its bottom edge to resize.
   Month: drag an event to another day.

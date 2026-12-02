@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quickSession, type QuickCreateInit, type Session } from "./editor-session";
+import { quickSession, releasesSelection, type QuickCreateInit, type Session } from "./editor-session";
 
 const cell = {} as Element;
 const redrawn = {} as Element;
@@ -39,5 +39,13 @@ describe("quickSession", () => {
       anchor: cell,
     };
     expect(quickSession(open, timed, 4)).toMatchObject({ key: 4, init: { allDay: false } });
+  });
+});
+
+describe("releasesSelection", () => {
+  it("keeps the selection only when the popover was dismissed", () => {
+    expect(releasesSelection("dismissed")).toBe(false);
+    expect(releasesSelection("saved")).toBe(true);
+    expect(releasesSelection("more options")).toBe(true);
   });
 });

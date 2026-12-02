@@ -1,6 +1,6 @@
 ---
 summary: How Almanac's web app is put together, as built 2026-10-16. The hand-rolled router and its URL scheme, the external-store data layer and the occurrences-changed signal, commands and keyboard shortcuts, the shell at three widths since brief 05 (header band and column from 1100 px, drawer, the phone's week strip, bottom bar and swipe, data-no-swipe), how FullCalendar is wired (its CSS in a layer and the Monarch palette on :root, in a sheet that loads with the lazy chunk; utilities through its class-name options; slots and snapping), and the rules the event editor, year view, calendar list, time zone dialog and search follow that the code alone doesn't explain.
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 
 # Web app
@@ -85,8 +85,15 @@ text on an event is the per-theme `on-cal-<key>` token beside its solid fill
 the only one, and FullCalendar's own navigation (day-number links, "+N more")
 reports back through `onNavigate`. 30-minute slots, 15-minute snapping,
 scrolled to 07:45. A click on the hours selects one hour.
-Quick create holds the selection until it calls `releaseSelection()`
-(`calendar/selection.ts`) on closing. A drag or resize on a series occurrence
+The selection stays drawn as a draft block (accent-tint fill, 2 px accent
+left edge, styled on `cal-highlight` and `cal-mirror` in `calendar/fullcalendar.css`).
+Quick create closes with a reason: `saved` and `more options` call
+`releaseSelection()` (`calendar/selection.ts`), `dismissed` (Esc, outside
+click, Close) keeps the block. It also ends on a click on another cell, a new
+drag, a view or date change, or a second Esc with no dialog open. A click on
+the kept block reopens quick create for the same span. On a phone the form
+sheet replaces quick create and the selection is released, so the draft is a
+desktop behaviour. A drag or resize on a series occurrence
 asks the edit scope first; cancel or a server error reverts it.
 
 `askScope` (`event/scope.tsx`) mounts in its own React root, so any screen can

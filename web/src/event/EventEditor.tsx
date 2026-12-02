@@ -14,7 +14,14 @@ import { releaseSelection } from "../calendar/selection";
 import { useIsDesktop } from "../components/viewport";
 import { registerCommand } from "../layout/commands";
 import { usePathname } from "../router";
-import { quickSession, type CreateInit, type QuickCreateInit, type Session } from "./editor-session";
+import {
+  quickSession,
+  releasesSelection,
+  type CloseReason,
+  type CreateInit,
+  type QuickCreateInit,
+  type Session,
+} from "./editor-session";
 import type { FormSeed } from "./editor-state";
 import { EventForm } from "./EventForm";
 import { QuickCreate } from "./QuickCreate";
@@ -66,8 +73,8 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
     setSession({ kind: "edit", key: ++opened.current, occurrence });
   }, []);
 
-  const closeQuick = useCallback(() => {
-    releaseSelection();
+  const closeQuick = useCallback((reason: CloseReason) => {
+    if (releasesSelection(reason)) releaseSelection();
     setSession(null);
   }, []);
 
@@ -102,8 +109,8 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
         <QuickCreate
           key={session.key}
           init={session.init}
-          onClose={closeQuick}
-          onSaved={closeQuick}
+          onClose={() => closeQuick("dismissed")}
+          onSaved={() => closeQuick("saved")}
           onMoreOptions={moreOptions}
         />
       )}

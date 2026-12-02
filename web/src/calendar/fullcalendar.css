@@ -18,7 +18,7 @@
 
     --fc-monarch-event: var(--color-ink-2);
     --fc-monarch-event-contrast: var(--color-surface);
-    --fc-monarch-highlight: color-mix(in srgb, var(--color-accent-tint) 60%, transparent);
+    --fc-monarch-highlight: var(--color-accent-tint);
     --fc-monarch-now: var(--color-now-line);
 
     --fc-monarch-selected: var(--color-ink-2);
@@ -43,5 +43,22 @@
     --fc-monarch-muted-foreground: var(--color-muted);
     --fc-monarch-border: var(--color-hairline);
     --fc-monarch-strong-border: var(--color-outline);
+  }
+}
+
+@layer components {
+  .cal-highlight,
+  .cal-mirror {
+    border-radius: var(--radius-event);
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  .cal-mirror,
+  .cal-mirror * {
+    color: var(--color-accent-ink);
   }
 }
