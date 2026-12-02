@@ -530,3 +530,7 @@ The view switch is one sunk segmented control (no border, raised selected segmen
 ## [2026-12-02] brief | Brief 12 done: a selected interval stays visible
 
 The selection is a draft block (accent tint, accent left edge) that survives Esc, an outside click and Close, and ends on another cell, a new drag, a save, More options, a view change or a second Esc. A click on it reopens quick create. Desktop only. See [briefs/done/12-the-selected-interval-stays-visible.md](briefs/done/12-the-selected-interval-stays-visible.md).
+
+## [2026-12-02] brief | Brief 13 done: a Settings page
+
+The avatar menu holds the username, Settings and Sign out; `/settings` has Account (username, password, Ward link), Time zone, Appearance, Phone notifications and Calendar feed as cards, with the zone list and the Ward link still in dialogs. See [briefs/done/13-a-settings-page-reached-from-the-account-menu.md](briefs/done/13-a-settings-page-reached-from-the-account-menu.md).

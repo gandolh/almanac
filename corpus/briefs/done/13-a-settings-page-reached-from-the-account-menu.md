@@ -12,7 +12,7 @@ Filed 2026-12-02. One Settings page holds what the account menu opens as five se
 
 The owner on 2026-12-02: "For change username and change password there should be a settings options which opens a page with username and password change functionalities. On that settings page we should also have time zone and theme. [...] Calendar feed should be in settings page too."
 
-What the code does today, in [layout/AccountMenu.tsx](../../../web/src/layout/AccountMenu.tsx): the avatar menu lists "Change username…", "Change password", "Sign in with Ward" (Linked / Not linked), "Time zone…", "Theme…", "Notifications", "Calendar feed…" and "Sign out". Each opens its own dialog: [account/ChangeUsername.tsx](../../../web/src/account/ChangeUsername.tsx), [account/ChangePassword.tsx](../../../web/src/account/ChangePassword.tsx) (a module-level open flag, `openChangePassword`), [account/WardLinkDialog.tsx](../../../web/src/account/WardLinkDialog.tsx), [account/TimeZoneDialog.tsx](../../../web/src/account/TimeZoneDialog.tsx), [account/ThemeDialog.tsx](../../../web/src/account/ThemeDialog.tsx), [account/Notifications.tsx](../../../web/src/account/Notifications.tsx) and [account/CalendarFeed.tsx](../../../web/src/account/CalendarFeed.tsx). The routes are a hand-rolled table in [router.ts](../../../web/src/router.ts) (`home`, `login`, the four views, `search`), and [layout/AppShell.tsx](../../../web/src/layout/AppShell.tsx) draws the page for `place.kind` `view` or `search`.
+What the code does today, in [layout/AccountMenu.tsx](../../../web/src/layout/AccountMenu.tsx): the avatar menu lists "Change username…", "Change password", "Sign in with Ward" (Linked / Not linked), "Time zone…", "Theme…", "Notifications", "Calendar feed…" and "Sign out". Each opens its own dialog: [account/ChangeUsername.tsx](../../../web/src/account/ChangeUsername.tsx), [account/ChangePassword.tsx](../../../web/src/account/ChangePassword.tsx) (a module-level open flag, `openChangePassword`), [account/WardLinkDialog.tsx](../../../web/src/account/WardLinkDialog.tsx), [account/TimeZoneDialog.tsx](../../../web/src/account/TimeZoneDialog.tsx), `account/ThemeDialog.tsx`, [account/Notifications.tsx](../../../web/src/account/Notifications.tsx) and [account/CalendarFeed.tsx](../../../web/src/account/CalendarFeed.tsx). The routes are a hand-rolled table in [router.ts](../../../web/src/router.ts) (`home`, `login`, the four views, `search`), and [layout/AppShell.tsx](../../../web/src/layout/AppShell.tsx) draws the page for `place.kind` `view` or `search`.
 
 Who owns the username and password? Almanac does. Sign-in is the vendored Ward auth library (`web/vendor/ward`, `server/vendor/ward`) running inside Almanac's own server: the local account, its username and its password sit in Almanac's database (`auth_users`), and `useChangePassword`, `useSetLocalPassword` and `useRenameUser` call Almanac's own `/auth/*` routes. Linking Ward only adds a second way in; it does not move the password to Ward. So the settings page changes both itself and does not link out to Ward's console.
 
@@ -56,12 +56,12 @@ All settled. None of them is open.
 
 ## Acceptance
 
-- [ ] `/settings` shows Account, Time zone, Appearance, Phone notifications and Calendar feed; every function the five old dialogs had still works from it (username, password, Ward link and unlink, zone, theme, push switch, feed).
-- [ ] The avatar menu holds only the username line, Settings and Sign out; no dead entry remains and `grep -rn "openChangePassword"` finds nothing.
-- [ ] A reload on `/settings` stays on it; Back and the back control return to the last view.
-- [ ] No sign-in or password text changed apart from the one unslop row.
-- [ ] Shots are in `corpus/verify/2026-12-02-settings/`.
-- [ ] `npm run check` exits 0; `bash corpus/lint.sh` passes.
+- [x] `/settings` shows Account, Time zone, Appearance, Phone notifications and Calendar feed; every function the five old dialogs had still works from it (username, password, Ward link and unlink, zone, theme, push switch, feed).
+- [x] The avatar menu holds only the username line, Settings and Sign out; no dead entry remains and `grep -rn "openChangePassword"` finds nothing.
+- [x] A reload on `/settings` stays on it; Back and the back control return to the last view.
+- [x] No sign-in or password text changed apart from the one unslop row.
+- [x] Shots are in `corpus/verify/2026-12-02-settings/`.
+- [x] `npm run check` exits 0; `bash corpus/lint.sh` passes.
 
 ## Owner steps
 
@@ -71,3 +71,16 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): "For change username and change password there should be a settings options which opens a page with username and password change functionalities. On that settings page we should also have time zone and theme. [...] Calendar feed should be in settings page too."
 - The controller's calls: both changes stay inside Almanac (the account is Almanac's, not Ward's), the zone list stays a dialog opened from the page, the card order, and the avatar menu shrinking to Settings and Sign out.
+
+## Outcome (2026-12-02)
+
+Built as specified. Commit 25be99f.
+
+- **Route and shell:** `/settings` (`SETTINGS` in `router.ts`), `placeOf` and `documentTitle` know it, `AppShell` draws `SettingsPage` in `main`. `TopBar` takes `onBack`: a Back control replaces the main menu, and Today, the step arrows, the search box and the view switch are not drawn; the sidebar, the phone's Create button and view bar are left out too. Back is `goBack(lastViewRoute())`.
+- **Menu:** the username as a group heading, Settings, Sign out; the notice line stays for a failed sign-out. `zoneCity` moved to `account/time-zones.ts`.
+- **Cards** (`web/src/settings/SettingsPage.tsx`): Account (`UsernameForm`, `PasswordSection`, Ward row), Time zone (row and Change, `TimeZoneDialog` stays), Appearance (`ThemeChoice`, was `ThemeDialog`), Phone notifications (`Notifications`), Calendar feed (`CalendarFeed`). The username, password, notifications, theme and feed dialogs and their menu entries are gone; `openChangePassword` and `changePassword` are deleted. Every message string is unchanged except the feed line (the unslop row, marked done).
+- **Ward return:** Ward sends the person back to the app's root, where the old password dialog used to open itself from `useWardResult`. `AppShell` now replaces the route with `/settings` once, when a Ward result or error is present. The link notice shows in the Ward row instead of the menu.
+- **Tests:** `settings/settings.test.tsx` (the five headings in order, the account card, the zone row), router and `placeOf` cases, `UsernameForm` and `ThemeChoice` tests; `web/e2e/settings.spec.ts` (menu items, reload, back, zone dialog); the theme, feed and focus specs and `OPEN` helpers moved to the page.
+- **Shots:** `corpus/verify/2026-12-02-settings/` (before: the menu and six dialogs; after: the page at 1280 light and 390 dark, upper and lower, the menu, the zone dialog).
+- **Known failures, not from this brief:** three `theme.spec.ts` tests (first visit, the project's theme, System follows) still expect the old beige ground `rgb(237, 237, 232)`; the gray palette made it `rgb(236, 238, 241)`.
+- **Left:** the Phone notifications card heading is as brief 14 will keep it; the notification centre is brief 14.
