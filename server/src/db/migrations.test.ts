@@ -93,6 +93,31 @@ describe("the events table's import source", () => {
   });
 });
 
+describe("the calendar_links table", () => {
+  it("keeps one link per calendar and address, and goes with its calendar", () => {
+    const db = open();
+    db.prepare(
+      `INSERT INTO auth_users (id, username, username_folded, password_hash, role, created_at, updated_at)
+       VALUES ('u1', 'ana', 'ana', NULL, 'user', 0, 0)`,
+    ).run();
+    const calendar = db.prepare<[number]>(
+      "INSERT INTO calendars (id, user_id, name, color, position, created_at, updated_at) VALUES (?, 'u1', 'C', 'blue', 0, '', '')",
+    );
+    calendar.run(1);
+    calendar.run(2);
+    const link = db.prepare<[number, string, string | null]>(
+      `INSERT INTO calendar_links (calendar_id, user_id, url, content_hash, window_from, next_sync_at, created_at)
+       VALUES (?, 'u1', ?, ?, '2025-12-02', 0, '')`,
+    );
+    expect(link.run(1, "https://calendar.google.com/a", null).changes).toBe(1);
+    expect(() => link.run(2, "https://calendar.google.com/a", null)).toThrow(/UNIQUE constraint failed/);
+    expect(() => link.run(2, "https://calendar.google.com/b", "short")).toThrow(/CHECK constraint failed/);
+    expect(link.run(2, "https://calendar.google.com/b", "f".repeat(64)).changes).toBe(1);
+    db.prepare("DELETE FROM calendars WHERE id = 1").run();
+    expect(db.prepare("SELECT calendar_id AS id FROM calendar_links").all()).toEqual([{ id: 2 }]);
+  });
+});
+
 describe("migrate", () => {
   it("applies each entry in order and records the version", () => {
     const db = new Database(":memory:");

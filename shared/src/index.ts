@@ -9,3 +9,4 @@ export * from "./push.js";
 export * from "./feed.js";
 export * from "./notifications.js";
 export * from "./import.js";
+export * from "./link.js";

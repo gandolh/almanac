@@ -129,6 +129,26 @@ export const migrations: readonly string[] = [
   CREATE UNIQUE INDEX events_source ON events (calendar_id, source_uid, ifnull(source_recurrence_id, ''))
     WHERE source_uid IS NOT NULL;
   `,
+  `
+  -- A linked calendar: its rows are a read-only copy of a Google calendar's secret address.
+  CREATE TABLE calendar_links (
+    calendar_id     INTEGER PRIMARY KEY REFERENCES calendars (id) ON DELETE CASCADE,
+    user_id         TEXT    NOT NULL REFERENCES auth_users (id) ON DELETE CASCADE,
+    url             TEXT    NOT NULL,
+    -- SHA-256 hex of the last file without its DTSTAMP lines; NULL before the first success.
+    content_hash    TEXT    CHECK (content_hash IS NULL OR length(content_hash) = 64),
+    -- YYYY-MM-DD, the first day of the window the rows were built for.
+    window_from     TEXT    NOT NULL,
+    -- UTC epoch milliseconds.
+    next_sync_at    INTEGER NOT NULL,
+    last_synced_at  INTEGER,
+    last_error      TEXT,
+    last_error_at   INTEGER,
+    created_at      TEXT    NOT NULL,
+    UNIQUE (user_id, url)
+  );
+  CREATE INDEX calendar_links_next_sync ON calendar_links (next_sync_at);
+  `,
 ];
 
 export function migrate(db: Database, list: readonly string[] = migrations): void {
