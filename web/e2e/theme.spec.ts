@@ -7,7 +7,7 @@ test("the first visit is light", async ({ page }) => {
   await page.goto("week/2026/11/11");
   await page.getByRole("banner").waitFor();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(237, 237, 232)");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(236, 238, 241)");
 });
 
 test("the project's theme is the one in use", async ({ app: page }, testInfo) => {
@@ -16,7 +16,7 @@ test("the project's theme is the one in use", async ({ app: page }, testInfo) =>
   const theme = String(testInfo.project.metadata.theme);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
   const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(ground).toBe(theme === "light" ? "rgb(237, 237, 232)" : "rgb(17, 17, 13)");
+  expect(ground).toBe(theme === "light" ? "rgb(236, 238, 241)" : "rgb(17, 19, 22)");
 });
 
 test("the switch changes the theme and keeps it", async ({ app: page }) => {
@@ -40,7 +40,7 @@ test("System follows the browser's colour scheme", async ({ app: page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe("rgb(237, 237, 232)");
+    .toBe("rgb(236, 238, 241)");
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(17, 17, 13)");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(17, 19, 22)");
 });
