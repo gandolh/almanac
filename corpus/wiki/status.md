@@ -67,6 +67,10 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   (Google's export works) once into a calendar, after a review; a second
   import of the same file adds nothing. Built, not deployed; no real export
   tried yet ([features.md](features.md), "Import").
+- **Google calendars** (2026-12-02). Brief 17's research
+  ([google-calendar-sync.md](google-calendar-sync.md)): link a Google calendar
+  by its secret address, read-only, fetched every 15 minutes. Briefs 18 (the
+  server) and 19 (the Settings card, the read-only display) are filed, not built.
 - **Sibling repos** (2026-10-27). The stale app lists in `wzd_auth` and
   `shelfmark` that the deploy work left behind were fixed; both are pushed.
 
