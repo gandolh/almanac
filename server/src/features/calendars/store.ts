@@ -19,21 +19,23 @@ export interface CalendarStore {
   ensureDefault(userId: string): boolean;
 }
 
-type CalendarRow = Omit<Calendar, "visible" | "color"> & { visible: number; color: string };
+type CalendarRow = Omit<Calendar, "visible" | "color" | "linked"> & { visible: number; color: string; linked: number };
+
+const LINKED = "EXISTS (SELECT 1 FROM calendar_links WHERE calendar_links.calendar_id = calendars.id)";
 
 const SELECT = `
-  SELECT id, name, color, visible, position, created_at AS createdAt, updated_at AS updatedAt
+  SELECT id, name, color, visible, position, ${LINKED} AS linked, created_at AS createdAt, updated_at AS updatedAt
   FROM calendars`;
 
 function toCalendar(row: CalendarRow): Calendar {
-  return { ...row, color: row.color as CalendarColor, visible: row.visible === 1 };
+  return { ...row, color: row.color as CalendarColor, visible: row.visible === 1, linked: row.linked === 1 };
 }
 
 export function createCalendarStore(db: Db, now: () => Date = () => new Date()): CalendarStore {
   const listRows = db.prepare<[string], CalendarRow>(`${SELECT} WHERE user_id = ? ORDER BY position, id`);
   const getRow = db.prepare<[string, number], CalendarRow>(`${SELECT} WHERE user_id = ? AND id = ?`);
-  const countRows = db.prepare<[string], { count: number }>(
-    "SELECT COUNT(*) AS count FROM calendars WHERE user_id = ?",
+  const countOwn = db.prepare<[string], { count: number }>(
+    `SELECT COUNT(*) AS count FROM calendars WHERE user_id = ? AND NOT ${LINKED}`,
   );
   const insertRow = db.prepare<[Record<string, unknown>]>(`
     INSERT INTO calendars (user_id, name, color, visible, position, created_at, updated_at)
@@ -88,15 +90,16 @@ export function createCalendarStore(db: Db, now: () => Date = () => new Date()):
   });
 
   const remove = db.transaction((userId: string, id: number): boolean => {
-    if (!getRow.get(userId, id)) return false;
-    if ((countRows.get(userId)?.count ?? 0) <= 1) {
+    const row = getRow.get(userId, id);
+    if (!row) return false;
+    if (row.linked === 0 && (countOwn.get(userId)?.count ?? 0) <= 1) {
       throw new ApiError("conflict", "This is your only calendar. Make another one before deleting it.");
     }
     return deleteRow.run(userId, id).changes > 0;
   });
 
   const ensureDefault = db.transaction((userId: string): boolean => {
-    if ((countRows.get(userId)?.count ?? 0) > 0) return false;
+    if ((countOwn.get(userId)?.count ?? 0) > 0) return false;
     create(userId, { name: DEFAULT_CALENDAR_NAME, color: DEFAULT_CALENDAR_COLOR });
     return true;
   });

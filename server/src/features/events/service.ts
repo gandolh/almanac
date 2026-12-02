@@ -18,6 +18,7 @@ import {
 import { Temporal } from "temporal-polyfill";
 import type { Db } from "../../db/open.js";
 import { ApiError } from "../../lib/api-error.js";
+import { refuseLinked, refuseLinkedEvent } from "./read-only.js";
 import type { EventContent, EventRecord, EventStore } from "./store.js";
 import {
   contentOf,
@@ -216,6 +217,7 @@ function seriesTiming(
 
 export function createEvent(ctx: ScopeContext, userId: string, input: EventInput, tzid: string): Occurrence {
   return ctx.db.transaction((): Occurrence => {
+    refuseLinked(ctx.events, userId, input.calendarId);
     const content = contentOf(input);
     if (input.repeat === null) return rowOccurrence(ctx.events.create(userId, { ...content, tzid }), null);
     const timing = seriesTiming(content, input.repeat, content.start, tzid);
@@ -232,6 +234,7 @@ export function updateEvent(
   tzid: string,
 ): Occurrence {
   return ctx.db.transaction((): Occurrence => {
+    refuseLinkedEvent(ctx.events, userId, id, patch.changes.calendarId);
     const target = aim(ctx.events, userId, id, patch.scope, patch.occurrence);
     if (target.kind === "single") return updateSingle(ctx.events, userId, target.event, patch.changes, tzid);
     const next = apply(target.current, patch.changes, target.repeat);
@@ -432,6 +435,7 @@ function updateFollowing(
 
 export function deleteEvent(ctx: ScopeContext, userId: string, id: number, query: EventDeleteQuery): void {
   ctx.db.transaction((): void => {
+    refuseLinkedEvent(ctx.events, userId, id);
     const target = aim(ctx.events, userId, id, query.scope, query.occurrence);
     if (target.kind === "single") {
       ctx.events.remove(userId, target.event.id);

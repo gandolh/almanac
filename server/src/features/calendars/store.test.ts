@@ -34,6 +34,13 @@ afterEach(() => {
   db.close();
 });
 
+function link(userId: string, calendarId: number): void {
+  db.prepare(
+    `INSERT INTO calendar_links (calendar_id, user_id, url, window_from, next_sync_at, created_at)
+     VALUES (?, ?, ?, '2025-12-02', 0, '')`,
+  ).run(calendarId, userId, `https://calendar.google.com/calendar/ical/${calendarId}/public/basic.ics`);
+}
+
 describe("create and list", () => {
   it("creates a calendar last, with the next free colour, both times set", () => {
     const work = store.create(ana, { name: "Work" });
@@ -44,6 +51,7 @@ describe("create and list", () => {
       color: "blue",
       visible: true,
       position: 0,
+      linked: false,
       createdAt: "2026-10-16T09:00:00.000Z",
       updatedAt: "2026-10-16T09:00:00.000Z",
     });
@@ -77,6 +85,15 @@ describe("ensureDefault", () => {
     store.create(ana, { name: "Work", color: "green" });
     expect(store.ensureDefault(ana)).toBe(false);
     expect(store.list(ana).map((calendar) => calendar.name)).toEqual(["Work"]);
+  });
+
+  it("creates Personal beside linked calendars, which don't count", () => {
+    link(ana, store.create(ana, { name: "Holidays" }).id);
+    expect(store.ensureDefault(ana)).toBe(true);
+    expect(store.list(ana).map(({ name, linked }) => [name, linked])).toEqual([
+      ["Holidays", true],
+      ["Personal", false],
+    ]);
   });
 });
 
@@ -137,6 +154,15 @@ describe("remove", () => {
     }
     expect(thrown).toBeInstanceOf(ApiError);
     expect((thrown as ApiError).code).toBe("conflict");
+    expect(store.list(ana)).toEqual([only]);
+  });
+
+  it("counts unlinked calendars only for the last one, and always removes a linked one", () => {
+    const only = store.create(ana, { name: "Work" });
+    const holidays = store.create(ana, { name: "Holidays" });
+    link(ana, holidays.id);
+    expect(() => store.remove(ana, only.id)).toThrow(ApiError);
+    expect(store.remove(ana, holidays.id)).toBe(true);
     expect(store.list(ana)).toEqual([only]);
   });
 

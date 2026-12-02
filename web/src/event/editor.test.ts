@@ -19,6 +19,7 @@ const work: Calendar = {
   color: "teal",
   visible: true,
   position: 0,
+  linked: false,
   createdAt: "2026-10-16T09:00:00Z",
   updatedAt: "2026-10-16T09:00:00Z",
 };

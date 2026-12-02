@@ -1,5 +1,6 @@
 import {
   IMPORT_MAX_BYTES,
+  LINKED_READ_ONLY,
   isSkip,
   repeatToRRule,
   type Calendar,
@@ -150,6 +151,7 @@ export function importIcs(ctx: ImportContext, userId: string, request: ImportReq
     if (request.calendarId !== undefined) {
       const found = ctx.calendars.get(userId, request.calendarId);
       if (!found) throw new ApiError("not_found", "There is no such calendar.");
+      if (found.linked) throw new ApiError("conflict", LINKED_READ_ONLY);
       calendar = found;
     } else {
       calendar = { id: null, name: request.newCalendarName ?? "" };

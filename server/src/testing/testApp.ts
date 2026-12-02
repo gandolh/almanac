@@ -45,11 +45,15 @@ function madeUpPassword(): string {
   return randomBytes(12).toString("base64url");
 }
 
+async function noNetwork(): Promise<string> {
+  throw new Error("Tests never fetch a calendar from the network: pass fetchCalendar to startTestApp.");
+}
+
 export async function startTestApp(overrides: NodeJS.ProcessEnv = {}, options: BuildAppOptions = {}): Promise<TestApp> {
   const dataDir = await mkdtemp(join(tmpdir(), "almanac-test-"));
   try {
     const config = loadConfig({ DATA_DIR: dataDir, ...overrides });
-    const app = await buildApp(config, options);
+    const app = await buildApp(config, { fetchCalendar: noNetwork, ...options });
     const owner: TestUser = { username: "owner", password: madeUpPassword() };
     const users = new Map<string, TestUser>([[owner.username, owner]]);
     const created = new Set<string>();
@@ -109,8 +113,11 @@ export async function startTestApp(overrides: NodeJS.ProcessEnv = {}, options: B
   }
 }
 
-export async function startSignedInApp(overrides: NodeJS.ProcessEnv = {}): Promise<SignedInTestApp> {
-  const t = await startTestApp(overrides);
+export async function startSignedInApp(
+  overrides: NodeJS.ProcessEnv = {},
+  options: BuildAppOptions = {},
+): Promise<SignedInTestApp> {
+  const t = await startTestApp(overrides, options);
   try {
     const cookie = await t.signIn();
     return {

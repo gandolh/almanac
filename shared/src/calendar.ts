@@ -36,6 +36,7 @@ export const calendarSchema = z.object({
   color: calendarColorSchema,
   visible: z.boolean(),
   position: z.number().int(),
+  linked: z.boolean(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

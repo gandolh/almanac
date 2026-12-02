@@ -16,6 +16,7 @@ function calendar(id: number, extra: Partial<Calendar> = {}): Calendar {
     color: "blue",
     visible: true,
     position: id,
+    linked: false,
     createdAt: "2026-10-16T09:00:00Z",
     updatedAt: "2026-10-16T09:00:00Z",
     ...extra,

@@ -6,7 +6,8 @@ import type { Config } from "../../config.js";
 import { ApiError } from "../../lib/api-error.js";
 import { currentUserId } from "../../plugins/auth/guard.js";
 import { NOT_FOUND_MESSAGE } from "../../plugins/errors.js";
-import type { EventStore } from "../events/index.js";
+import type { CalendarStore } from "../calendars/index.js";
+import type { EventRecord, EventStore } from "../events/index.js";
 import type { SettingsStore } from "../settings/index.js";
 import { feedCalendar } from "./calendar.js";
 import type { FeedTokenStore } from "./store.js";
@@ -18,6 +19,7 @@ export const FEED_RATE_LIMIT = { max: 30, timeWindow: "1 minute" } as const;
 
 export interface FeedRoutesOptions {
   config: Pick<Config, "publicOrigin" | "apiPrefix">;
+  calendars: Pick<CalendarStore, "list">;
   events: EventStore;
   settings: SettingsStore;
   feedTokens: FeedTokenStore;
@@ -34,8 +36,18 @@ function matches(header: string | undefined, etag: string): boolean {
 
 export const feedRoutes: FastifyPluginAsyncZod<FeedRoutesOptions> = async (
   app,
-  { config, events, settings, feedTokens, now = () => new Date() },
+  { config, calendars, events, settings, feedTokens, now = () => new Date() },
 ) => {
+  const feedEvents = (userId: string): EventRecord[] => {
+    const linked = new Set(
+      calendars
+        .list(userId)
+        .filter((calendar) => calendar.linked)
+        .map((calendar) => calendar.id),
+    );
+    return events.listAll(userId).filter((event) => !linked.has(event.calendarId));
+  };
+
   const linkTo = (token: string) =>
     `${config.publicOrigin}${config.apiPrefix}${FEED_ROUTE.replace(":token", encodeURIComponent(token))}`;
 
@@ -69,7 +81,7 @@ export const feedRoutes: FastifyPluginAsyncZod<FeedRoutesOptions> = async (
       if (userId === undefined) throw new ApiError("not_found", NOT_FOUND_MESSAGE);
 
       const body = feedCalendar({
-        events: events.listAll(userId),
+        events: feedEvents(userId),
         timeZone: settings.get(userId).timeZone,
         now: now(),
       });

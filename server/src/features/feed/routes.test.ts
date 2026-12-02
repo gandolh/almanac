@@ -469,6 +469,7 @@ describe("the reply schema", () => {
   const stores = (feedTokens: Partial<FeedTokenStore>) =>
     featureApp(feedRoutes, {
       config: { publicOrigin: "http://localhost:5177", apiPrefix: "/almanac-api" },
+      calendars: { list: () => [] },
       events: {} as EventStore,
       settings: {} as SettingsStore,
       feedTokens: feedTokens as FeedTokenStore,

@@ -11,6 +11,13 @@ import { createEventStore, eventRoutes, type EventStore } from "./features/event
 import { createFeedTokenStore, feedRoutes } from "./features/feed/index.js";
 import { healthRoutes } from "./features/health/index.js";
 import { importRoutes } from "./features/import/index.js";
+import {
+  createCalendarFetcher,
+  createLinkStore,
+  linkRoutes,
+  startLinkSync,
+  type CalendarFetcher,
+} from "./features/links/index.js";
 import { createNotificationStore, notificationRoutes, type NotificationStore } from "./features/notifications/index.js";
 import { occurrenceRoutes } from "./features/occurrences/index.js";
 import {
@@ -57,6 +64,7 @@ export type ServerOptions = Pick<
 
 export interface BuildAppOptions {
   server?: ServerOptions;
+  fetchCalendar?: CalendarFetcher;
 }
 
 export async function buildApp(config: Config, options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -88,7 +96,10 @@ export async function buildApp(config: Config, options: BuildAppOptions = {}): P
     push: config.push && createPushService({ vapid: config.push, subscriptions: pushSubscriptions, log: app.log }),
   };
   for (const feature of FEATURES) await feature(app, ctx);
+  const linked = { ...ctx, links: createLinkStore(db), fetchCalendar: options.fetchCalendar ?? createCalendarFetcher() };
+  await app.register(linkRoutes, linked);
   startReminders(app, ctx);
+  startLinkSync(app, linked);
 
   return app;
 }

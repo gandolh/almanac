@@ -245,6 +245,7 @@ export async function stubApi(page: Page, options: StubOptions = {}): Promise<vo
           ...calendar,
           visible: true,
           position,
+          linked: false,
           createdAt: "2026-10-01T08:00:00Z",
           updatedAt: "2026-10-01T08:00:00Z",
         })),
