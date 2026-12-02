@@ -70,3 +70,17 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): "When selecting an interval, it should stay visible on the calendar view, not just show the popup and then dissapear."
 - The controller's calls: the accent edge on the draft, the second Esc clearing it, a click reopening the popover, and phones keeping today's sheet.
+
+## Outcome (2026-12-02)
+
+Built as specified. Commit 7027232.
+
+- **Before:** the highlight stayed while the popover was open (a click inside it keeps the selection because the Base UI popup is `role="dialog"`), but `closeQuick` released the selection on every close, so Esc, an outside click, Close and Save all dropped it. The highlight was a faint 60% tint with no edge.
+- **Now:** `closeQuick(reason)` takes `saved`, `more options` or `dismissed` (`releasesSelection` in `event/editor-session.ts`, unit-tested); only `dismissed` keeps the block. The draft is `cal-highlight` (month and time grid fill) plus `cal-mirror` (the time grid's block), both styled in `fullcalendar.css` with `--color-accent-tint`, a 2 px `--color-accent` left edge and the event radius; the mirror's opacity and text colour are overridden. No animation was added.
+- **Ends on:** a click on another cell (FullCalendar's `unselectAuto`), a new drag, a save, More options, a route change, and a second Esc with no dialog open (a capture-phase document key handler in `CalendarArea.tsx`, not a handler on the area, because focus is not in the area after the popover closes).
+- **Reopen:** a pointerdown on the kept block (capture phase, also on the mirror, which is a `role=button`) calls `openQuickCreate` with the span kept in a ref, anchored on the block. Clicking another cell opens a fresh quick create for that cell, since a click selects an hour.
+- **Phone:** quick create is the full form sheet there, so the selection is released as before; the draft block is desktop only.
+- **Edge contrast** (accent edge against the cell it sits on): light 6.68 on surface, 5.29 on field, 5.58 on the tint; dark 9.87 on surface, 11.82 on field, 7.02 on the tint. All above 3:1.
+- **Tests:** `editor-session.test.ts` (close reasons); `web/e2e/draft.spec.ts` (Esc keeps, second Esc clears, other cell clears, reopen with the same time, save clears, month draft), light and dark. Phone and motion specs still pass.
+- **Shots:** `corpus/verify/2026-12-02-draft-block/` (week popover open and closed, month; light and dark).
+- Left: with a phone-width window the draft is never drawn; unchanged.

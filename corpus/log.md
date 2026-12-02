@@ -526,3 +526,7 @@ The owner's asks of 2026-12-02, one brief each: 11 the view switch as one segmen
 ## [2026-12-02] brief | Brief 11 done: the view switch, the search field and the inputs
 
 The view switch is one sunk segmented control (no border, raised selected segment), the phone ViewBar lost its accent ring, and inputs, selects and the search field are white in light via `--color-input` and `--color-input-edge`. See [wiki/decisions.md](wiki/decisions.md) and [briefs/done/11-the-view-switch-search-and-inputs-look-right.md](briefs/done/11-the-view-switch-search-and-inputs-look-right.md).
+
+## [2026-12-02] brief | Brief 12 done: a selected interval stays visible
+
+The selection is a draft block (accent tint, accent left edge) that survives Esc, an outside click and Close, and ends on another cell, a new drag, a save, More options, a view change or a second Esc. A click on it reopens quick create. Desktop only. See [briefs/done/12-the-selected-interval-stays-visible.md](briefs/done/12-the-selected-interval-stays-visible.md).
