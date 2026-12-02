@@ -32,6 +32,10 @@ function dropped(why: string): Preset {
   return { dropped: why };
 }
 
+function notPreset(why: string): Preset {
+  return dropped(`${why}, which isn't one of Almanac's repeats`);
+}
+
 function weekly(days: readonly Weekday[], end: RepeatEnd): Repeat {
   const ordered = WEEKDAYS.filter((day) => days.includes(day));
   if (ordered.join(",") === WORKDAYS) return { freq: "weekdays", end };
@@ -53,7 +57,7 @@ function endOf(rule: Record<string, unknown>, start: string, clock: SeriesClock)
   if (count !== undefined && until !== undefined) return "has both an end date and a number of times";
   if (count !== undefined) {
     if (typeof count !== "number" || !Number.isInteger(count) || count < 1)
-      return "has a number of times that isn't one";
+      return "has a number of times that can't be read";
     if (count > REPEAT_COUNT_MAX) return `repeats ${count} times, more than Almanac's ${REPEAT_COUNT_MAX}`;
     return { type: "count", count };
   }
@@ -66,16 +70,16 @@ function endOf(rule: Record<string, unknown>, start: string, clock: SeriesClock)
 
 export function presetOf(rule: Record<string, unknown>, start: string, clock: SeriesClock): Preset {
   if (Object.keys(rule).some((part) => !KNOWN_PARTS.has(part)))
-    return dropped("uses a rule Almanac's repeats don't have");
+    return dropped("uses a rule part Almanac's repeats don't have");
   const freq = typeof rule.freq === "string" ? rule.freq : "";
   const unit = UNITS[freq];
-  if (unit === undefined) return dropped("repeats more often than once a day");
+  if (unit === undefined) return notPreset("repeats more often than once a day");
   if (rule.interval !== undefined && rule.interval !== 1)
-    return dropped(`repeats every ${String(rule.interval)} ${unit}`);
+    return notPreset(`repeats every ${String(rule.interval)} ${unit}`);
 
   const days = list(rule.byday);
   if (days.some((day) => typeof day !== "string" || !PLAIN_DAY.test(day))) {
-    return dropped("repeats on a numbered weekday, such as the third Friday");
+    return notPreset("repeats on a numbered weekday, such as the third Friday");
   }
   const monthDays = list(rule.bymonthday);
   const months = list(rule.bymonth);
@@ -88,22 +92,22 @@ export function presetOf(rule: Record<string, unknown>, start: string, clock: Se
   switch (freq) {
     case "DAILY":
     case "WEEKLY":
-      if (monthDays.length > 0 || months.length > 0) return dropped("repeats on set days of the month or year");
+      if (monthDays.length > 0 || months.length > 0) return notPreset("repeats on set days of the month or year");
       if (freq === "DAILY" && byDay.length === 0) return { repeat: { freq: "daily", end } };
       return { repeat: weekly(byDay.length > 0 ? byDay : [weekdayOf(start)], end) };
     case "MONTHLY":
-      if (byDay.length > 0 || months.length > 0) return dropped("repeats on set weekdays or months");
+      if (byDay.length > 0 || months.length > 0) return notPreset("repeats on set weekdays or months");
       if (monthDays.length > 0 && (monthDays.length > 1 || monthDays[0] !== day)) {
-        return dropped("repeats on other days of the month than the one it starts on");
+        return notPreset("repeats on other days of the month than the one it starts on");
       }
       return { repeat: { freq: "monthly", end } };
     default:
-      if (byDay.length > 0) return dropped("repeats on set weekdays");
+      if (byDay.length > 0) return notPreset("repeats on set weekdays");
       if (months.length > 1 || (months.length === 1 && months[0] !== month)) {
-        return dropped("repeats in other months than the one it starts in");
+        return notPreset("repeats in other months than the one it starts in");
       }
       if (monthDays.length > 1 || (monthDays.length === 1 && monthDays[0] !== day)) {
-        return dropped("repeats on other days than the one it starts on");
+        return notPreset("repeats on other days than the one it starts on");
       }
       return { repeat: { freq: "yearly", end } };
   }

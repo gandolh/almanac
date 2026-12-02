@@ -11,6 +11,7 @@ import type { Db } from "../../db/open.js";
 import { ApiError } from "../../lib/api-error.js";
 import type { CalendarStore } from "../calendars/index.js";
 import { snapToFirst, type EventSource, type EventStore } from "../events/index.js";
+import { attempt } from "./fields.js";
 import { fileTooLarge } from "./limits.js";
 import { parseIcs, sourceKey, type FileNote, type ImportedEvent, type ParsedFile } from "./parse.js";
 
@@ -56,20 +57,23 @@ function plan(parsed: ParsedFile, existing: ReadonlySet<string>): Plan {
       continue;
     }
     const { allDay, start, end } = event.content;
-    const rrule = repeatToRRule(event.repeat, start, event.tzid);
-    const timing = snapToFirst({ allDay, start, end, tzid: event.tzid, rrule });
-    if (timing) {
+    const repeat = event.repeat;
+    const rrule = attempt(() => repeatToRRule(repeat, start, event.tzid));
+    const timing =
+      rrule === undefined ? undefined : attempt(() => snapToFirst({ allDay, start, end, tzid: event.tzid, rrule }));
+    if (rrule !== undefined && timing !== undefined) {
       result.series.push({ event, start: timing.start, end: timing.end, rrule });
       continue;
     }
     unrepeated.add(event.uid);
     result.oneOffs.push({ ...event, repeat: null, exdates: [] });
+    const why = rrule === undefined ? "can't be worked out" : "ends before it first happens";
     result.notes.push(
       planNote(
         event,
         sourceKey(event.uid, null),
         "repeat_dropped",
-        "Its repeat ends before it first happens, so only its start is imported.",
+        `Its repeat ${why}, so only its start is imported.`,
       ),
     );
   }

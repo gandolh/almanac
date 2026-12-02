@@ -130,13 +130,16 @@ all-day dates with the end exclusive; `DURATION` for a missing `DTEND`; a
 `RRULE` that is a preset (`INTERVAL=1` and `WKST` are fine), with an `UNTIL`
 or a `COUNT` up to 730; `EXDATE`; a `RECURRENCE-ID` as an exception of its
 series, or as an excluded date when it is cancelled; the first relative
-`VALARM` as the reminder when it is one of the choices.
+`VALARM` as the reminder when it is one of the choices. A series starts on
+its first occurrence, as a typed one does, so a weekly rule whose `DTSTART`
+isn't on one of its days (RFC 5545 leaves that undefined) starts on the next
+day it names, without an entry.
 
 What is listed: "Repeat dropped" (every 2 weeks, the third Friday, a list of
 month days; its first occurrence imports), "Time zone assumed" (a Windows name
 such as "W. Europe Standard Time"), "Text cut to fit", and the skipped ones:
-"No start", "Can't be read" (a malformed event, an end not after the start, a
-UID twice) and "Change without its event". To-dos, attendees, the organiser,
+"No start", "Can't be read" (a malformed event, an end not after the start or
+past any date, a UID twice) and "Change without its event". To-dos, attendees, the organiser,
 attachments and `X-` properties are ignored without an entry. A second import
 into the same calendar skips every event it already holds, and a changed
 occurrence the file gained since is listed rather than added: nothing already

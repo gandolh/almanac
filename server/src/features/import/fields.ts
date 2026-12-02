@@ -3,6 +3,14 @@ import { addDays, formatInstant, remindersFor } from "@almanac/shared";
 import { paramOf, property, subcomponents, textOf, valuesOf, type EventBlock, type JComponent } from "./blocks.js";
 import { addSpan, readSpan, readStamp, spanSeconds, type Stamp } from "./values.js";
 
+export function attempt<T>(read: () => T): T | undefined {
+  try {
+    return read();
+  } catch {
+    return undefined;
+  }
+}
+
 export function messageOf(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   return text.length > 120 ? `${text.slice(0, 119)}…` : text;

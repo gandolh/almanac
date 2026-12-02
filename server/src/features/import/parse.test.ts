@@ -199,6 +199,22 @@ describe("parseIcs times", () => {
     expect(notes.every((note) => isSkip(note.reason))).toBe(true);
   });
 
+  it("skips an event whose length runs past any date, and reads the next one", () => {
+    const { events, notes } = parse(
+      calendarFile(
+        ["UID:a", "SUMMARY:Timed", "DTSTART:20261201T090000Z", "DURATION:P999999999D"],
+        ["UID:b", "SUMMARY:All day", "DTSTART;VALUE=DATE:20261201", "DURATION:P99999999999999999999W"],
+        ["UID:c", "SUMMARY:Fine", "DTSTART;VALUE=DATE:20261201"],
+      ),
+    );
+    expect(events.map((event) => event.content.title)).toEqual(["Fine"]);
+    expect(notes.map(({ title, reason }) => [title, reason])).toEqual([
+      ["Timed", "malformed"],
+      ["All day", "malformed"],
+    ]);
+    expect(notes[0]?.detail).toMatch(/^It can't be read: /);
+  });
+
   it("skips an event longer than Almanac allows, naming the field", () => {
     const { events, notes } = parse(
       calendarFile(["UID:a", "SUMMARY:Forever", "DTSTART;VALUE=DATE:20000101", "DTEND;VALUE=DATE:20300101"]),
@@ -289,10 +305,15 @@ describe("parseIcs repeats", () => {
   it("drops every rule that isn't a preset, saying why", () => {
     expect(droppedFor("RRULE:FREQ=MONTHLY;BYMONTHDAY=1,15")).toContain("other days of the month");
     expect(droppedFor("RRULE:FREQ=MONTHLY;BYMONTHDAY=5")).toContain("other days of the month");
-    expect(droppedFor("RRULE:FREQ=WEEKLY;BYDAY=WE;BYSETPOS=1")).toContain("a rule Almanac's repeats don't have");
+    expect(droppedFor("RRULE:FREQ=WEEKLY;BYDAY=WE;BYSETPOS=1")).toContain("a rule part Almanac's repeats don't have");
     expect(droppedFor("RRULE:FREQ=DAILY;COUNT=1000")).toContain("repeats 1000 times, more than Almanac's 730");
     expect(droppedFor("RRULE:FREQ=HOURLY")).toContain("more often than once a day");
-    expect(droppedFor("RRULE:FREQ=DAILY;UNTIL=20261101")).toContain("ends before it starts");
+    expect(droppedFor("RRULE:FREQ=DAILY;UNTIL=20261101")).toBe(
+      "It ends before it starts, so only its first occurrence is imported.",
+    );
+    expect(droppedFor("RRULE:FREQ=DAILY;COUNT=5;UNTIL=20261230")).toContain(
+      "has both an end date and a number of times",
+    );
   });
 
   it("drops a rule with extra dates or a second rule", () => {

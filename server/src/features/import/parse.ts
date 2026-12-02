@@ -22,7 +22,7 @@ import {
   type JComponent,
   type JProperty,
 } from "./blocks.js";
-import { clip, endOf, keyOf, messageOf, reminderOf, uidOf } from "./fields.js";
+import { attempt, clip, endOf, keyOf, messageOf, reminderOf, uidOf } from "./fields.js";
 import { tooManyEvents } from "./limits.js";
 import { presetOf } from "./repeat.js";
 import { occurrenceKeyOf, readStamp, wallOf, type SeriesClock, type Stamp } from "./values.js";
@@ -204,7 +204,13 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
   const masters = new Map<string, Read>();
   const changes: Read[] = [];
   for (const block of blocks) {
-    const item = readBlock(block, timeZone);
+    let item: Read | Noted;
+    try {
+      item = readBlock(block, timeZone);
+    } catch (error) {
+      const title = rawSummary(block).trim() || NO_TITLE;
+      item = noted(block.index, title, null, "malformed", `It can't be read: ${messageOf(error)}.`);
+    }
     if ("note" in item) notes.push(item);
     else if (item.recurrence !== undefined) changes.push(item);
     else if (masters.has(item.uid)) {
@@ -228,7 +234,7 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
     let repeat: Repeat | null = null;
     const dropped: Noted[] = [];
     if (item.rules.length > 0 || item.extraDates) {
-      const preset = repeatOf(item, clock);
+      const preset = attempt(() => repeatOf(item, clock)) ?? { dropped: "has a repeat rule that can't be read" };
       if ("repeat" in preset) repeat = preset.repeat;
       else {
         dropped.push(
@@ -237,7 +243,7 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
             item.content.title,
             item.content.start,
             "repeat_dropped",
-            `It ${preset.dropped}, which isn't one of Almanac's repeats, so only its first occurrence is imported.`,
+            `It ${preset.dropped}, so only its first occurrence is imported.`,
           ),
         );
       }
@@ -252,7 +258,7 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
     if (repeat !== null) {
       for (const prop of item.exdates) {
         for (const value of valuesOf(prop)) {
-          const key = occurrenceKeyOf(value, paramOf(prop, "tzid"), clock, timeZone);
+          const key = attempt(() => occurrenceKeyOf(value, paramOf(prop, "tzid"), clock, timeZone));
           if (key !== undefined) exdates.add(key);
         }
       }
@@ -285,7 +291,8 @@ export function parseIcs(text: string, { timeZone }: ParseOptions): ParsedFile {
     }
     const recurrence = item.recurrence;
     const key =
-      recurrence && occurrenceKeyOf(valuesOf(recurrence)[0], paramOf(recurrence, "tzid"), parent.clock, timeZone);
+      recurrence &&
+      attempt(() => occurrenceKeyOf(valuesOf(recurrence)[0], paramOf(recurrence, "tzid"), parent.clock, timeZone));
     if (!key) {
       notes.push(
         noted(item.index, item.content.title, item.content.start, "malformed", "Its RECURRENCE-ID can't be read."),
