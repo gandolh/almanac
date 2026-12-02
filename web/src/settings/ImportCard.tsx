@@ -134,14 +134,15 @@ export function ImportPanel({
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const shown = useRef(false);
   const reviewing = review !== null;
+  const wasReviewing = useRef(reviewing);
   const fileId = `${id}-file`;
   const newName = file === null ? null : calendarNameFor(file.name, file.text);
 
   useEffect(() => {
-    if (shown.current) panel.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
-    shown.current = true;
+    if (wasReviewing.current === reviewing) return;
+    wasReviewing.current = reviewing;
+    panel.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
   }, [reviewing]);
 
   return (

@@ -2,7 +2,7 @@
 import type { Calendar, ImportResult } from "@almanac/shared";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createElement } from "react";
+import { StrictMode, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -199,7 +199,12 @@ describe("importing a file", () => {
     mocks.importIcs
       .mockResolvedValueOnce(result())
       .mockResolvedValueOnce(result({ dryRun: false, calendar: { id: 9, name: "Choir, and home" } }));
-    render(<Import />);
+    render(
+      <StrictMode>
+        <Import />
+      </StrictMode>,
+    );
+    expect(document.activeElement).toBe(document.body);
     await user.upload(screen.getByLabelText("Calendar file"), file);
     await screen.findByText("It will be called Choir, and home.");
     await user.click(screen.getByRole("button", { name: "Review" }));

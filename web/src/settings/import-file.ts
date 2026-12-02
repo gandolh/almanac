@@ -15,7 +15,7 @@ export const FALLBACK_NAME = "Imported";
 
 export const IMPORT_MESSAGES = {
   what: "Add the events of an .ics file to a calendar. In Google Calendar, Settings, Import and export, Export gives one file per calendar.",
-  file: `An .ics file of at most ${IMPORT_MAX_BYTES / 1024 / 1024} MB. Nothing is written until you review it.`,
+  file: `An .ics file of at most ${IMPORT_MAX_BYTES / 1024 / 1024} MB. You see what it holds before anything is saved.`,
   tooLarge: `The file is larger than ${IMPORT_MAX_BYTES / 1024 / 1024} MB, the most Almanac imports at once.`,
   unreadable: "Couldn't read the file. Choose it again.",
   nothing: "Nothing new to import.",
