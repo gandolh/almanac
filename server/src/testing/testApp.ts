@@ -52,7 +52,7 @@ async function noNetwork(): Promise<string> {
 export async function startTestApp(overrides: NodeJS.ProcessEnv = {}, options: BuildAppOptions = {}): Promise<TestApp> {
   const dataDir = await mkdtemp(join(tmpdir(), "almanac-test-"));
   try {
-    const config = loadConfig({ DATA_DIR: dataDir, ...overrides });
+    const config = loadConfig({ DATA_DIR: dataDir, LINK_SYNC: "off", ...overrides });
     const app = await buildApp(config, { fetchCalendar: noNetwork, ...options });
     const owner: TestUser = { username: "owner", password: madeUpPassword() };
     const users = new Map<string, TestUser>([[owner.username, owner]]);

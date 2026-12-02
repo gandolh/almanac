@@ -311,6 +311,7 @@ describe("expandCalendar", () => {
 describe("calendarNameOf", () => {
   it("reads X-WR-CALNAME, unescaped and clipped to 60 characters", () => {
     expect(calendarNameOf(googleFeed({ name: "Choir\\, home and work" }))).toBe("Choir, home and work");
+    expect(calendarNameOf(googleFeed({ name: "Home\\nWork \\\\ Gym\\; C:\\\\new" }))).toBe("Home Work \\ Gym; C:\\new");
     expect(calendarNameOf(googleFeed({ name: "x".repeat(70) }))).toBe("x".repeat(60));
     expect(calendarNameOf(googleFeed({ name: " " }))).toBeNull();
     expect(calendarNameOf(googleFeed({}))).toBeNull();

@@ -19,6 +19,7 @@ import { LinkError } from "./errors.js";
 import type { CalendarFetcher } from "./fetch.js";
 import { linkCalendar, syncLink, type LinkContext } from "./service.js";
 import { createLinkStore, type LinkRecord } from "./store.js";
+import { startTestApp } from "../../testing/testApp.js";
 import { createLinkSync } from "./tick.js";
 
 const NOW = Date.parse("2026-12-02T10:00:00Z");
@@ -255,5 +256,22 @@ describe("the tick", () => {
     expect(await sync.tick()).toEqual(["unchanged"]);
     expect(await sync.tick()).toEqual([]);
     expect(fetched).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe("the timer", () => {
+  const ticksOf = (intervals: { mock: { calls: unknown[][] } }) =>
+    intervals.mock.calls.filter(([, ms]) => ms === 60_000).length;
+
+  it("starts with the app unless LINK_SYNC=off, and stops with it", async () => {
+    const intervals = vi.spyOn(globalThis, "setInterval");
+    const on = await startTestApp({ REMINDER_TIMER: "off", LINK_SYNC: "on" });
+    expect(ticksOf(intervals)).toBe(1);
+    await expect(on.close()).resolves.toBeUndefined();
+    intervals.mockClear();
+    const off = await startTestApp({ REMINDER_TIMER: "off", LINK_SYNC: "off" });
+    expect(ticksOf(intervals)).toBe(0);
+    await off.close();
+    intervals.mockRestore();
   });
 });

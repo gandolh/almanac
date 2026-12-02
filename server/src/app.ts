@@ -96,7 +96,11 @@ export async function buildApp(config: Config, options: BuildAppOptions = {}): P
     push: config.push && createPushService({ vapid: config.push, subscriptions: pushSubscriptions, log: app.log }),
   };
   for (const feature of FEATURES) await feature(app, ctx);
-  const linked = { ...ctx, links: createLinkStore(db), fetchCalendar: options.fetchCalendar ?? createCalendarFetcher() };
+  const linked = {
+    ...ctx,
+    links: createLinkStore(db),
+    fetchCalendar: options.fetchCalendar ?? createCalendarFetcher(),
+  };
   await app.register(linkRoutes, linked);
   startReminders(app, ctx);
   startLinkSync(app, linked);

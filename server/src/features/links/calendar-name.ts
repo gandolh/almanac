@@ -8,7 +8,6 @@ export function calendarNameOf(text: string): string | null {
   if (!found) return null;
   const value = (found[1] ?? "")
     .replace(/\r?\n[ \t]/g, "")
-    .replace(/\\n/gi, " ")
-    .replace(/\\([\;,])/g, "$1");
+    .replace(/\\([\\;,nN])/g, (_, escaped: string) => (escaped === "n" || escaped === "N" ? " " : escaped));
   return clip(value, CALENDAR_NAME_MAX).text || null;
 }
