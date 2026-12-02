@@ -42,7 +42,10 @@ export function NotificationBell() {
 
   const close = () => {
     setOpen(false);
-    button?.focus();
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active === null || active === document.body) button?.focus();
+    });
   };
 
   const openItem = (item: Notification) => {
