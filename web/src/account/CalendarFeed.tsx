@@ -4,7 +4,6 @@ import { Button } from "../components/Button";
 import { AuthField } from "../components/Field";
 import { ERROR_NOTE } from "../components/looks";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
-import { Dialog } from "../components/ui/Dialog";
 import { Switch } from "../components/ui/Switch";
 import { useSettings } from "../data/settings";
 import { formatDate, zonedOf } from "../dates";
@@ -19,7 +18,7 @@ export const FEED_MESSAGES = {
   loading: "Checking the calendar feed…",
   "check-failed": "Couldn't check the calendar feed. Try again.",
   off: "Off. Turn it on for a private link that a phone's calendar app can subscribe to.",
-  what: "It holds every event in all your calendars, read-only and without reminders: Almanac's notifications stay the reminder.",
+  what: "It holds every event in all your calendars, read-only and without reminders. Reminders stay with Almanac's notifications.",
   shownOnce: "Copy it now. Almanac doesn't keep the link itself, so it can't show it again.",
   lost: "The link was shown once, when it was made. Lost it? Make a new link; the old one stops working.",
   android:
@@ -139,31 +138,7 @@ function failureMessage(error: unknown, action: "on" | "new" | "off"): string {
   return action === "on" ? "Couldn't turn the calendar feed on. Try again." : "Couldn't make a new link. Try again.";
 }
 
-export interface CalendarFeedDialogProps {
-  open: boolean;
-  onClose(): void;
-}
-
-export function CalendarFeedDialog({ open, onClose }: CalendarFeedDialogProps) {
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title="Calendar feed"
-      size="small"
-      dismissOnBackdrop={false}
-      footer={
-        <Button variant="quiet" onClick={onClose}>
-          Done
-        </Button>
-      }
-    >
-      {open && <CalendarFeed />}
-    </Dialog>
-  );
-}
-
-function CalendarFeed() {
+export function CalendarFeed() {
   const { timeZone } = useSettings();
   const [view, setView] = useState<CalendarFeedView>({ kind: "loading" });
   const [busy, setBusy] = useState(false);

@@ -1,6 +1,6 @@
 ---
-summary: How Almanac's phone notifications work end to end, built 2026-10-27. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Notifications dialog's states, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send, the message text, and what has not been tried on a real phone.
-updated: 2026-11-12
+summary: How Almanac's phone notifications work end to end, built 2026-10-27. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Phone notifications card's states, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send, the message text, and what has not been tried on a real phone.
+updated: 2026-12-02
 ---
 
 # Notifications
@@ -50,9 +50,9 @@ any Almanac window, else opens one. When it can't move a window it posts
 `sw.test.ts` runs the real file in a `vm` against a stand-in `self`; ESLint
 gives it the worker's globals in its own block.
 
-## The dialog
+## The card
 
-"Notifications" in the account menu (`web/src/account/Notifications.tsx`): a
+"Phone notifications" on the Settings page (`web/src/account/Notifications.tsx`, drawn inline since brief 13): a
 Base UI `Switch`, and "Send a test" once it's on. Each state has its own line:
 loading, not supported, the iPhone's Home Screen step, an iOS too old, blocked
 (with where to lift it on a computer, Android and an iPhone), on, off, not set

@@ -4,6 +4,7 @@ import {
   HOME,
   LOGIN,
   SEARCH,
+  SETTINGS,
   dateOfRoute,
   goBack,
   hrefFor,
@@ -74,6 +75,7 @@ describe("matchRoute", () => {
 
   it("matches the four views and search, parameters decoded", () => {
     expect(matchRoute("/almanac/search", BASE)).toEqual(SEARCH);
+    expect(matchRoute("/almanac/settings", BASE)).toEqual(SETTINGS);
     expect(matchRoute("/almanac/day/2026/10/16", BASE)).toEqual({
       name: "day",
       params: { y: "2026", m: "10", d: "16" },
@@ -111,6 +113,7 @@ describe("pathFor", () => {
     expect(pathFor(viewRoute("month", Temporal.PlainDate.from("2026-01-05")), BASE)).toBe("/almanac/month/2026/1/5");
     expect(pathFor(viewRoute("day", Temporal.PlainDate.from("2026-10-16")), BASE)).toBe("/almanac/day/2026/10/16");
     expect(pathFor(SEARCH, BASE)).toBe("/almanac/search");
+    expect(pathFor(SETTINGS, BASE)).toBe("/almanac/settings");
   });
 
   it("round-trips through matchRoute", () => {

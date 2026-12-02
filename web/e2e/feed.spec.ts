@@ -8,7 +8,7 @@ test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 test("turning the feed on shows the link once, to copy", async ({ app: page }) => {
   await page.goto("week/2026/11/11");
   await OPEN.feed(page);
-  const dialog = page.getByRole("dialog", { name: "Calendar feed" });
+  const dialog = page.getByRole("region", { name: "Calendar feed" });
   const toggle = dialog.getByRole("switch", { name: "Feed for a calendar app" });
   await expect(toggle).not.toBeChecked();
   await expect(dialog).toContainText("Off. Turn it on for a private link");
@@ -29,8 +29,8 @@ test("turning the feed on shows the link once, to copy", async ({ app: page }) =
   await page.mouse.click(8, 400);
   await expect(link).toBeVisible();
 
-  await dialog.getByRole("button", { name: "Done" }).click();
-  await OPEN.feed(page);
+  await page.reload();
+  await dialog.waitFor();
   await expect(toggle).toBeChecked();
   await expect(dialog).toContainText("On since 11 Nov 2026.");
   await expect(dialog).toContainText("shown once");
@@ -40,7 +40,7 @@ test("turning the feed on shows the link once, to copy", async ({ app: page }) =
 test("a new link asks first, then replaces the old one", async ({ app: page }) => {
   await page.goto("week/2026/11/11");
   await OPEN.feed(page);
-  const dialog = page.getByRole("dialog", { name: "Calendar feed" });
+  const dialog = page.getByRole("region", { name: "Calendar feed" });
   await dialog.getByRole("switch", { name: "Feed for a calendar app" }).click();
   const link = dialog.getByRole("textbox", { name: "Your private link" });
   await expect(link).toHaveValue(new RegExp(FIRST));
@@ -61,7 +61,7 @@ test("a new link asks first, then replaces the old one", async ({ app: page }) =
 test("turning the feed off asks first", async ({ app: page }) => {
   await page.goto("week/2026/11/11");
   await OPEN.feed(page);
-  const dialog = page.getByRole("dialog", { name: "Calendar feed" });
+  const dialog = page.getByRole("region", { name: "Calendar feed" });
   const toggle = dialog.getByRole("switch", { name: "Feed for a calendar app" });
   await toggle.click();
   await expect(toggle).toBeChecked();
@@ -81,13 +81,15 @@ test("turning the feed off asks first", async ({ app: page }) => {
 test.describe("on a 360 px phone", () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test("the dialog and its long link don't scroll sideways", async ({ app: page }) => {
+  test("the card and its long link don't scroll sideways", async ({ app: page }) => {
     await page.goto("week/2026/11/11");
     await OPEN.feed(page);
-    const dialog = page.getByRole("dialog", { name: "Calendar feed" });
+    const dialog = page.getByRole("region", { name: "Calendar feed" });
     await dialog.getByRole("switch", { name: "Feed for a calendar app" }).click();
     await expect(dialog.getByRole("textbox", { name: "Your private link" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-    await expect(dialog.getByRole("button", { name: "Copy link" })).toBeInViewport();
+    const copy = dialog.getByRole("button", { name: "Copy link" });
+    await copy.scrollIntoViewIfNeeded();
+    await expect(copy).toBeInViewport();
   });
 });

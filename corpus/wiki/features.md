@@ -1,5 +1,5 @@
 ---
-summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the account menu (with the calendar feed since 2026-11-13), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
+summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the account menu and the Settings page (with the calendar feed since 2026-11-13), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
 updated: 2026-12-02
 ---
 
@@ -66,16 +66,30 @@ Create, rename, recolour and delete calendars from the left column. Deleting a
 calendar deletes its events after a confirm, as in Google. A new user
 starts with one calendar.
 
-## Account menu
+## Account menu and Settings
 
-Change username (since 2026-11-19), change password, link or unlink Sign in
-with Ward (each asks for the current password in a small dialog, since
-2026-11-19; a refusal shows beside the field), display time zone (starts
-at Europe/Bucharest), sign out. No Settings page. Since 2026-10-27 it also has
-Notifications (turn push on in this browser, send a test). Since 2026-11-11
-also Theme… (Light, Dark or System, kept on this device). Since 2026-11-13
-also Calendar feed… (a private link a phone's calendar app subscribes to,
-shown once when made, with New link and off; [calendar-feed.md](calendar-feed.md)).
+The avatar menu holds the username (a heading, not clickable), Settings and
+Sign out. Settings is the page at `/settings` (brief 13, 2026-12-02): one
+column of cards, `max-w-[640px]`, sections rather than tabs. The top bar stays
+with a back control in place of the main menu (it returns to the last calendar
+view); the search box, view switch, Today and the sidebar are not drawn there.
+
+1. **Account.** Change username (an inline field and Save username; a refusal
+   shows beside it), change password (current, new, again; "Set a password"
+   after a Ward confirmation for a Ward-only account), and Sign in with Ward,
+   Linked or Not linked with a Link or Unlink button that opens a small dialog
+   asking for the Almanac password again.
+2. **Time zone.** The current zone and a Change button that opens the searchable
+   zone list in a dialog (starts at Europe/Bucharest).
+3. **Appearance.** Light, Dark or System, applied at once, kept on this device.
+4. **Phone notifications.** Turn push on in this browser, send a test
+   ([notifications.md](notifications.md)).
+5. **Calendar feed.** A private link a phone's calendar app subscribes to, shown
+   once when made, with New link and off ([calendar-feed.md](calendar-feed.md)).
+
+The account is Almanac's own (`auth_users`), so the page changes the username
+and password itself and never links out to Ward. A return from Ward (a link, a
+confirmation or a failure) lands on the app's root and is sent on to `/settings`.
 
 ## Left out of v1
 

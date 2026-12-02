@@ -17,15 +17,18 @@ export const OPEN = {
     await page.getByRole("button", { name: /^Account/ }).click();
     await page.getByRole("menu").waitFor();
   },
-  theme: async (page: Page) => {
+  settings: async (page: Page) => {
     await OPEN.account(page);
-    await page.getByRole("menuitem", { name: /^Theme/ }).click();
-    await page.getByRole("dialog", { name: "Theme" }).waitFor();
+    await page.getByRole("menuitem", { name: "Settings" }).click();
+    await page.getByRole("heading", { name: "Account", level: 2 }).waitFor();
+  },
+  theme: async (page: Page) => {
+    await OPEN.settings(page);
+    await page.getByRole("radiogroup", { name: "Theme" }).waitFor();
   },
   feed: async (page: Page) => {
-    await OPEN.account(page);
-    await page.getByRole("menuitem", { name: "Calendar feed…" }).click();
-    await page.getByRole("dialog", { name: "Calendar feed" }).waitFor();
+    await OPEN.settings(page);
+    await page.getByRole("region", { name: "Calendar feed" }).waitFor();
   },
   drawer: async (page: Page) => {
     await page.getByRole("button", { name: "Main menu" }).click();

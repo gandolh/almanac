@@ -15,7 +15,8 @@ The code wins where this page and it disagree.
 `web/src/router.ts` is a hand-rolled History API router under the app's base.
 `/<view>/:y/:m/:d` for day, week, month and year, written unpadded
 (`/month/2026/1/5`); the full date is kept when switching views, as Google
-does. `/search?q=…` shows results, `/login` signs in, and `/` goes on to this
+does. `/search?q=…` shows results, `/settings` is the Settings page (the account
+menu's one way in; [features.md](features.md)), `/login` signs in, and `/` goes on to this
 month. "Today" is computed in the display time zone. A loose address is
 rewritten to the canonical form and an impossible date goes home. Build and
 read routes with `viewRoute` and `dateOfRoute`, never by hand.

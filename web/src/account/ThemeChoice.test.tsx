@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setTheme } from "../layout/theme";
-import { ThemeDialog } from "./ThemeDialog";
+import { ThemeChoice } from "./ThemeChoice";
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -21,9 +21,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("ThemeDialog", () => {
+describe("ThemeChoice", () => {
   it("offers Light, Dark and System, the current one chosen", async () => {
-    render(<ThemeDialog open onClose={() => undefined} />);
+    render(<ThemeChoice />);
     const group = await screen.findByRole("radiogroup", { name: "Theme" });
     expect(group).toBeTruthy();
     expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-checked"))).toEqual([
@@ -38,20 +38,12 @@ describe("ThemeDialog", () => {
 
   it("applies a choice at once and keeps it on the device", async () => {
     const user = userEvent.setup();
-    render(<ThemeDialog open onClose={() => undefined} />);
+    render(<ThemeChoice />);
     await user.click(await screen.findByRole("radio", { name: /Dark/ }));
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
     expect(window.localStorage.getItem("almanac.theme")).toBe("dark");
     await user.click(screen.getByRole("radio", { name: /System/ }));
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("system"));
     expect(window.localStorage.getItem("almanac.theme")).toBe("system");
-  });
-
-  it("closes with Done", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    render(<ThemeDialog open onClose={onClose} />);
-    await user.click(await screen.findByRole("button", { name: "Done" }));
-    expect(onClose).toHaveBeenCalledOnce();
   });
 });

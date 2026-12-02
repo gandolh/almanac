@@ -22,6 +22,7 @@ export interface TopBarProps {
   onMenu: () => void;
   onToday: () => void;
   onStep: (by: 1 | -1) => void;
+  onBack?: (() => void) | undefined;
   menuButtonRef?: Ref<HTMLButtonElement>;
 }
 
@@ -29,7 +30,8 @@ const BAND_BUTTON =
   "inline-flex h-9 flex-none items-center justify-center rounded-control border border-outline bg-surface px-3.5 text-meta font-semibold whitespace-nowrap text-ink transition-[background-color] duration-(--duration-fast) ease-out hover:bg-field active:bg-control-press";
 
 export function TopBar(props: TopBarProps) {
-  const { view, date, today, title, layout, sidebarOpen, onMenu, onToday, onStep, menuButtonRef } = props;
+  const { view, date, today, title, layout, sidebarOpen, onMenu, onToday, onStep, onBack, menuButtonRef } = props;
+  const page = onBack !== undefined;
   const unit = view ?? "month";
   const phone = layout === "phone";
   return (
@@ -40,17 +42,23 @@ export function TopBar(props: TopBarProps) {
           phone && "gap-1 px-2",
         )}
       >
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className={ICON_BUTTON}
-          aria-label="Main menu"
-          aria-expanded={sidebarOpen}
-          aria-controls="sidebar"
-          onClick={onMenu}
-        >
-          <MenuIcon />
-        </button>
+        {page ? (
+          <button type="button" className={ICON_BUTTON} aria-label="Back" onClick={onBack}>
+            <ChevronLeftIcon />
+          </button>
+        ) : (
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className={ICON_BUTTON}
+            aria-label="Main menu"
+            aria-expanded={sidebarOpen}
+            aria-controls="sidebar"
+            onClick={onMenu}
+          >
+            <MenuIcon />
+          </button>
+        )}
         {!phone && (
           <Link
             to={HOME}
@@ -60,7 +68,7 @@ export function TopBar(props: TopBarProps) {
             Almanac
           </Link>
         )}
-        {!phone && (
+        {!phone && !page && (
           <button
             type="button"
             className={BAND_BUTTON}
@@ -71,7 +79,7 @@ export function TopBar(props: TopBarProps) {
             Today
           </button>
         )}
-        {view !== null && !phone && (
+        {view !== null && !phone && !page && (
           <div className="flex flex-none items-center">
             <button
               type="button"
@@ -104,8 +112,8 @@ export function TopBar(props: TopBarProps) {
         </h1>
         {!phone && <div className="flex-1" />}
         <div className={cn("flex flex-none items-center gap-2", phone && "gap-0.5")}>
-          <SearchBox wide={layout === "wide"} />
-          {phone && (
+          {!page && <SearchBox wide={layout === "wide"} />}
+          {phone && !page && (
             <button
               type="button"
               className={ICON_BUTTON}
@@ -121,11 +129,11 @@ export function TopBar(props: TopBarProps) {
               </span>
             </button>
           )}
-          {layout === "wide" && <ViewSwitcher view={view} date={date} />}
+          {layout === "wide" && !page && <ViewSwitcher view={view} date={date} />}
           <AccountMenu />
         </div>
       </header>
-      {layout === "tablet" && (
+      {layout === "tablet" && !page && (
         <div className="flex flex-none px-4 pt-2.5">
           <ViewSwitcher view={view} date={date} />
         </div>

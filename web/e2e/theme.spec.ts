@@ -28,14 +28,8 @@ test("the switch changes the theme and keeps it", async ({ app: page }) => {
     ["System", "system"],
   ] as const) {
     await page.getByRole("radio", { name }).click();
-    await page
-      .getByRole("button", { name: "Done" })
-      .or(page.getByRole("button", { name: "Close" }))
-      .first()
-      .click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", attribute);
     expect(await page.evaluate(() => window.localStorage.getItem("almanac.theme"))).toBe(attribute);
-    await OPEN.theme(page);
   }
 });
 
@@ -43,7 +37,6 @@ test("System follows the browser's colour scheme", async ({ app: page }) => {
   await page.goto("week/2026/11/11");
   await OPEN.theme(page);
   await page.getByRole("radio", { name: "System" }).click();
-  await page.keyboard.press("Escape");
   await page.emulateMedia({ colorScheme: "light" });
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))

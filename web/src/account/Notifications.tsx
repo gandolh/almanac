@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { isApiError } from "../api";
 import { Button } from "../components/Button";
-import { Dialog } from "../components/ui/Dialog";
 import { Switch } from "../components/ui/Switch";
 import { deletePushSubscription, getPushKey, savePushSubscription, sendTestPush } from "../push/push-api";
 import {
@@ -158,30 +157,7 @@ function failureMessage(error: unknown, action: "on" | "off" | "test"): string {
   return action === "on" ? "Couldn't turn notifications on. Try again." : "Couldn't turn notifications off. Try again.";
 }
 
-export interface NotificationsDialogProps {
-  open: boolean;
-  onClose(): void;
-}
-
-export function NotificationsDialog({ open, onClose }: NotificationsDialogProps) {
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title="Notifications"
-      size="small"
-      footer={
-        <Button variant="quiet" onClick={onClose}>
-          Done
-        </Button>
-      }
-    >
-      {open && <Notifications />}
-    </Dialog>
-  );
-}
-
-function Notifications() {
+export function Notifications() {
   const [view, setView] = useState<NotificationsView>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

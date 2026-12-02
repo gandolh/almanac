@@ -2,8 +2,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Temporal } from "temporal-polyfill";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HOME, LOGIN, SEARCH, route, viewRoute } from "../router";
-import { initialOf, zoneCity } from "./AccountMenu";
+import { HOME, LOGIN, SEARCH, SETTINGS, route, viewRoute } from "../router";
+import { zoneCity } from "../account/time-zones";
+import { initialOf } from "./AccountMenu";
 import { documentTitle, placeOf } from "./AppShell";
 import { registerCommand, runCommand } from "./commands";
 import { MiniMonth } from "./MiniMonth";
@@ -171,6 +172,8 @@ describe("placeOf", () => {
 
   it("knows the search results", () => {
     expect(placeOf(SEARCH)).toEqual({ kind: "search" });
+    expect(placeOf(SETTINGS)).toEqual({ kind: "settings" });
+    expect(documentTitle(placeOf(SETTINGS))).toBe("Settings · Almanac");
   });
 
   it("titles the document with the range", () => {

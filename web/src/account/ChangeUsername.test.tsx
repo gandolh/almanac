@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AuthError } from "../../vendor/ward/ward-auth-react.js";
@@ -28,7 +28,7 @@ vi.mock("../../vendor/ward/ward-auth-react.js", () => ({
   }),
 }));
 
-import { ChangeUsernameDialog } from "./ChangeUsername";
+import { UsernameForm } from "./ChangeUsername";
 
 afterEach(() => {
   cleanup();
@@ -37,35 +37,40 @@ afterEach(() => {
   rename.done = false;
 });
 
-describe("ChangeUsernameDialog", () => {
+describe("UsernameForm", () => {
   it("starts with the current name and sends the trimmed new one", async () => {
     const user = userEvent.setup();
     rename.renameUser.mockResolvedValue(true);
-    render(<ChangeUsernameDialog onClose={() => undefined} />);
+    render(<UsernameForm />);
     const field = await screen.findByLabelText("Username");
     expect((field as HTMLInputElement).value).toBe("owner");
     await user.clear(field);
     await user.type(field, "  alice  ");
-    await user.click(screen.getByRole("button", { name: "Change username" }));
+    await user.click(screen.getByRole("button", { name: "Save username" }));
     expect(rename.renameUser).toHaveBeenCalledWith("alice");
   });
 
   it("says a taken or look-alike name is taken, beside the field", async () => {
     rename.error = { code: "username_taken", status: 409 };
-    render(<ChangeUsernameDialog onClose={() => undefined} />);
+    render(<UsernameForm />);
     expect(await screen.findByText(/That username is taken/)).toBeTruthy();
   });
 
-  it("asks for a name, and closes without a call when nothing changed", async () => {
+  it("asks for a name, and makes no call when nothing changed", async () => {
     const user = userEvent.setup();
-    const onClose = vi.fn();
-    render(<ChangeUsernameDialog onClose={onClose} />);
+    render(<UsernameForm />);
     const field = await screen.findByLabelText("Username");
-    await user.click(screen.getByRole("button", { name: "Change username" }));
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    await user.click(screen.getByRole("button", { name: "Save username" }));
+    expect(rename.renameUser).not.toHaveBeenCalled();
     await user.clear(field);
-    await user.click(screen.getByRole("button", { name: "Change username" }));
+    await user.click(screen.getByRole("button", { name: "Save username" }));
     expect(await screen.findByText("Enter a username.")).toBeTruthy();
     expect(rename.renameUser).not.toHaveBeenCalled();
+  });
+
+  it("says who you are now once the rename is done", async () => {
+    rename.done = true;
+    render(<UsernameForm />);
+    expect(await screen.findByText(/Username changed\. You are now owner/)).toBeTruthy();
   });
 });

@@ -43,13 +43,13 @@ test.describe("a visible focus ring on every Tab stop", () => {
     expect(await ringless(page, 14)).toEqual([]);
   });
 
-  test("the account menu and the theme dialog", async ({ app: page }) => {
+  test("the account menu and the settings page", async ({ app: page }) => {
     await page.goto("week/2026/11/11");
     await OPEN.account(page);
     expect(await ringless(page, 3)).toEqual([]);
     await page.keyboard.press("Escape");
     await OPEN.theme(page);
-    expect(await ringless(page, 4)).toEqual([]);
+    expect(await ringless(page, 12)).toEqual([]);
   });
 
   test("the phone's drawer", async ({ app: page }) => {

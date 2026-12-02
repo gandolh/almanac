@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   MESSAGES,
-  NotificationsDialog,
+  Notifications,
   NotificationsPanel,
   blockedHelp,
   type NotificationsPanelProps,
@@ -79,13 +79,8 @@ describe("the Notifications dialog", () => {
     expect(html).toMatch(/role="status"[^>]*>Sent\./);
   });
 
-  it("renders nothing of itself while closed, and starts by checking when open", () => {
-    expect(renderToStaticMarkup(createElement(NotificationsDialog, { open: false, onClose: () => undefined }))).toBe(
-      "",
-    );
-    const open = renderToStaticMarkup(createElement(NotificationsDialog, { open: true, onClose: () => undefined }));
-    expect(text(open)).toContain("Notifications");
-    expect(text(open)).toContain(MESSAGES.loading);
-    expect(text(open)).toContain("Done");
+  it("starts by checking this browser", () => {
+    const html = renderToStaticMarkup(createElement(Notifications));
+    expect(text(html)).toContain(MESSAGES.loading);
   });
 });

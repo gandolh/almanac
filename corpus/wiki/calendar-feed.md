@@ -1,6 +1,6 @@
 ---
-summary: How Almanac's calendar feed works, built 2026-11-13. One private read-only .ics link per user that a phone's calendar app subscribes to; how rows become VEVENTs (UTC one-offs, series in their zone with RRULE, EXDATE and RECURRENCE-ID, dates for all-day, a VTIMEZONE from the runtime's zone data, no VALARM); the token (256 bits, kept as its SHA-256, shown once); the routes, the 404, the rate limit, the cache headers and the log redaction; the account menu's dialog; subscribing on Android; the known edges.
-updated: 2026-11-13
+summary: How Almanac's calendar feed works, built 2026-11-13. One private read-only .ics link per user that a phone's calendar app subscribes to; how rows become VEVENTs (UTC one-offs, series in their zone with RRULE, EXDATE and RECURRENCE-ID, dates for all-day, a VTIMEZONE from the runtime's zone data, no VALARM); the token (256 bits, kept as its SHA-256, shown once); the routes, the 404, the rate limit, the cache headers and the log redaction; the Settings card; subscribing on Android; the known edges.
+updated: 2026-12-02
 ---
 
 # Calendar feed
@@ -73,19 +73,18 @@ stored. The calendar app expands the rules; the server expands nothing.
   writes `/api/feed/<token>/almanac.ics` instead. The Caddy block keeps no
   access log.
 
-## The dialog
+## The card
 
-Account menu, Calendar feed…: a switch, "Feed for a calendar app". Turning it
+Settings, the Calendar feed card (inline since brief 13; it was a dialog): a switch, "Feed for a calendar app". Turning it
 on makes the link and shows it read-only with Copy link, the line that
-Almanac can't show it again, and how to add it in ICSx⁵. Closed and opened
-again, it says "On since <date>" and that the link was shown once. New link
+Almanac can't show it again, and how to add it in ICSx⁵. Reloaded, it says "On since <date>" and that the link was shown once. New link
 and off each ask first (`ConfirmDialog`). The Playwright spec is
 `web/e2e/feed.spec.ts`.
 
 ## Subscribing on Android
 
 ICSx⁵ (free on F-Droid and Google Play) turns a link into a calendar the
-phone's own calendar app shows. In Almanac: account menu, Calendar feed…, turn
+phone's own calendar app shows. In Almanac: account menu, Settings, Calendar feed, turn
 it on, Copy link. In ICSx⁵: +, paste the link, leave the user name and password
 empty, name it, and pick the sync interval in its settings. The events show
 read-only; edit them in Almanac. Not tried on a real phone yet.

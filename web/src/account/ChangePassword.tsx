@@ -1,40 +1,15 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
   useChangePassword,
   useSession,
   useSetLocalPassword,
-  useWardResult,
   type AuthError,
 } from "../../vendor/ward/ward-auth-react.js";
 import { accountMessage } from "../auth/messages";
 import "../auth/session";
 import { Button } from "../components/Button";
-import { Dialog } from "../components/ui/Dialog";
 import { AlertIcon, AuthField } from "../components/Field";
 import { ERROR_NOTE, ERROR_NOTE_TEXT } from "../components/looks";
-
-let open = false;
-let returnFocus: HTMLElement | null = null;
-const listeners = new Set<() => void>();
-
-function setOpen(next: boolean): void {
-  if (next === open) return;
-  open = next;
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export function openChangePassword(): void {
-  if (open) return;
-  returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  setOpen(true);
-}
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -54,91 +29,40 @@ export function checkPasswords(entry: PasswordEntry, needsCurrent: boolean): Pas
   return problems;
 }
 
-export function ChangePasswordDialog() {
-  const isOpen = useSyncExternalStore(
-    subscribe,
-    () => open,
-    () => false,
-  );
-  const { result, clear } = useWardResult();
-  const confirmed = result === "reauthenticated";
-
-  useEffect(() => {
-    if (confirmed) setOpen(true);
-  }, [confirmed]);
-
-  if (!isOpen) return null;
-  return (
-    <PasswordDialog
-      onClose={() => {
-        setOpen(false);
-        if (confirmed) clear();
-        if (returnFocus?.isConnected) returnFocus.focus();
-        returnFocus = null;
-      }}
-    />
-  );
-}
-
-function PasswordDialog({ onClose }: { onClose: () => void }) {
-  const formId = useId();
+export function PasswordSection() {
   const session = useSession();
   const user = session.status === "signed_in" ? session.user : null;
   const hasPassword = user?.hasPassword ?? true;
   const change = useChangePassword();
   const local = useSetLocalPassword();
 
-  const cancel = (
-    <Button variant="quiet" onClick={onClose}>
-      Cancel
-    </Button>
-  );
-  const submit = (label: string, pending: boolean) => (
-    <Button type="submit" form={formId} variant="primary" disabled={pending}>
-      {pending ? "Saving…" : label}
-    </Button>
-  );
-
-  let title = "Change password";
-  let body;
-  let footer;
   if (change.done || local.done) {
-    title = local.done ? "Password set" : "Password changed";
-    body = (
-      <p className="text-body leading-body text-ink-2" role="status">
-        You're still signed in here. Almanac signed you out everywhere else; use the new password there.
+    return (
+      <p className="text-meta leading-body text-ink-2" role="status">
+        {local.done ? "Password set." : "Password changed."} You're still signed in here. Almanac signed you out
+        everywhere else; use the new password there.
       </p>
     );
-    footer = (
-      <Button variant="primary" autoFocus onClick={onClose}>
-        Done
-      </Button>
-    );
-  } else if (hasPassword) {
-    body = (
+  }
+  if (hasPassword) {
+    return (
       <PasswordForm
-        id={formId}
         username={user?.username ?? ""}
         needsCurrent
+        submitLabel="Change password"
         failure={change.error}
         onSubmit={(entry) => change.changePassword(entry.current, entry.next)}
         onEdit={change.reset}
         pending={change.pending}
       />
     );
-    footer = (
-      <>
-        {cancel}
-        {submit("Change password", change.pending)}
-      </>
-    );
-  } else if (local.reauthenticated) {
-    title = "Set a password";
-    body = (
+  }
+  if (local.reauthenticated) {
+    return (
       <PasswordForm
-        id={formId}
         username={user?.username ?? ""}
         needsCurrent={false}
+        submitLabel="Set password"
         intro="Ward confirmed it's you. Choose a password for Almanac, so you can sign in without Ward too."
         failure={local.error}
         onSubmit={(entry) => local.setPassword(entry.next)}
@@ -146,34 +70,21 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
         pending={local.pending}
       />
     );
-    footer = (
-      <>
-        {cancel}
-        {submit("Set password", local.pending)}
-      </>
-    );
-  } else {
-    title = "Set a password";
-    body = <ConfirmWithWard failure={local.error} />;
-    footer = (
-      <>
-        {cancel}
-        <Button variant="primary" disabled={local.pending} data-autofocus onClick={() => void local.reauthenticate()}>
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <ConfirmWithWard failure={local.error} />
+      <div className="flex">
+        <Button variant="primary" disabled={local.pending} onClick={() => void local.reauthenticate()}>
           {local.pending ? "Opening Ward…" : "Confirm with Ward"}
         </Button>
-      </>
-    );
-  }
-
-  return (
-    <Dialog open onClose={onClose} title={title} size="small" dismissOnBackdrop={false} footer={footer}>
-      {body}
-    </Dialog>
+      </div>
+    </div>
   );
 }
 
 interface PasswordFormProps {
-  id: string;
+  submitLabel: string;
   username: string;
   needsCurrent: boolean;
   intro?: string;
@@ -186,7 +97,7 @@ interface PasswordFormProps {
 const FIELDS = ["current", "next", "repeat"] as const;
 
 function PasswordForm(props: PasswordFormProps) {
-  const { id, username, needsCurrent, intro, pending, failure, onSubmit, onEdit } = props;
+  const { submitLabel, username, needsCurrent, intro, pending, failure, onSubmit, onEdit } = props;
   const [entry, setEntry] = useState<PasswordEntry>({ current: "", next: "", repeat: "" });
   const [problems, setProblems] = useState<PasswordProblems>({});
   const currentRef = useRef<HTMLInputElement>(null);
@@ -221,7 +132,7 @@ function PasswordForm(props: PasswordFormProps) {
   const blockFailure = failure !== null && !wrongCurrent ? accountMessage(failure) : null;
 
   return (
-    <form id={id} className="flex flex-col gap-4" onSubmit={submit} noValidate>
+    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       {intro && <p className="text-body leading-body text-ink-2">{intro}</p>}
       <input
         className="sr-only"
@@ -239,7 +150,6 @@ function PasswordForm(props: PasswordFormProps) {
           label="Current password"
           type="password"
           autoComplete="current-password"
-          data-autofocus
           value={entry.current}
           error={currentError}
           onChange={update("current")}
@@ -250,7 +160,6 @@ function PasswordForm(props: PasswordFormProps) {
         label="New password"
         type="password"
         autoComplete="new-password"
-        data-autofocus={needsCurrent ? undefined : true}
         value={entry.next}
         error={problems.next}
         hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
@@ -271,6 +180,11 @@ function PasswordForm(props: PasswordFormProps) {
           <span className={ERROR_NOTE_TEXT}>{blockFailure}</span>
         </p>
       )}
+      <div className="flex">
+        <Button type="submit" variant="primary" disabled={pending}>
+          {pending ? "Saving…" : submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }

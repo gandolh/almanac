@@ -13,6 +13,7 @@ export const ROUTES = {
   month: "/month/:y/:m/:d",
   year: "/year/:y/:m/:d",
   search: "/search",
+  settings: "/settings",
 } as const;
 
 export type RouteName = keyof typeof ROUTES;
@@ -31,6 +32,7 @@ export type RouteOf<N extends RouteName> = Extract<Route, { name: N }>;
 export const HOME: RouteOf<"home"> = { name: "home", params: {} };
 export const LOGIN: RouteOf<"login"> = { name: "login", params: {} };
 export const SEARCH: RouteOf<"search"> = { name: "search", params: {} };
+export const SETTINGS: RouteOf<"settings"> = { name: "settings", params: {} };
 
 export function route<N extends RouteName>(name: N, params: RouteParams<N>): RouteOf<N> {
   return { name, params } as RouteOf<N>;

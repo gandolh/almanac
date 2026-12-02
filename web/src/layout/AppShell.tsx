@@ -3,12 +3,15 @@ import type { Temporal } from "temporal-polyfill";
 import { PlusIcon } from "../components/icons";
 import { Drawer } from "../components/ui/Drawer";
 import { Toaster } from "../components/ui/Toast";
+import { useWardResult } from "../../vendor/ward/ward-auth-react.js";
 import { useSettings, useToday } from "../data/settings";
 import { DEFAULT_VIEW, rangeTitle, rangeTitleShort, stepDate, type View } from "../dates";
 import { useEventEditor } from "../event/EventEditor";
 import {
   SEARCH,
+  SETTINGS,
   dateOfRoute,
+  goBack,
   isViewRoute,
   lastViewRoute,
   navigate,
@@ -22,6 +25,7 @@ import {
   type Route,
 } from "../router";
 import { SearchResults } from "../search/SearchResults";
+import { SettingsPage } from "../settings/SettingsPage";
 import { YearView } from "../year/YearView";
 import { runCommand } from "./commands";
 import { useShortcuts, type Shortcut } from "./shortcuts";
@@ -35,10 +39,12 @@ import { cn } from "../lib/cn";
 
 const CalendarArea = lazy(() => import("../calendar/CalendarArea").then((m) => ({ default: m.CalendarArea })));
 
-export type Place = { kind: "view"; view: View; date: Temporal.PlainDate } | { kind: "search" } | { kind: "home" };
+export type Place =
+  { kind: "view"; view: View; date: Temporal.PlainDate } | { kind: "search" } | { kind: "settings" } | { kind: "home" };
 
 export function placeOf(route: Route): Place {
   if (route.name === "search") return { kind: "search" };
+  if (route.name === "settings") return { kind: "settings" };
   if (isViewRoute(route)) {
     const date = dateOfRoute(route);
     if (date !== null) return { kind: "view", view: route.name, date };
@@ -49,6 +55,7 @@ export function placeOf(route: Route): Place {
 export function documentTitle(place: Place): string {
   if (place.kind === "view") return `${rangeTitle(place.view, place.date)} · Almanac`;
   if (place.kind === "search") return "Search · Almanac";
+  if (place.kind === "settings") return "Settings · Almanac";
   return "Almanac";
 }
 
@@ -95,9 +102,19 @@ export function AppShell() {
       if (settingsStatus !== "loading") navigate(viewRoute(DEFAULT_VIEW, today), { replace: true });
       return;
     }
-    const canonical = place.kind === "view" ? viewRoute(place.view, place.date) : SEARCH;
+    const canonical =
+      place.kind === "view" ? viewRoute(place.view, place.date) : place.kind === "settings" ? SETTINGS : SEARCH;
     if (pathname !== pathFor(canonical)) replaceWithCanonical(canonical);
   }, [place, pathname, settingsStatus, today]);
+
+  const ward = useWardResult();
+  const cameBackFromWard = ward.result !== undefined || ward.error !== undefined;
+  const sentToSettings = useRef(false);
+  useEffect(() => {
+    if (!cameBackFromWard || sentToSettings.current) return;
+    sentToSettings.current = true;
+    if (place.kind !== "settings") navigate(SETTINGS, { replace: true });
+  }, [cameBackFromWard, place.kind]);
 
   useEffect(() => {
     if (place.kind === "view") rememberViewRoute(viewRoute(place.view, place.date));
@@ -144,6 +161,7 @@ export function AppShell() {
 
   let main: ReactNode = null;
   if (place.kind === "search") main = <SearchResults query={query} />;
+  else if (place.kind === "settings") main = <SettingsPage />;
   else if (place.kind === "view") {
     const shown = place.view;
     main =
@@ -185,9 +203,12 @@ export function AppShell() {
               ? (desktop ? rangeTitle : rangeTitleShort)(place.view, place.date)
               : place.kind === "search"
                 ? "Search"
-                : ""
+                : place.kind === "settings"
+                  ? "Settings"
+                  : ""
           }
           layout={barLayout}
+          onBack={place.kind === "settings" ? () => goBack(lastViewRoute()) : undefined}
           sidebarOpen={wide ? columnOpen : drawerShown}
           menuButtonRef={menuButton}
           onMenu={() => {
@@ -201,7 +222,7 @@ export function AppShell() {
         />
       </div>
       <div className="flex min-h-0 flex-1">
-        {wide && (
+        {wide && place.kind !== "settings" && (
           <aside
             id="sidebar"
             className="w-[calc(var(--width-sidebar)+28px)] flex-none overflow-y-auto overscroll-contain pt-4 pb-7 pl-7"
@@ -229,7 +250,7 @@ export function AppShell() {
       <Drawer open={drawerShown} onClose={closeDrawer} returnFocus={menuButton}>
         {sidebar}
       </Drawer>
-      {!desktop && (
+      {!desktop && place.kind !== "settings" && (
         <>
           {!drawerShown && (
             <button

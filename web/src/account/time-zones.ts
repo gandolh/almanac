@@ -110,3 +110,7 @@ export function matchesZone(entry: ZoneEntry, query: string): boolean {
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   return tokens.every((token) => matchesToken(entry, token));
 }
+
+export function zoneCity(timeZone: string): string {
+  return (timeZone.split("/").at(-1) ?? timeZone).replaceAll("_", " ");
+}

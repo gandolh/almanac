@@ -113,34 +113,22 @@ const SHOTS: Shot[] = [
     },
   },
   { name: "account-menu", path: "week/2026/11/11", steps: async (page) => OPEN.account(page) },
+  { name: "settings", path: "settings" },
+  {
+    name: "settings-lower",
+    path: "settings",
+    steps: async (page) => {
+      await page.locator("main").evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+    },
+  },
   {
     name: "time-zone",
-    path: "week/2026/11/11",
+    path: "settings",
     steps: async (page) => {
-      await OPEN.account(page);
-      await page.getByRole("menuitem", { name: /^Time zone/ }).click();
+      await page.getByRole("region", { name: "Time zone" }).getByRole("button", { name: "Change" }).click();
       await page.getByRole("dialog", { name: "Time zone" }).waitFor();
     },
   },
-  {
-    name: "change-password",
-    path: "week/2026/11/11",
-    steps: async (page) => {
-      await OPEN.account(page);
-      await page.getByRole("menuitem", { name: "Change password" }).click();
-      await page.getByRole("dialog").waitFor();
-    },
-  },
-  {
-    name: "notifications",
-    path: "week/2026/11/11",
-    steps: async (page) => {
-      await OPEN.account(page);
-      await page.getByRole("menuitem", { name: "Notifications" }).click();
-      await page.getByRole("dialog").waitFor();
-    },
-  },
-  { name: "theme", path: "week/2026/11/11", steps: async (page) => OPEN.theme(page) },
   {
     name: "drawer",
     path: "week/2026/11/11",

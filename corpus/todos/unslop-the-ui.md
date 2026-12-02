@@ -27,7 +27,7 @@ and on its six owner calls. No brief is filed yet. Deploy: `node cli.ts almanac 
 
 | File and line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `web/src/account/CalendarFeed.tsx:22` | `It holds every event in all your calendars, read-only and without reminders: Almanac's notifications stay the reminder.` | `It holds every event in all your calendars, read-only and without reminders. Reminders stay with Almanac's notifications.` | 14, 27 |
+| `web/src/account/CalendarFeed.tsx:22` | `It holds every event in all your calendars, read-only and without reminders: Almanac's notifications stay the reminder.` | `It holds every event in all your calendars, read-only and without reminders. Reminders stay with Almanac's notifications.` | 14, 27. Done 2026-12-02 in brief 13. |
 
 ### Failed loads
 

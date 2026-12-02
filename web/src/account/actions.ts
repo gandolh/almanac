@@ -2,7 +2,6 @@ import { useSession, useWardResult, type AuthError, type SessionState } from "..
 import { accountMessage } from "../auth/messages";
 import { authClient } from "../auth/session";
 import { LOGIN, pathFor } from "../router";
-import { openChangePassword } from "./ChangePassword";
 
 export class AccountActionError extends Error {
   readonly code: AuthError["code"];
@@ -26,10 +25,6 @@ export function wardLinkOf(state: SessionState): WardLink {
 
 export function useWardLink(): WardLink {
   return wardLinkOf(useSession());
-}
-
-export async function changePassword(): Promise<void> {
-  openChangePassword();
 }
 
 export async function linkWard(currentPassword: string): Promise<void> {
