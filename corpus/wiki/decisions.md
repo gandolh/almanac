@@ -197,3 +197,6 @@ between those roles, so each became a gray at its old WCAG luminance, which keep
 The scrim and the light shadows use `rgb(17 19 22)` instead of the olive `rgb(26 27 20)`. This overrides
 the approved redesign's olive neutrals ([redesign.md](redesign.md)). Text, the moss accent, the now line
 and the calendar colours stay.
+
+## Inputs are white in light
+_2026-12-02_, brief 11. The owner: "The inputs should have white background i think", and the double border on the Day/Week/Month/Year switch "looks kind of bad". In light, the field role for inputs, selects and the search field is now the surface fill (`--color-input`); dark keeps the sunk fill. The edge became `--color-input-edge` (`#848990` in light, the lightest gray at 3:1 on both white and the ground). The reason: dialogs are white, so a gray well read as dull. Rejected: keeping the gray well with a lighter edge. `--color-field` stays for wells that are not inputs. The view switch is one segmented control: sunk track, raised selected segment, no ring. This overrides brief 09's "field = sunk fill (inputs, wells)" for light inputs.

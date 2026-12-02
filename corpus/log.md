@@ -522,3 +522,7 @@ Researched, no code changed. Words: 4 Change, 5 Owner, 15 Keep. Look: detector 0
 ## [2026-12-02] brief | Briefs 11-17 filed from the owner's asks
 
 The owner's asks of 2026-12-02, one brief each: 11 the view switch as one segmented control, search and white inputs; 12 a selected interval stays visible as a draft block; 13 a settings page (username, password, time zone, theme, phone notifications, calendar feed) reached from the account menu; 14 a notification centre with a bell (a stored list, a new table); 15 smoother transitions (sidebar width and opacity, overlay exits, a view fade) with a short research step; 16 import events from an .ics file (overrides the 2026-10-16 "no import" call); 17 research on a live Google Calendar link, which files its own build briefs. Nothing is built. The unslop todo's calendar feed row is folded into brief 13.
+
+## [2026-12-02] brief | Brief 11 done: the view switch, the search field and the inputs
+
+The view switch is one sunk segmented control (no border, raised selected segment), the phone ViewBar lost its accent ring, and inputs, selects and the search field are white in light via `--color-input` and `--color-input-edge`. See [wiki/decisions.md](wiki/decisions.md) and [briefs/done/11-the-view-switch-search-and-inputs-look-right.md](briefs/done/11-the-view-switch-search-and-inputs-look-right.md).

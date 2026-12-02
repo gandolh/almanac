@@ -74,3 +74,7 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): "the double border on the time picker (day, week month year) looks kind of bad. Maybe you can use a better design for it", "Search has a weird contrast in it between text and background", "The inputs should have white background i think."
 - The controller's calls: the single sunk-track segmented control with a raised selected segment, the two new tokens, applying the phone bar the same way, and keeping the visible input edge for accessibility.
+
+## Outcome
+
+Done 2026-12-02. `ViewSwitcher` is a `bg-field` track with no border and a raised `bg-surface` selected segment (`bg-control` in dark), 32 px links; `ViewBar` lost its inset ring. New tokens `--color-input` (surface in light, field in dark) and `--color-input-edge` (`#848990` light, outline in dark) replace `bg-field border-outline` in `event/looks.ts`, `components/Field.tsx` and `SearchBox.tsx` (field and the wide opener). Edge contrast: `#848990` is 3.52:1 on white and 3.03:1 on the ground `#eceef1`; `#868b92` (the expected value) gives only 2.95:1 on the ground, so the lightest passing gray is `#848990`, slightly softer than `#7e8084`. Dark edge is `#7e8184` on the `#1d2024` surface (about 4:1). Text on `#ffffff`: ink about 17:1, muted placeholder 6.49:1. The current view reads by fill, shadow and weight. Left as is: the sidebar's rename field (`calendars/CalendarRow.tsx`, a borderless inline field). Shots in [verify/2026-12-02-controls/](../../verify/2026-12-02-controls/).

@@ -21,6 +21,9 @@ proposed. Three recorded lines change; the old line stays here as history.
   `#e2e5e9`/`#0b0c0e`, hairline and divider `#d5d9df`/`#34383e`, control
   `#e1e4e7`/`#2a2c2f`, outline `#7e8084`/`#7e8184`. The moss accent, text and
   calendar colours stay.
+  Since 2026-12-02 (brief 11) inputs, selects and the search field are white in light
+  (`--color-input`, edge `--color-input-edge` `#848990`); the view switch is one sunk
+  segmented control with a raised selected segment and no accent ring.
   Google's palette, Roboto, the level shadows and the red now dot are gone.
 - **The calendar colours differ by theme.** Was (2026-11-11): "The calendar
   colours are data and look the same in both themes, so the text on an event is
