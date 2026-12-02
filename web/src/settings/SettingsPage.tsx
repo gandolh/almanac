@@ -12,6 +12,7 @@ import { Button } from "../components/Button";
 import { AlertIcon } from "../components/Field";
 import { useSettings } from "../data/settings";
 import { Import } from "./ImportCard";
+import { GoogleCalendar } from "./LinkCard";
 
 export const PASSWORD_HEADING_ID = "settings-password";
 
@@ -154,6 +155,9 @@ export function SettingsPage() {
       </Card>
       <Card title="Import">
         <Import />
+      </Card>
+      <Card title="Google Calendar">
+        <GoogleCalendar />
       </Card>
     </div>
   );
