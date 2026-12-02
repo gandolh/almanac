@@ -96,6 +96,25 @@ describe("whenLines", () => {
   });
 });
 
+describe("EventDetails of a linked calendar", () => {
+  const holidays: Calendar = { ...work, id: 5, name: "Holidays", linked: true };
+  const html = details({ calendar: holidays });
+
+  it("shows the lock line where Edit and Delete were", () => {
+    expect(html).toContain("Read-only. Change it in Google Calendar.");
+    expect(html).toContain("<svg");
+    expect(html).not.toContain("Edit event");
+    expect(html).not.toContain("Delete event");
+  });
+
+  it("keeps Edit and Delete for a calendar of the user's", () => {
+    const own = details();
+    expect(own).toContain("Edit event");
+    expect(own).toContain("Delete event");
+    expect(own).not.toContain("Read-only");
+  });
+});
+
 describe("EventDetails", () => {
   it("shows the reminder in words under its label, and nothing when there is none", () => {
     expect(details()).not.toContain("Reminder");

@@ -36,6 +36,7 @@ export function toEventInputs(occurrences: readonly Occurrence[], calendars: rea
       allDay: occurrence.allDay,
       color,
       contrastColor: calendarInk(calendar.color),
+      ...(calendar.linked ? { editable: false } : {}),
       extendedProps: { occurrence },
     });
   }

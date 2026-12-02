@@ -115,6 +115,10 @@ export function useCalendars(): CalendarsView {
   return useMemo(() => ({ calendars: state.value, status: state.status, error: state.error, ...actions }), [state]);
 }
 
+export function ownCalendars(calendars: readonly Calendar[]): readonly Calendar[] {
+  return calendars.filter((calendar) => !calendar.linked);
+}
+
 export function currentCalendars(): readonly Calendar[] {
   return calendarsStore.resource.store.getState().value;
 }

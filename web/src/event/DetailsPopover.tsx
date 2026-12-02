@@ -1,7 +1,16 @@
 import { describeReminder, describeRepeat, type Calendar, type Occurrence } from "@almanac/shared";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { displayTitle } from "../calendar/events";
-import { BellIcon, CalendarIcon, CloseIcon, DeleteIcon, EditIcon, NotesIcon, PlaceIcon } from "../components/icons";
+import {
+  BellIcon,
+  CalendarIcon,
+  CloseIcon,
+  DeleteIcon,
+  EditIcon,
+  LockIcon,
+  NotesIcon,
+  PlaceIcon,
+} from "../components/icons";
 import { Button } from "../components/Button";
 import { Sheet } from "../components/ui/Sheet";
 import { useIsDesktop } from "../components/viewport";
@@ -139,28 +148,35 @@ export function EventDetails({
           <p className={TEXT_CLASS}>{calendar.name}</p>
         </DetailRow>
       )}
-      <div className="mt-1 flex items-center gap-2 border-t border-hairline pt-2.5">
-        <Button
-          variant="danger"
-          className={cn("me-auto", phone && "min-h-12")}
-          aria-label="Delete event"
-          title="Delete event"
-          icon={<DeleteIcon size={18} />}
-          onClick={onDelete}
-        >
-          Delete
-        </Button>
-        <Button
-          variant="quiet"
-          className={cn(phone && "min-h-12 px-[18px]")}
-          aria-label="Edit event"
-          title="Edit event"
-          icon={<EditIcon size={18} />}
-          onClick={onEdit}
-        >
-          Edit
-        </Button>
-      </div>
+      {calendar?.linked ? (
+        <p className="mt-1 flex items-center gap-2 border-t border-hairline pt-2.5 text-meta leading-5 text-ink-2">
+          <LockIcon size={16} />
+          Read-only. Change it in Google Calendar.
+        </p>
+      ) : (
+        <div className="mt-1 flex items-center gap-2 border-t border-hairline pt-2.5">
+          <Button
+            variant="danger"
+            className={cn("me-auto", phone && "min-h-12")}
+            aria-label="Delete event"
+            title="Delete event"
+            icon={<DeleteIcon size={18} />}
+            onClick={onDelete}
+          >
+            Delete
+          </Button>
+          <Button
+            variant="quiet"
+            className={cn(phone && "min-h-12 px-[18px]")}
+            aria-label="Edit event"
+            title="Edit event"
+            icon={<EditIcon size={18} />}
+            onClick={onEdit}
+          >
+            Edit
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

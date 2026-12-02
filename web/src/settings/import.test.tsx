@@ -19,7 +19,8 @@ vi.mock("../data/settings", () => ({ useSettings: () => ({ timeZone: "Europe/Buc
 vi.mock("../data/occurrences", () => ({ notifyOccurrencesChanged: mocks.notify }));
 vi.mock("../components/ui/Toast", () => ({ showToast: mocks.toast }));
 vi.mock("../data/calendars", () => ({
-  useCalendars: () => ({ calendars: CALENDARS, refresh: mocks.refresh }),
+  useCalendars: () => ({ calendars: [...CALENDARS, HOLIDAYS], refresh: mocks.refresh }),
+  ownCalendars: (calendars: Calendar[]) => calendars.filter((calendar) => !calendar.linked),
 }));
 
 import { Import, ImportPanel, type ImportPanelProps } from "./ImportCard";
@@ -47,6 +48,17 @@ const CALENDARS: Calendar[] = [
     updatedAt: "2026-10-01T08:00:00Z",
   },
 ];
+
+const HOLIDAYS: Calendar = {
+  id: 3,
+  name: "Holidays in Romania",
+  color: "red",
+  visible: true,
+  position: 2,
+  linked: true,
+  createdAt: "2026-10-01T08:00:00Z",
+  updatedAt: "2026-10-01T08:00:00Z",
+};
 
 const FILE_TEXT = "BEGIN:VCALENDAR\r\nX-WR-CALNAME:Choir\\, and home\r\nEND:VCALENDAR\r\n";
 
@@ -229,6 +241,14 @@ describe("importing a file", () => {
     expect(mocks.toast).toHaveBeenCalledWith("Imported 5 events into Choir, and home, 1 skipped.");
     expect(screen.getByRole("status").textContent).toBe("Imported 5 events into Choir, and home, 1 skipped.");
     expect(screen.getByText("No file chosen")).toBeTruthy();
+  });
+
+  it("offers My calendars only, not a linked calendar", () => {
+    render(<Import />);
+    const options = [...screen.getByLabelText("Import into").querySelectorAll("option")].map(
+      (each) => each.textContent,
+    );
+    expect(options).toEqual(["New calendar named after the file", "Personal", "Work"]);
   });
 
   it("imports into a calendar of the user's without refreshing the list", async () => {

@@ -4,7 +4,7 @@ import { Button } from "../components/Button";
 import { CalendarIcon, ClockIcon, CloseIcon } from "../components/icons";
 import { Popover } from "../components/ui/Popover";
 import { useDismiss } from "../components/ui/exit";
-import { useCalendars } from "../data/calendars";
+import { ownCalendars, useCalendars } from "../data/calendars";
 import { createEvent } from "../data/occurrences";
 import { useSettings } from "../data/settings";
 import type { QuickCreateInit } from "./editor-session";
@@ -49,7 +49,7 @@ export function QuickCreate(props: QuickCreateProps) {
 
 export function QuickCreateForm({ init, onClose, onSaved, onMoreOptions }: QuickCreateProps) {
   const { timeZone } = useSettings();
-  const { calendars } = useCalendars();
+  const calendars = ownCalendars(useCalendars().calendars);
   const [title, setTitle] = useState("");
   const [chosen, setChosen] = useState<number | null>(null);
   const [lastCalendar] = useState(readLastCalendar);

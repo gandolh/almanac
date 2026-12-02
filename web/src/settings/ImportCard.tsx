@@ -4,7 +4,7 @@ import { isApiError } from "../api";
 import { Button } from "../components/Button";
 import { ERROR_NOTE } from "../components/looks";
 import { showToast } from "../components/ui/Toast";
-import { useCalendars } from "../data/calendars";
+import { ownCalendars, useCalendars } from "../data/calendars";
 import { notifyOccurrencesChanged } from "../data/occurrences";
 import { useSettings } from "../data/settings";
 import { LABEL, SELECT_WIDE } from "../event/looks";
@@ -227,7 +227,8 @@ function failureMessage(error: unknown, action: "review" | "import"): string {
 
 export function Import() {
   const { timeZone } = useSettings();
-  const { calendars, refresh } = useCalendars();
+  const { calendars: all, refresh } = useCalendars();
+  const calendars = ownCalendars(all);
   const [file, setFile] = useState<ChosenFile | null>(null);
   const [target, setTarget] = useState(NEW_CALENDAR);
   const [review, setReview] = useState<ImportResult | null>(null);
@@ -268,7 +269,7 @@ export function Import() {
         setReview(result);
         return;
       }
-      if (result.calendar.id !== null && !calendars.some((calendar) => calendar.id === result.calendar.id)) {
+      if (result.calendar.id !== null && !all.some((calendar) => calendar.id === result.calendar.id)) {
         await refresh().catch(() => undefined);
       }
       notifyOccurrencesChanged();

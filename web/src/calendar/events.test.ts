@@ -72,6 +72,14 @@ describe("toEventInputs", () => {
     expect(occurrenceOf(event as { extendedProps: Record<string, unknown> })).toBe(timed);
   });
 
+  it("marks a linked calendar's events as not editable, and leaves the others alone", () => {
+    const linked = calendar(4, { linked: true });
+    const [fixed] = toEventInputs([occurrence("e1", { calendarId: 4 })], [linked]);
+    expect(fixed?.editable).toBe(false);
+    const [free] = toEventInputs([occurrence("e2")], [work]);
+    expect(free).not.toHaveProperty("editable");
+  });
+
   it("passes all-day dates through, end exclusive", () => {
     const [event] = toEventInputs(
       [occurrence("e2", { allDay: true, start: "2026-10-16", end: "2026-10-18", calendarId: 2 })],
