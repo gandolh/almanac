@@ -10,6 +10,7 @@ import { useSettings, useToday } from "../data/settings";
 import { Temporal, dateKey, instantRange, monthName, sameDate, visibleRange, type DateSpan } from "../dates";
 import { DayList } from "./DayList";
 import { markedDays } from "./days";
+import { cn } from "../lib/cn";
 
 const MONTHS_CLASS = [
   "grid grid-cols-[minmax(0,1fr)] justify-items-center gap-x-6 gap-y-5",
@@ -19,6 +20,7 @@ const MONTHS_CLASS = [
 
 export interface YearViewProps {
   year: number;
+  fade?: string;
   onOpenDay(date: Temporal.PlainDate): void;
   onOpenMonth(date: Temporal.PlainDate): void;
 }
@@ -27,7 +29,7 @@ function yearSpan(year: number): DateSpan {
   return visibleRange("year", Temporal.PlainDate.from({ year, month: 1, day: 1 }));
 }
 
-export function YearView({ year, onOpenDay, onOpenMonth }: YearViewProps) {
+export function YearView({ year, fade, onOpenDay, onOpenMonth }: YearViewProps) {
   const today = useToday();
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
@@ -63,7 +65,7 @@ export function YearView({ year, onOpenDay, onOpenMonth }: YearViewProps) {
       className="@container/year min-h-0 flex-1 overflow-auto rounded-card border border-hairline bg-surface px-6 pt-4 pb-5 shadow-card"
       aria-label="Year view"
     >
-      <div className={MONTHS_CLASS}>
+      <div className={cn(MONTHS_CLASS, fade)}>
         {Array.from({ length: 12 }, (_, index) => (
           <YearMonth
             key={index}

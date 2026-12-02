@@ -42,14 +42,16 @@ import {
   type WireSpan,
 } from "./events";
 import { holdSelection } from "./selection";
+import { cn } from "../lib/cn";
 
 export interface CalendarAreaProps {
   view: CalendarView;
   date: Temporal.PlainDate;
   onNavigate(view: View, date: Temporal.PlainDate): void;
+  fade?: string;
 }
 
-export function CalendarArea({ view, date, onNavigate }: CalendarAreaProps) {
+export function CalendarArea({ view, date, onNavigate, fade }: CalendarAreaProps) {
   const { timeZone } = useSettings();
   const colorScheme = useColorScheme();
   const { calendars } = useCalendars();
@@ -193,6 +195,7 @@ export function CalendarArea({ view, date, onNavigate }: CalendarAreaProps) {
         ref={calendarRef}
         plugins={PLUGINS}
         {...OPTIONS}
+        className={cn(OPTIONS.className, fade)}
         colorScheme={colorScheme}
         nowIndicatorHeaderContent={nowChip}
         initialView={VIEW_TYPES[view]}

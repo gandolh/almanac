@@ -5,7 +5,7 @@ import { Drawer } from "../components/ui/Drawer";
 import { Toaster } from "../components/ui/Toast";
 import { useWardResult } from "../../vendor/ward/ward-auth-react.js";
 import { useSettings, useToday } from "../data/settings";
-import { DEFAULT_VIEW, rangeTitle, rangeTitleShort, stepDate, type View } from "../dates";
+import { DEFAULT_VIEW, dateKey, rangeTitle, rangeTitleShort, stepDate, visibleRange, type View } from "../dates";
 import { useEventEditor } from "../event/EventEditor";
 import {
   SEARCH,
@@ -28,6 +28,7 @@ import { SearchResults } from "../search/SearchResults";
 import { SettingsPage } from "../settings/SettingsPage";
 import { YearView } from "../year/YearView";
 import { runCommand } from "./commands";
+import { useRangeFade } from "./range-fade";
 import { useShortcuts, type Shortcut } from "./shortcuts";
 import { useSwipe } from "./swipe";
 import { Sidebar } from "./Sidebar";
@@ -144,6 +145,9 @@ export function AppShell() {
 
   useSwipe(mainRef, !desktop && place.kind === "view", (by) => go(view, stepDate(view, date, by)));
   const agenda = !desktop && place.kind === "view" && place.view === "week";
+  const fade = useRangeFade(
+    place.kind === "view" ? `${place.view} ${dateKey(visibleRange(place.view, place.date).start)}` : null,
+  );
 
   const barLayout: BarLayout = wide ? "wide" : desktop ? "tablet" : "phone";
   const drawerShown = !wide && drawerOpen;
@@ -168,14 +172,15 @@ export function AppShell() {
       shown === "year" ? (
         <YearView
           year={place.date.year}
+          fade={fade}
           onOpenDay={(day) => go("day", day)}
           onOpenMonth={(first) => go("month", first)}
         />
       ) : shown === "week" && !desktop ? (
-        <WeekAgenda date={place.date} today={today} onNavigate={go} />
+        <WeekAgenda date={place.date} today={today} onNavigate={go} fade={fade} />
       ) : (
         <Suspense fallback={<div />}>
-          <CalendarArea view={shown} date={place.date} onNavigate={go} />
+          <CalendarArea view={shown} date={place.date} onNavigate={go} fade={fade} />
         </Suspense>
       );
   }

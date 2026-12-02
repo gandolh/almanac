@@ -18,16 +18,18 @@ import {
 import { DetailsPopover } from "../event/DetailsPopover";
 import { occurrencesOn } from "../year/days";
 import { DayRows } from "./DayRows";
+import { cn } from "../lib/cn";
 
 export interface WeekAgendaProps {
   date: Temporal.PlainDate;
   today: Temporal.PlainDate;
   onNavigate: (view: View, date: Temporal.PlainDate) => void;
+  fade?: string;
 }
 
 const TICKS_MAX = 6;
 
-export function WeekAgenda({ date, today, onNavigate }: WeekAgendaProps) {
+export function WeekAgenda({ date, today, onNavigate, fade }: WeekAgendaProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
   const span = visibleRange("week", date);
@@ -55,7 +57,13 @@ export function WeekAgenda({ date, today, onNavigate }: WeekAgendaProps) {
   const colors = new Map(calendars.map((calendar) => [calendar.id, calendarColor(calendar)]));
 
   return (
-    <div ref={rootRef} className="relative flex flex-col" aria-label="Week view" role="region" data-view="week">
+    <div
+      ref={rootRef}
+      className={cn("relative flex flex-col", fade)}
+      aria-label="Week view"
+      role="region"
+      data-view="week"
+    >
       <div ref={stripRef} className="sticky top-0 z-10 bg-ground px-2 pt-2 pb-1">
         <div
           className="flex gap-0.5 rounded-card border border-hairline bg-surface px-1 pt-1.5 pb-2 shadow-card"

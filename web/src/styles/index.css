@@ -206,6 +206,8 @@
   --animate-scrim-in: scrim-in var(--duration) var(--ease-out);
   --animate-scrim-in-sheet: scrim-in var(--duration-sheet) var(--ease-out);
   --animate-gate-wait-in: gate-wait-in var(--duration) var(--ease-out) 400ms both;
+  --animate-range-in-a: range-in-a 150ms var(--ease-out);
+  --animate-range-in-b: range-in-b 150ms var(--ease-out);
 
   @keyframes float-in {
     from {
@@ -241,6 +243,18 @@
   @keyframes gate-wait-in {
     from {
       opacity: 0;
+    }
+  }
+
+  @keyframes range-in-a {
+    from {
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes range-in-b {
+    from {
+      opacity: 0.5;
     }
   }
 }
