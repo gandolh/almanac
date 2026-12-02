@@ -1,7 +1,15 @@
-import { expect, test } from "./fixtures";
+import { expect, stubApi, test } from "./fixtures";
 import { OPEN } from "./helpers";
 
-const ORDER = ["Account", "Time zone", "Appearance", "Phone notifications", "Calendar feed", "Import"];
+const ORDER = [
+  "Account",
+  "Time zone",
+  "Appearance",
+  "Phone notifications",
+  "Calendar feed",
+  "Import",
+  "Google Calendar",
+];
 
 test("the avatar menu holds the username, Settings and Sign out, and Settings opens the page", async ({
   app: page,
@@ -37,4 +45,14 @@ test("the zone card opens the zone list in a dialog", async ({ app: page }) => {
   await expect(card).toContainText("Bucharest");
   await card.getByRole("button", { name: "Change" }).click();
   await expect(page.getByRole("dialog", { name: "Time zone" })).toBeVisible();
+});
+
+test("the Google Calendar card follows Import, and lists the linked calendars", async ({ app: page }) => {
+  await stubApi(page, { linked: true });
+  await page.goto("settings");
+  const card = page.getByRole("region", { name: "Google Calendar" });
+  await expect(card.getByLabel("Secret address").first()).toBeVisible();
+  await expect(card.getByText("Holidays in Romania")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Replace address" })).toHaveCount(1);
+  await expect(card.getByRole("button", { name: "Sync now" })).toHaveCount(2);
 });

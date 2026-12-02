@@ -4,7 +4,7 @@ export const NOW = "2026-11-11T08:30:00Z";
 
 const API = "**/almanac-api/**";
 
-type CalendarColor = "blue" | "green" | "orange" | "purple";
+type CalendarColor = "blue" | "green" | "orange" | "purple" | "red" | "pink";
 interface FixtureCalendar {
   id: number;
   name: string;
@@ -16,6 +16,11 @@ export const CALENDARS: readonly FixtureCalendar[] = [
   { id: 2, name: "Work", color: "green" },
   { id: 3, name: "Home", color: "orange" },
   { id: 4, name: "Fitness", color: "purple" },
+];
+
+export const LINKED_CALENDARS: readonly FixtureCalendar[] = [
+  { id: 5, name: "Holidays in Romania", color: "red" },
+  { id: 6, name: "Choir", color: "pink" },
 ];
 
 interface FixtureEvent {
@@ -76,6 +81,11 @@ export const EVENTS: readonly FixtureEvent[] = [
   { id: 18, calendarId: 1, title: "Call home", day: SUN, from: "18:00", to: "18:30" },
 ];
 
+const LINKED_EVENTS: readonly FixtureEvent[] = [
+  { id: 101, calendarId: 5, title: "Bridge day", day: FRI, from: null, to: null },
+  { id: 102, calendarId: 6, title: "Choir rehearsal", day: THU, from: "18:30", to: "20:00" },
+];
+
 function instant(day: string, time: string): string {
   const [hour = 0, minute = 0] = time.split(":").map(Number);
   const utc = new Date(`${day}T00:00:00Z`);
@@ -113,6 +123,32 @@ function occurrenceOf(event: FixtureEvent) {
 }
 
 const OCCURRENCES = EVENTS.map(occurrenceOf);
+const LINKED_OCCURRENCES = LINKED_EVENTS.map(occurrenceOf);
+
+const LINKS = [
+  {
+    calendarId: 5,
+    name: "Holidays in Romania",
+    color: "red",
+    kind: "public",
+    eventCount: 42,
+    lastSyncedAt: "2026-11-11T08:20:00.000Z",
+    lastError: null,
+    lastErrorAt: null,
+    window: { from: "2025-11-11", to: "2028-11-11" },
+  },
+  {
+    calendarId: 6,
+    name: "Choir",
+    color: "pink",
+    kind: "private",
+    eventCount: 18,
+    lastSyncedAt: "2026-11-10T16:45:00.000Z",
+    lastError: "not_found",
+    lastErrorAt: "2026-11-11T08:15:00.000Z",
+    window: { from: "2025-11-11", to: "2028-11-11" },
+  },
+] as const;
 
 const NOW_ISO = "2026-11-11T08:30:00.000Z";
 
@@ -130,6 +166,7 @@ export interface StubOptions {
   empty?: boolean;
   slow?: boolean;
   notifications?: boolean;
+  linked?: boolean;
 }
 
 const NOTIFICATIONS = [
@@ -228,6 +265,11 @@ export async function stubApi(page: Page, options: StubOptions = {}): Promise<vo
       const id = body.calendarId ?? (body.dryRun ? null : CALENDARS.length + 1);
       return json(route, { ...IMPORT_REVIEW, dryRun: body.dryRun, calendar: { id, name } });
     }
+    if (path === "/api/links") {
+      if (request.method() === "POST") return json(route, LINKS[0], 201);
+      return json(route, { links: options.linked ? LINKS : [] });
+    }
+    if (path.startsWith("/api/links/")) return json(route, LINKS[0]);
     if (path === "/auth/session") {
       return options.signedOut
         ? json(route, { user: null, session: null, ward: { enabled: false, linked: false } })
@@ -241,11 +283,11 @@ export async function stubApi(page: Page, options: StubOptions = {}): Promise<vo
     if (path === "/api/calendars" && request.method() === "GET") {
       if (options.calendarsFail) return json(route, { error: "internal" }, 500);
       return json(route, {
-        calendars: CALENDARS.map((calendar, position) => ({
+        calendars: [...CALENDARS, ...(options.linked ? LINKED_CALENDARS : [])].map((calendar, position) => ({
           ...calendar,
           visible: true,
           position,
-          linked: false,
+          linked: LINKED_CALENDARS.some((each) => each.id === calendar.id),
           createdAt: "2026-10-01T08:00:00Z",
           updatedAt: "2026-10-01T08:00:00Z",
         })),
@@ -257,7 +299,9 @@ export async function stubApi(page: Page, options: StubOptions = {}): Promise<vo
       const to = when(url.searchParams.get("to") ?? "");
       const found = options.empty
         ? []
-        : OCCURRENCES.filter((occurrence) => when(occurrence.start) < to && when(occurrence.end) > from);
+        : [...OCCURRENCES, ...(options.linked ? LINKED_OCCURRENCES : [])].filter(
+            (occurrence) => when(occurrence.start) < to && when(occurrence.end) > from,
+          );
       return json(route, { occurrences: found });
     }
     if (path === "/api/search") {

@@ -146,6 +146,42 @@ const SHOTS: Shot[] = [
       await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
     },
   },
+  {
+    name: "google-link-card",
+    path: "settings",
+    options: { linked: true },
+    steps: async (page) => {
+      const card = page.getByRole("region", { name: "Google Calendar" });
+      await card.getByText("Holidays in Romania").waitFor();
+      await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    },
+  },
+  {
+    name: "google-link-week",
+    path: "week/2026/11/11",
+    options: { linked: true },
+    steps: async (page, phone) => {
+      await page
+        .locator("[data-view]")
+        .getByRole("button", { name: /Bridge day/ })
+        .first()
+        .waitFor();
+      if (phone) await OPEN.drawer(page);
+    },
+  },
+  {
+    name: "google-link-details",
+    path: "week/2026/11/11",
+    options: { linked: true },
+    steps: async (page) => {
+      await page
+        .locator("[data-view]")
+        .getByRole("button", { name: /Choir rehearsal/ })
+        .first()
+        .click();
+      await page.getByRole("dialog").waitFor();
+    },
+  },
   { name: "notifications-bell", path: "week/2026/11/11", options: { notifications: true } },
   {
     name: "notifications-panel",
