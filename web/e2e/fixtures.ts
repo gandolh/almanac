@@ -164,6 +164,28 @@ const NOTIFICATIONS = [
 
 export const FEED_TOKENS = ["A", "B", "C", "D"].map((letter) => letter.repeat(43));
 
+const IMPORT_REVIEW = {
+  events: { oneOffs: 14, series: 3, exceptions: 2 },
+  alreadyImported: 0,
+  skipped: 1,
+  notes: [
+    {
+      title: "Book club",
+      start: "2026-11-06T17:00:00Z",
+      reason: "repeat_dropped",
+      detail:
+        "It repeats every 2 weeks, which isn't one of Almanac's repeats, so only its first occurrence is imported.",
+    },
+    {
+      title: "Budget review",
+      start: "2026-12-10T08:00:00Z",
+      reason: "time_zone_assumed",
+      detail: `"W. Europe Standard Time" isn't a time zone Almanac knows, so its times are read in Europe/Bucharest.`,
+    },
+    { title: "Order toner", start: null, reason: "no_start", detail: "It has no start." },
+  ],
+};
+
 export async function stubApi(page: Page, options: StubOptions = {}): Promise<void> {
   const feed = { on: false, made: 0 };
   let notifications: { id: number; read: boolean }[] = options.notifications
@@ -199,6 +221,12 @@ export async function stubApi(page: Page, options: StubOptions = {}): Promise<vo
         return route.fulfill({ status: 204 });
       }
       return json(route, { on: feed.on, createdAt: feed.on ? NOW_ISO : null });
+    }
+    if (path === "/api/import/ics") {
+      const body = request.postDataJSON() as { calendarId?: number; newCalendarName?: string; dryRun: boolean };
+      const name = body.newCalendarName ?? CALENDARS.find((calendar) => calendar.id === body.calendarId)?.name ?? "";
+      const id = body.calendarId ?? (body.dryRun ? null : CALENDARS.length + 1);
+      return json(route, { ...IMPORT_REVIEW, dryRun: body.dryRun, calendar: { id, name } });
     }
     if (path === "/auth/session") {
       return options.signedOut

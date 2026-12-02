@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { freezeClock, chooseTheme, stubApi, test, type StubOptions } from "./fixtures";
 import { OPEN } from "./helpers";
 
@@ -129,6 +129,23 @@ const SHOTS: Shot[] = [
       await page.getByRole("dialog", { name: "Time zone" }).waitFor();
     },
   },
+  {
+    name: "import",
+    path: "settings",
+    steps: async (page) => {
+      await chooseImportFile(page);
+    },
+  },
+  {
+    name: "import-review",
+    path: "settings",
+    steps: async (page) => {
+      const card = await chooseImportFile(page);
+      await card.getByRole("button", { name: "Review" }).click();
+      await card.getByRole("button", { name: "Import 19 events" }).waitFor();
+      await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    },
+  },
   { name: "notifications-bell", path: "week/2026/11/11", options: { notifications: true } },
   {
     name: "notifications-panel",
@@ -155,6 +172,30 @@ const SHOTS: Shot[] = [
     },
   },
 ];
+
+const IMPORT_FILE = [
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "X-WR-CALNAME:Family",
+  "BEGIN:VEVENT",
+  "UID:shot-1",
+  "SUMMARY:Book club",
+  "DTSTART;VALUE=DATE:20261106",
+  "END:VEVENT",
+  "END:VCALENDAR",
+].join("\r\n");
+
+async function chooseImportFile(page: Page): Promise<Locator> {
+  const card = page.getByRole("region", { name: "Import" });
+  await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await card.getByLabel("Calendar file").setInputFiles({
+    name: "family.ics",
+    mimeType: "text/calendar",
+    buffer: Buffer.from(IMPORT_FILE),
+  });
+  await card.getByText("It will be called Family.").waitFor();
+  return card;
+}
 
 async function openNotifications(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^Notifications/ }).click();
