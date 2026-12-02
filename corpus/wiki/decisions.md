@@ -1,5 +1,5 @@
 ---
-summary: Locked calls for Almanac, each with date, rejected alternatives and reason. React + Fastify + SQLite on Shelfmark's layout; FullCalendar v7 for day, week and month with a year view of our own; several users, each with a private calendar and no sign-up; named calendars; common repeats with three edit scopes, expanded on the server; import by .ics file into one calendar, once, no Google link yet (2026-12-02, was no import); a read-only calendar feed out, with the secret in its URL and no alarms (2026-11-13); one reminder per event by Web Push (since 2026-10-27, none in v1); one display time zone per user, Bucharest by default; phone browser without offline; deployed on the VPS; Google Calendar's layout, with a Light / Dark / System switch, light on a first visit; Base UI, the house style and the server's code structure are on decisions-conventions.md.
+summary: Locked calls for Almanac, each with date, rejected alternatives and reason. React + Fastify + SQLite on Shelfmark's layout; FullCalendar v7 for day, week and month with a year view of our own; several users, each with a private calendar and no sign-up; named calendars; common repeats with three edit scopes, expanded on the server; import by .ics file into one calendar, once (2026-12-02, was no import); Google calendars linked read-only by their secret address (2026-12-02); a read-only calendar feed out, with the secret in its URL and no alarms (2026-11-13); one reminder per event by Web Push (since 2026-10-27, none in v1); one display time zone per user, Bucharest by default; phone browser without offline; Google Calendar's layout, with a Light / Dark / System switch, light on a first visit; Base UI, the house style, the server's code structure and the deploy on the VPS are on decisions-conventions.md.
 updated: 2026-12-02
 ---
 
@@ -10,9 +10,9 @@ a real trade-off. Changing one needs an explicit revisit and a `log.md` entry.
 All of these came out of the owner's grill on 2026-10-16.
 
 The estate's conventions as Almanac adopted them (the house style, the
-server's code structure, and since 2026-12-02 Base UI) are on
-[decisions-conventions.md](decisions-conventions.md), split from this page on
-2026-11-13 when it passed 200 lines; they count as decisions the same way.
+server's code structure, and since 2026-12-02 Base UI and the deploy on the VPS)
+are on [decisions-conventions.md](decisions-conventions.md), split from this page
+on 2026-11-13 when it passed 200 lines; they count as decisions the same way.
 
 ## React + Fastify + SQLite, on Shelfmark's layout
 _2026-10-16_. The owner chose Fastify and React. The layout, the vendored Ward
@@ -95,6 +95,16 @@ creates every event by hand. Rejected: one-off `.ics` import and subscribed
 ICS feeds, both offered and turned down." The owner's ask of 2026-12-02
 overrode it.
 
+## Google calendars linked by their secret address
+_2026-12-02_, brief 17's research, by the controller's delegation (the route was the research's to choose). A
+Google calendar is linked by its "Secret address in iCal format": the server fetches it every 15 minutes and keeps a
+read-only copy, one row per occurrence from 12 months back to 24 ahead, with no reminders and left out of the feed.
+It needs no Google Cloud project, client secret, consent screen or `vps-deploy` change; the address is the one
+secret, kept plain beside the copy it unlocks. Rejected: the Calendar API with OAuth (a project, a client secret, a
+refresh token and a deploy change; the fallback, in Personal mode, if the address proves stale); editable copies,
+which the next sync would overwrite or double; two-way sync. Why: [google-calendar-sync.md](google-calendar-sync.md);
+built by briefs 18 and 19.
+
 ## A calendar feed out: read-only, every calendar, no alarms, the secret in the URL
 _2026-11-13_, the owner's answer to the backlog grill ("go with recommended";
 the questions are in the todo the brief came from). Each user can turn on one
@@ -162,12 +172,6 @@ syncing edits made offline.
 _2026-10-27_: a service worker now exists for Web Push only. It has
 no fetch handler and caches nothing, so there is still no offline mode.
 
-## Deployed on the VPS like Shelfmark
-_2026-10-16_. Caddy serves the app at `/almanac/` and forwards `/almanac-api/`
-to the API container on port 8797, deployed by `vps-deploy`. The stack and
-the Ward seed entry (`wzd_auth`) are committed locally; the owner deploys.
-Rejected: local only.
-
 ## Google Calendar's layout, with a Light / Dark / System switch
 _2026-10-16_. The owner asked for something that works like Google Calendar
 and always light. The UI copies Google's layout straight, with no design
@@ -184,10 +188,6 @@ palette that the redesign (brief 05) refines. The calendar colours are data
 and look the same in both themes, so the text on an event is fixed.
 
 _2026-11-13_, revisited by brief 05: the look becomes Almanac's own, the calendar colours differ by theme, and the shell changes at three widths. The old lines are kept as history in [redesign.md](redesign.md).
-
-## Base UI under the dialogs, popovers, menus and drawer
-Moved to [decisions-conventions.md](decisions-conventions.md) on 2026-12-02,
-unchanged, when this page passed 200 lines.
 
 ## Gray neutrals instead of olive-tinted ones
 _2026-11-29_, brief 09. The owner asked for gray backgrounds instead of beige. The ground, surface, field,

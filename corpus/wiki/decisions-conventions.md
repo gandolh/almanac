@@ -1,13 +1,13 @@
 ---
-summary: Almanac's locked calls on the estate's conventions, split from decisions.md on 2026-11-13 (Base UI on 2026-12-02), each with date, rejected alternatives and reason. Base UI under the dialogs, popovers, menus and drawer, styled with Tailwind, native selects kept; the house style, formatted and checked (Prettier at 120, vendored configs, one gate, the two convention checkers strict); the server grouped by feature with a schema on every route, the error body unchanged, and the process settings.
+summary: Almanac's locked calls on the estate's conventions, split from decisions.md on 2026-11-13 (Base UI and the deploy on 2026-12-02), each with date, rejected alternatives and reason. Base UI under the dialogs, popovers, menus and drawer, styled with Tailwind, native selects kept; the house style, formatted and checked (Prettier at 120, vendored configs, one gate, the two convention checkers strict); the server grouped by feature with a schema on every route, the error body unchanged, and the process settings; deployed on the VPS like Shelfmark.
 updated: 2026-12-02
 ---
 
 # Decisions: the conventions
 
 The house style and the server's structure moved here from
-[decisions.md](decisions.md) on 2026-11-13, and Base UI on 2026-12-02, each
-unchanged, when that page passed 200 lines. They pass the same three tests
+[decisions.md](decisions.md) on 2026-11-13, and Base UI and the deploy on
+2026-12-02, each unchanged, when that page passed 200 lines. They pass the same three tests
 and change the same way: an explicit revisit and a `log.md` entry.
 
 ## The house style, formatted and checked
@@ -88,3 +88,9 @@ the "a side panel without swipe is a positioned Dialog" call above. No
 `SwipeArea`, which would fight the swipe on the view. Native text, date and
 time inputs and selects stay native (Q16). `Button` and tooltips stay as
 they were (decision 4 of the brief). Styling moved to Tailwind afterwards (above).
+
+## Deployed on the VPS like Shelfmark
+_2026-10-16_. Caddy serves the app at `/almanac/` and forwards `/almanac-api/`
+to the API container on port 8797, deployed by `vps-deploy`. The stack and
+the Ward seed entry (`wzd_auth`) are committed locally; the owner deploys.
+Rejected: local only.
