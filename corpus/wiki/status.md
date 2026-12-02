@@ -63,6 +63,10 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   calendar app subscribes to (every calendar, no alarms, the link shown once
   and kept as a hash, 30 fetches a minute per address). Built, not deployed;
   no phone has subscribed yet ([calendar-feed.md](calendar-feed.md)).
+- **Import** (2026-12-02). Brief 16: a Settings card imports an `.ics` file
+  (Google's export works) once into a calendar, after a review; a second
+  import of the same file adds nothing. Built, not deployed; no real export
+  tried yet ([features.md](features.md), "Import").
 - **Sibling repos** (2026-10-27). The stale app lists in `wzd_auth` and
   `shelfmark` that the deploy work left behind were fixed; both are pushed.
 
@@ -119,6 +123,10 @@ three lanes.
 10. The motion (brief 15) is web-only: `node cli.ts almanac deploy` (item 9's
     `all` ships it too). Then close the drawer with a swipe on the Android
     phone and check it slides out from under the finger.
+11. The .ics import (brief 16) changes both halves and adds two columns:
+    `node cli.ts almanac all`. Then in Google Calendar, Settings, Import and
+    export, Export, unzip, and import one of the `.ics` files from Settings,
+    Import; import it again and check it says already imported.
 
 ## Open
 
