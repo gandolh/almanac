@@ -1,6 +1,6 @@
 ---
 summary: Snapshot as of 2026-11-13, per area. v1 built 2026-10-16 and reviewed; Base UI under the overlays 2026-10-23; phone notifications (push worker, a reminder on each event, the minute sender) 2026-10-27; the estate's conventions (house style, Base UI rules, Tailwind, the server structure) filed as briefs 01-04 on 2026-11-09, the house style and its harness (brief 01) built 2026-11-11, Base UI by the conventions (brief 02) and the whole web app on Tailwind with a Light / Dark / System switch (brief 03) built 2026-11-11, the server grouped by feature with a schema on every route (brief 04) built 2026-11-12, the redesign (brief 05: Almanac's own look on the familiar layout, a phone week strip and bottom bar, Playwright specs) built 2026-11-13, the calendar feed (brief 06: a private read-only .ics link per user for a phone's calendar app) built 2026-11-13. Pushed to GitHub through 2026-11-01, nothing deployed, no phone has shown a notification. What waits on the owner, open bugs, accepted known issues, and the todos.
-updated: 2026-11-19
+updated: 2026-12-02
 ---
 
 # Status
@@ -28,7 +28,9 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   and the phone drawer on Base UI 1.9.0; since 2026-11-11 also the toast, the
   delete-calendar confirm, the time zone list, the weekday toggles, the colour
   palette and the notifications switch, all wrapped under
-  `web/src/components/ui/` ([overlays.md](overlays.md)).
+  `web/src/components/ui/` ([overlays.md](overlays.md)). Since 2026-12-02
+  (brief 15) they play an exit, the sidebar column tweens and view changes
+  fade ([web-app.md](web-app.md), "Motion"). Built, not deployed.
 - **Notifications** (2026-10-27). Web Push plumbing, a reminder on each event,
   and the minute tick that sends them. A real push reached FCM from the built
   server on this machine; no browser or phone has shown one yet
@@ -114,6 +116,9 @@ three lanes.
 9. The notification centre (brief 14) changes both halves and adds a table:
    `node cli.ts almanac all`. Then give an event a reminder a few minutes out
    and check the bell shows it at the next minute, with push on or off.
+10. The motion (brief 15) is web-only: `node cli.ts almanac deploy` (item 9's
+    `all` ships it too). Then close the drawer with a swipe on the Android
+    phone and check it slides out from under the finger.
 
 ## Open
 

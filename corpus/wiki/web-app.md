@@ -67,10 +67,13 @@ inputs, with modifiers, or while a dialog or popover is open are ignored.
 
 ## Motion
 
-Since 2026-12-02 (brief 15) nothing appears or goes in one frame. Motion is
-CSS only, no library: transitions and the `--animate-*` keyframes in
-`styles/index.css`, every one under `motion-safe:`, so with reduced motion the
-change is instant (`e2e/motion.spec.ts` checks it). Only the sidebar's width
+Since 2026-12-02 (brief 15) the sidebar, the popups and view changes move
+instead of jumping; a choice (a menu item, Save, a colour) still closes at
+once ([overlays.md](overlays.md), "Exits"). Motion is CSS only, no library:
+transitions and the `--animate-*` keyframes in `styles/index.css`. The tweens,
+fades and popup enters are under `motion-safe:`, so with reduced motion they
+don't run (`e2e/motion.spec.ts` checks it); the hover colours and the loading
+note's fade fall to the base layer's 1 ms rule. Only the sidebar's width
 animates layout; everything else is opacity and `translate`, and no transition
 names `all`. Exits are shorter than enters and run on `--ease-in`
 (`cubic-bezier(0.4, 0, 1, 1)`); enters and changes on `--ease-out`
