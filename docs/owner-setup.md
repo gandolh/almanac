@@ -138,7 +138,8 @@ Without a grant Ward refuses the sign-in.
 Link your own accounts in this order, or you end up with two users:
 
 1. Sign in with the local account from step 5.
-2. In the account menu, use "Sign in with Ward" to link your Ward account to it.
+2. In Settings (the account menu, then Settings), under Account, press Link
+   beside "Sign in with Ward" and give your password, to link your Ward account to it.
 
 Anyone else you grant signs in with the "Sign in with Ward" button on the login
 page. Almanac makes them a user of their own on the first sign-in, with an
@@ -154,7 +155,7 @@ Home Screen. The icon opens Almanac without the browser's address bar.
 ## 8. Turn on notifications
 
 Almanac can show a notification on a phone or a computer with the app closed:
-"Send a test" in the account menu's Notifications, and a reminder before any
+"Send a test" in Settings, Phone notifications, and a reminder before any
 event that has one. The server signs every push with a VAPID key pair. Without
 the pair it starts with notifications off and says so once in its log;
 everything else works as before.
@@ -187,7 +188,7 @@ everything else works as before.
    its service worker, `sw.js`. The worker handles pushes only and caches
    nothing, so the app still loads from the network every time.
 
-4. **Turn it on, per device:** the account menu, then Notifications. On an
+4. **Turn it on, per device:** the account menu, then Settings, Phone notifications. On an
    iPhone, web push works only in the Home Screen app (iOS 16.4 or later), so
    add Almanac to the Home Screen first (step 7), open it from the icon and
    turn Notifications on there. Android and desktop browsers need no such
@@ -204,7 +205,7 @@ It carries no reminders: Notifications stay the reminder.
 
 1. **Deploy** (`node cli.ts almanac all`): the feed needs the server and the
    web app from the same build. The first start adds one table.
-2. **In Almanac:** the account menu, then Calendar feed…. Turn it on and press
+2. **In Almanac:** the account menu, then Settings, Calendar feed. Turn it on and press
    Copy link. The link is shown this once; if you lose it, press New link,
    which stops the old one.
 3. **On Android:** install ICSx⁵ (free, on F-Droid or Google Play). Tap +,

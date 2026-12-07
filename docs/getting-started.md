@@ -78,9 +78,9 @@ the local Ward console, or Ward refuses the sign-in.
 
 ## Try notifications
 
-The account menu's Notifications turns push notifications on in a browser.
-The server needs a VAPID key pair for that. Without one it starts as usual and
-the dialog says notifications aren't set up on this server. Make a pair once:
+Settings, Phone notifications (the account menu, then Settings) turns push
+notifications on in a browser. The server needs a VAPID key pair for that.
+Without one it starts as usual and the card says notifications aren't set up on this server. Make a pair once:
 
 ```bash
 npm run vapid-keys -w @almanac/server

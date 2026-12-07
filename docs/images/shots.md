@@ -11,17 +11,19 @@ different month with the same shape.
 
 | File | Shows | How to reach that state | Viewport | Taken |
 |---|---|---|---|---|
-| hero.webp | Month view with the four calendars and today's list | Fresh seed, sign in, `/almanac/` opens on the month | 1440×900 @2x, scaled to 1600 px wide | 2026-11-16 |
-| week.webp | Week view with the now chip, today's column and today's list | Same, press `w` | 1440×900 @2x, scaled to 1600 px | 2026-11-16 |
-| year.webp | Year view with dots on days that have events | Same, press `y` | 1440×900 @2x, scaled to 1600 px | 2026-11-16 |
-| event-form.webp | The Edit event form for the Swimming series, reminder set to 30 minutes before | Week view, click Tuesday's Swimming, then Edit; pick "30 minutes before" under Reminder without saving; screenshot the `[role="dialog"]` element | 1440×900 @2x, crop scaled to 900 px | 2026-11-16 |
-| phone-week.webp | The phone's week strip over the week's list, with the bottom bar and Create | `iPhone 14` device, sign in, open `/almanac/week/<y>/<m>/<d>` | iPhone 14, 390×664 @3x, scaled to 780 px | 2026-11-16 |
-| phone-month.webp | Month view at phone size | Same device, `/almanac/` opens on the month | iPhone 14, 390×664 @3x, scaled to 780 px | 2026-11-16 |
+| hero.webp | Month view with the four calendars and today's list | Fresh seed, sign in, `/almanac/` opens on the month | 1440×900 @2x, scaled to 1600 px wide | 2026-12-07 |
+| week.webp | Week view with the now chip, today's column and today's list | Same, press `w` | 1440×900 @2x, scaled to 1600 px | 2026-12-07 |
+| year.webp | Year view with dots on days that have events | Same, press `y` | 1440×900 @2x, scaled to 1600 px | 2026-12-07 |
+| event-form.webp | The Edit event form for the Swimming series, reminder set to 30 minutes before | Week view, click the first Swimming (`getByText('Swimming', { exact: true })`), then the Edit event button; pick "30 minutes before" under Reminder without saving; screenshot the `[role="dialog"]` element | 1440×900 @2x, crop scaled to 900 px | 2026-12-07 |
+| settings.webp | The Import and Google Calendar cards of Settings, empty | `/almanac/settings`; clip from 24 px around the Import card's `section` to 24 px below the Google Calendar card's, then cut the top 24 px of the PNG so the card above leaves no edge | 1440×1500 @2x, clip scaled to 900 px | 2026-12-07 |
+| phone-week.webp | The phone's week strip over the week's list, with the bottom bar and Create | `iPhone 14` device, sign in, open `/almanac/week/<y>/<m>/<d>` | iPhone 14, 390×664 @3x, scaled to 780 px | 2026-12-07 |
+| phone-month.webp | Month view at phone size | Same device, `/almanac/` opens on the month | iPhone 14, 390×664 @3x, scaled to 780 px | 2026-12-07 |
 
 The week view opens scrolled to 08:00 and reaches 23:00 in a 900 px tall
 window, so take it between those hours to have the now chip on screen.
 
-All six show the light theme, which a first visit gets.
+All seven show the light theme, which a first visit gets. The settings shot
+links no Google calendar: a link fetches a real address, and the demo has none.
 
 ## Demo data
 
@@ -37,11 +39,11 @@ All six show the light theme, which a first visit gets.
    npm run dev
    ```
 
-   On 2026-11-16 the app ran on other ports (API 6101, Vite 6100), started
-   as two halves the way
-   [getting-started.md](../getting-started.md#common-problems) shows, and
-   the password was a random value made with `openssl rand -hex 12` in the
-   environment.
+   On 2026-12-07 the app ran on the default ports (API 8809, Vite 5177)
+   with `npm run dev`, and the password was a random value made with
+   `openssl rand -hex 12` and kept in a scratch file. On 2026-11-16 it ran on
+   other ports (API 6101, Vite 6100), started as two halves the way
+   [getting-started.md](../getting-started.md#common-problems) shows.
 
 3. From another terminal, with the same `ALMANAC_PASSWORD`:
 
@@ -56,11 +58,11 @@ All six show the light theme, which a first visit gets.
 
 ## Capture method
 
-- Browser: on 2026-11-16, Playwright's Chromium from a script outside the
+- Browser: on 2026-12-07 and 2026-11-16, Playwright's Chromium from a script outside the
   repo, a 1440×900 @2x context for desktop and the `iPhone 14` device for the
   phone, time zone Europe/Bucharest, locale en-GB, light colour scheme.
   Chromium ran with `--lang=en-GB` and `LANG=en_GB.UTF-8` in its environment,
-  so the form's date fields read 17/11/2026, not 11/17/2026. Sign in through
+  so the form's date fields read 08/12/2026, not 12/08/2026. Sign in through
   the login page once per context; the session cookie carries over. Captures
   up to 2026-10-31 used the same sizes, from Playwright or
   `agent-browser --session almanac-readme`.
