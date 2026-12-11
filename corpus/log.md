@@ -562,3 +562,7 @@ Settings has a Google Calendar card after Import: the steps in Google's words, a
 ## [2026-12-11] brief | Brief 20 done: unslop Almanac's UI text
 
 The signed-out message now reads "Your session ended. Sign in again."; the only-calendar refusal has one wording in the web and the server ("You can't delete your only calendar. Almanac needs at least one, so make another first."); the failed-load toast action says "Try again". The owner's six calls all kept today's text. Ready for deploy with `node cli.ts almanac all`. See [wiki/ai-tells.md](wiki/ai-tells.md) and [briefs/done/20-unslop-the-ui-text.md](briefs/done/20-unslop-the-ui-text.md).
+
+## [2026-12-11] done | Brief 21: dependency install scripts run only when approved
+
+e78c07b. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: denied `better-sqlite3`, `esbuild`. See [the brief](briefs/done/21-house-style-1-7-0-install-scripts-run-only-when-approved.md).
