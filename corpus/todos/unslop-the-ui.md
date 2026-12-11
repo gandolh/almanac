@@ -1,12 +1,12 @@
 ---
 title: Unslop Almanac's UI text and look
 created: 2026-12-01
-status: open
+status: promoted
 tags: research, web
 ---
 
-The findings and the reasons are in [the wiki page](../wiki/ai-tells.md). This todo waits for the owner's go on it
-and on its six owner calls. No brief is filed yet. Deploy: `node cli.ts almanac all` from vps-deploy.
+The findings and the reasons are in [the wiki page](../wiki/ai-tells.md). Promoted 2026-12-11 to [brief 20](../briefs/todo/20-unslop-the-ui-text.md); the owner's go on the six owner calls
+came on 2026-12-09 (recommended for all). Deploy: `node cli.ts almanac all` from vps-deploy.
 
 ## The words
 
