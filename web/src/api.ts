@@ -94,7 +94,7 @@ export async function apiRequest<T>(
 
 function sessionEnded(): ApiError {
   signedOut();
-  return new ApiError(401, "signed_out", "You're signed out. Sign in to carry on.");
+  return new ApiError(401, "signed_out", "Your session ended. Sign in again.");
 }
 
 async function send(url: string, init: RequestInit, signal: AbortSignal | undefined): Promise<Response> {

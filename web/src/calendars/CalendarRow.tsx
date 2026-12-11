@@ -11,7 +11,8 @@ import { cn } from "../lib/cn";
 import { ColorPicker, colorName } from "./ColorPicker";
 import { ICON_BUTTON_SMALL } from "../components/looks";
 
-export const LAST_CALENDAR_REASON = "You can't delete your only calendar. Almanac needs at least one.";
+export const LAST_CALENDAR_REASON =
+  "You can't delete your only calendar. Almanac needs at least one, so make another first.";
 
 export function checkCalendarName(raw: string): { ok: true; name: string } | { ok: false; error: string } {
   const parsed = calendarCreateSchema.shape.name.safeParse(raw);

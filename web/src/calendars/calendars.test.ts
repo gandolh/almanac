@@ -156,7 +156,9 @@ describe("DeleteCalendarDialog", () => {
     expect(button).toContain('disabled=""');
     expect(button).toContain("title=");
     expect(button).toContain("can&#x27;t delete your only calendar");
-    expect(LAST_CALENDAR_REASON).toContain("only calendar");
+    expect(LAST_CALENDAR_REASON).toBe(
+      "You can't delete your only calendar. Almanac needs at least one, so make another first.",
+    );
   });
 });
 

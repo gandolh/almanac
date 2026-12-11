@@ -344,7 +344,7 @@ function fetchFailure(error: unknown, retry: () => void): void {
   if (isApiError(error, "signed_out")) return;
   showToast(isApiError(error) ? error.message : "Your events couldn't be loaded.", {
     type: "error",
-    action: { label: "Retry", onAction: retry },
+    action: { label: "Try again", onAction: retry },
   });
 }
 

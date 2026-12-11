@@ -154,6 +154,9 @@ describe("remove", () => {
     }
     expect(thrown).toBeInstanceOf(ApiError);
     expect((thrown as ApiError).code).toBe("conflict");
+    expect((thrown as ApiError).message).toBe(
+      "You can't delete your only calendar. Almanac needs at least one, so make another first.",
+    );
     expect(store.list(ana)).toEqual([only]);
   });
 

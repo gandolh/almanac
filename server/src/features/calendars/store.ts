@@ -93,7 +93,10 @@ export function createCalendarStore(db: Db, now: () => Date = () => new Date()):
     const row = getRow.get(userId, id);
     if (!row) return false;
     if (row.linked === 0 && (countOwn.get(userId)?.count ?? 0) <= 1) {
-      throw new ApiError("conflict", "This is your only calendar. Make another one before deleting it.");
+      throw new ApiError(
+        "conflict",
+        "You can't delete your only calendar. Almanac needs at least one, so make another first.",
+      );
     }
     return deleteRow.run(userId, id).changes > 0;
   });
