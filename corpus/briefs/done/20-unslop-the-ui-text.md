@@ -48,3 +48,9 @@ All settled. None of them is open.
 ## Owner steps
 
 `node cli.ts almanac all` from vps-deploy: the server file changes with the web files.
+
+## Outcome (2026-12-11)
+
+Built as specced, commit 558f5ca. The four strings now read as the Decisions say; the two assertions on the only-calendar sentence (web `calendars.test.ts`, server `store.test.ts`) failed on the old code first. The six owner calls all kept today's text, so no approved look changed and nothing is left for the owner. `npm run check` passed. Ready for deploy with `node cli.ts almanac all`.
+
+No deviations. Noticed, not touched: `server/src/plugins/auth/guard.ts:8` still says `Sign in to carry on.`; the web replaces it with the signed-out message.

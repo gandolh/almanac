@@ -5,7 +5,7 @@ status: promoted
 tags: research, web
 ---
 
-The findings and the reasons are in [the wiki page](../wiki/ai-tells.md). Promoted 2026-12-11 to [brief 20](../briefs/todo/20-unslop-the-ui-text.md); the owner's go on the six owner calls
+The findings and the reasons are in [the wiki page](../wiki/ai-tells.md). Promoted 2026-12-11 to [brief 20](../briefs/done/20-unslop-the-ui-text.md); the owner's go on the six owner calls
 came on 2026-12-09 (recommended for all). Deploy: `node cli.ts almanac all` from vps-deploy.
 
 ## The words

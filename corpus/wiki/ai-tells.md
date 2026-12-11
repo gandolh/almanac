@@ -1,11 +1,11 @@
 ---
-summary: What an unslop pass would change in Almanac's UI text and look, researched 2026-12-01 (brief 10, nothing changed). The words are mostly clean (4 Change, 5 Owner, 15 Keep of 24 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji). The look is clean too (detector 0 hits on 128 files, with and without config; 11 judged findings, 1 Change, 10 Keep, 0 Owner). The Change rows wait in the todo for the owner's go.
-updated: 2026-12-01
+summary: What an unslop pass would change in Almanac's UI text and look, researched 2026-12-01 (brief 10, nothing changed). The words are mostly clean (4 Change, 5 Owner, 15 Keep of 24 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji). The look is clean too (detector 0 hits on 128 files, with and without config; 11 judged findings, 1 Change, 10 Keep, 0 Owner). The Change rows were built in brief 20 (2026-12-11); the six owner calls all stayed as they were.
+updated: 2026-12-11
 ---
 
 # AI tells in Almanac's text and look
 
-Research for [brief 10](../briefs/done/10-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The
+Research for [brief 10](../briefs/done/10-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed then; [brief 20](../briefs/done/20-unslop-the-ui-text.md) built the word rows on 2026-12-11 (owner, 2026-12-09: recommended for all six calls, so every one keeps today's text). The
 Change findings (four for the words, one for the look) are in [the todo](../todos/unslop-the-ui.md), which waits for
 the owner's go. Quoted strings are copied from the source as of 2026-12-01.
 
