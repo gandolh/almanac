@@ -566,3 +566,7 @@ The signed-out message now reads "Your session ended. Sign in again."; the only-
 ## [2026-12-11] done | Brief 21: dependency install scripts run only when approved
 
 e78c07b. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: denied `better-sqlite3`, `esbuild`. See [the brief](briefs/done/21-house-style-1-7-0-install-scripts-run-only-when-approved.md).
+
+## [2026-12-12] todo | Brief 22 filed: security updates: Node 24.24.0, SQLite and the request parser
+
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. Almanac's image runs a Node two security releases old, and `npm audit` reports 11 findings. [Brief 22](briefs/todo/22-security-updates-node-24-24-0-sqlite-and-the-request-parser.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
