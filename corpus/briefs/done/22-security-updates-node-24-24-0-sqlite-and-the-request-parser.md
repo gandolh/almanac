@@ -70,3 +70,11 @@ All settled. None is open.
 - The controller's image build passes, its container answers its health check, and `node --version` in it says v24.24.0.
 - The outcome names the owner step: deploy `almanac`.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in c77bc8a, e4ef68c and ab5e0d0. `vendor/house-style/` is at 1.9.0; `eslint` 10.17.0 and `typescript-eslint` 8.75.0 lint the repo with no new finding and no rule changed. `better-sqlite3` is 13.2.0 (SQLite 3.54.1, loads without an install script); the lockfile moved `minimatch`, `fast-uri` and `cross-spawn` inside their ranges. `npm audit` reports 0 in the root folder (was 11). `npm ci` passes with `strict-allow-scripts=true`; `allowScripts` already denied `better-sqlite3` and `esbuild`, so `npm install-scripts deny` changed nothing. The image's three stages are on `node:24.24.0-alpine`; `corpus/wiki/status.md` names it. No app source changed.
+
+**Tests the full check ran:** 1103 in 89 files: shared 75 in 5, server 525 in 38, web 503 in 46.
+
+**Checks run:** `npm ci`, `npm audit`, `npm run check` (exit 0). **Checks skipped:** image build, health check and `node --version` in the image: the controller's step. **Owner steps:** from the vps-deploy checkout, once for Brief 22 and 23 together: `node cli.ts almanac server`.
