@@ -573,8 +573,12 @@ The owner asked for an audit of every dependency, not only npm's, with upgrades 
 
 ## [2026-12-12] todo | Brief 23 filed: Node 26.15.0 and npm 11.21.3
 
-The owner asked to move every repo to Node 26, and npm with it. [Brief 23](briefs/todo/23-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 22. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. In a trial run in a container, 15 web tests failed over Node's own `localStorage`; the brief has the cure. No code or version changed here.
+The owner asked to move every repo to Node 26, and npm with it. [Brief 23](briefs/done/23-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 22. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. In a trial run in a container, 15 web tests failed over Node's own `localStorage`; the brief has the cure. No code or version changed here.
 
 ## [2026-12-14] done | Brief 22: security updates for the dependencies
 
 c77bc8a, e4ef68c, ab5e0d0. house-style 1.9.0, `better-sqlite3` 13.2.0, the lockfile's `minimatch`, `fast-uri` and `cross-spawn` moved; `npm audit` 0 (was 11); the image on Node 24.24.0. 1103 tests pass. Deploy once with Brief 23: `node cli.ts almanac server`. See [the brief](briefs/done/22-security-updates-node-24-24-0-sqlite-and-the-request-parser.md).
+
+## [2026-12-14] done | Brief 23: Node 26.15.0 and npm 11.21.3
+
+5587213. `.nvmrc`, the image, `engines` and `@types/node` moved to Node 26.15.0; Vitest turns off Node's own `localStorage`. 1103 tests pass, as in Brief 22. Deploy once with Brief 22: `node cli.ts almanac server`. See [the brief](briefs/done/23-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).

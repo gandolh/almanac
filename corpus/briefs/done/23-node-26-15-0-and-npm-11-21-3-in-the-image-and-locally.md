@@ -78,3 +78,11 @@ All settled. None is open.
 - The controller's image build passes, the container answers its health check, and `node --version` in it says v26.15.0.
 - The outcome names the owner step: deploy `almanac`, once for this and Brief 22 together.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in 5587213. `.nvmrc` says 26.15.0 (`nvm exec` with no number runs v26.15.0 with npm v11.21.3 at the root); the image's three stages are `node:26.15.0-alpine`; `engines` is node `>=26` and npm `>=11.21.3`; `@types/node` is 26.6.12 (the lockfile also moved `undici-types` to 8.9.0, its dependency). `execArgv: ["--no-experimental-webstorage"]` is in the root `vitest.config.ts`, the one config that runs every package's tests. `corpus/wiki/architecture.md` says Node 26 has `Temporal` and the server keeps the polyfill on purpose; the README, `docs/getting-started.md` and the architecture page name Node 26. No app source or test changed.
+
+**Tests:** 1103 in 89 files on Node 26.15.0, the same as Brief 22 (shared 75, server 525, web 503 before).
+
+**Checks run:** `npm ci`, `npm audit` (0), `npm run check` on Node 26.15.0 (exit 0). **Checks skipped:** image build, health check and `node --version` in the image: the controller's step. **Owner steps:** from the vps-deploy checkout, once for Brief 22 and 23 together: `node cli.ts almanac server`.
