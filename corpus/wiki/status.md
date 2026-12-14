@@ -124,7 +124,7 @@ three lanes.
    board's question on almanac-06: keep the link shown once, or show it again
    any time.
 8. The image tidy (brief 08): `node cli.ts almanac server`. The build stage
-   installs only the server, on `node:24.22.1-alpine`; the image that runs is
+   installs only the server, on `node:24.24.0-alpine`; the image that runs is
    the same within a few megabytes.
 9. The notification centre (brief 14) changes both halves and adds a table:
    `node cli.ts almanac all`. Then give an event a reminder a few minutes out
