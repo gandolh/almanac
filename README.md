@@ -58,7 +58,7 @@ More in [docs/architecture.md](docs/architecture.md). The look and its tokens ar
 
 ## Run it locally
 
-Requires Node 24 or later and npm.
+Requires Node 26 or later and npm.
 
 ```bash
 npm ci

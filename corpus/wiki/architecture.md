@@ -9,7 +9,7 @@ Built on 2026-10-16. The code wins where this page and it disagree.
 
 ## Pieces
 
-npm workspaces on Shelfmark's layout (`shelfmark`), Node 24, exact versions,
+npm workspaces on Shelfmark's layout (`shelfmark`), Node 26, exact versions,
 TypeScript strict, Vitest, ESLint:
 
 - `shared`: zod schemas for every route, the repeat presets and their RRULEs,
@@ -80,8 +80,10 @@ sends instants as UTC ISO strings (`…Z`) and FullCalendar shifts them into the
 display time zone. Dates FullCalendar hands back in callbacks are real
 instants; convert them with
 `info.date.toTemporalInstant().toZonedDateTimeISO(zone)` when wall-clock
-fields are needed. Node 24 has no global `Temporal`, so the server imports
-`temporal-polyfill` too, and rrule-temporal takes its `ZonedDateTime`s.
+fields are needed. Node 26 has a global `Temporal`, but the server keeps
+`temporal-polyfill` on purpose: the browser needs it as FullCalendar's peer, and
+one implementation on both sides is simpler than two. rrule-temporal takes its
+`ZonedDateTime`s.
 
 ## Ports
 

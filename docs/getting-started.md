@@ -5,7 +5,7 @@ separate, hand-run step in [owner-setup.md](owner-setup.md).
 
 ## Prerequisites
 
-- Node 24 or later and npm. `engines` in `package.json` sets the Node floor.
+- Node 26 or later and npm. `engines` in `package.json` sets the Node floor.
 - Optional, for "Sign in with Ward": the local Ward container from the sibling
   `wzd_auth` repo, started and seeded as its
   `infrastructure/local/README.md` describes. Without it Almanac runs with

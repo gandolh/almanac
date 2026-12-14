@@ -4,5 +4,6 @@ export default defineConfig({
   test: {
     include: ["*/src/**/*.test.{ts,tsx}"],
     pool: "forks",
+    execArgv: ["--no-experimental-webstorage"],
   },
 });
