@@ -1,6 +1,6 @@
 ---
-summary: How Almanac's notifications work end to end, push built 2026-10-27 and the notification centre 2026-12-02. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Phone notifications card's states, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send with the stored row, the message text, the centre's routes, store and poll, and what has not been tried on a real phone.
-updated: 2026-12-02
+summary: How Almanac's notifications work end to end, push built 2026-10-27 and the notification centre 2026-12-02. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Phone notifications card's states, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send with the stored row, the message text, the centre's routes, store and poll, what comes from the vendored push library (2026-12-20), and what has not been tried on a real phone.
+updated: 2026-12-20
 ---
 
 # Notifications
@@ -35,6 +35,14 @@ it disagree.
   24 hours: a phone saving battery holds back a normal push, and a reminder
   that arrives hours late is noise. The payload is `PushPayload` in
   `shared/src/push.ts` (`title`, `body`, `url`, `tag`).
+- **Where the code lives (since 2026-12-20).** The sender and the delivery's
+  outcome come from the vendored `push` library (`server/vendor/push/`):
+  `sender.ts` keeps the TTL and passes web-push's `sendNotification` to the
+  library's `webPushSender`, and `deliver` acts on `deliverPush`'s `sent`,
+  `gone` or `failed` with the log keys and words it always had. In the browser,
+  `web/src/push/subscription.ts` re-exports the library's helpers from
+  `web/vendor/push/` and keeps Almanac's own worker URL, message routing and
+  registration at start. A fix goes into the library and is vendored again.
 
 ## The worker
 

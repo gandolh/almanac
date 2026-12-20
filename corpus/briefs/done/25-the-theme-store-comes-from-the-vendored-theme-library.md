@@ -90,3 +90,21 @@ All settled. None of them is open.
 
 - Asked 2026-12-18 (owner): more of the estate's shared code as vendored libraries. The option and this switch are
   my-personal-skills task 75's calls; no user sees a change.
+
+## Outcome (2026-12-20)
+
+Built in 22cd303. `theme` 1.1.0 is vendored into `web/vendor/theme/`, built from the libraries branch
+`claude/serene-lamport-lltlpq` (not yet merged there, as with brief 24). `theme-options.ts`, `theme.ts`, the
+`CalendarArea.tsx` rename, `index.html` without its inline script and the two retargeted test cases are as decided.
+
+**One deviation.** `vite.config.ts` imports `./src/layout/theme-options` without the `.ts` the brief wrote: with the
+extension the web typecheck fails with TS5097, since `allowImportingTsExtensions` is off and `web/tsconfig.json` was
+not this brief's file. Vite's build and dev server load the extensionless import, but Vite warns that its future
+`configLoader: 'native'` default wants an extension. To follow the brief's form, set
+`"allowImportingTsExtensions": true` in `web/tsconfig.json` and add the `.ts`.
+
+**Checks run:** `theme.test.ts` and `ThemeChoice.test.tsx` pass (15); `npm run build` puts the boot
+script in the built `<head>`, with the `color-scheme` line in it; `npm run e2e -w @almanac/web -- theme.spec.ts`
+passes unchanged (12); `npm run check` exits 0 (1103 tests); `bash corpus/lint.sh` is clean. **Checks skipped:**
+`brief-board guide` (not installed here). **Owner steps:** `node cli.ts almanac all` covers this with brief 24;
+alone, this brief needs only `node cli.ts almanac deploy`.

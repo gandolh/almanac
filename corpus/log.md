@@ -582,3 +582,11 @@ c77bc8a, e4ef68c, ab5e0d0. house-style 1.9.0, `better-sqlite3` 13.2.0, the lockf
 ## [2026-12-14] done | Brief 23: Node 26.15.0 and npm 11.21.3
 
 5587213. `.nvmrc`, the image, `engines` and `@types/node` moved to Node 26.15.0; Vitest turns off Node's own `localStorage`. 1103 tests pass, as in Brief 22. Deploy once with Brief 22: `node cli.ts almanac server`. See [the brief](briefs/done/23-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
+
+## [2026-12-20] done | Brief 24: the push helpers come from the vendored push library
+
+ea2b89d. `push` 1.0.0 vendored into `web/vendor/push/` and `server/vendor/push/`; `subscription.ts` re-exports it, `sender.ts` and `deliver` run on it. The 41 push tests pass unchanged, 1103 in all. Built from the libraries branch that holds the library, not yet merged there. Deploy with brief 25: `node cli.ts almanac all`. See [the brief](briefs/done/24-the-push-helpers-come-from-the-vendored-push-library.md) and [wiki/notifications.md](wiki/notifications.md).
+
+## [2026-12-20] done | Brief 25: the theme store comes from the vendored theme library
+
+22cd303. `theme` 1.1.0 vendored into `web/vendor/theme/`; the options in `theme-options.ts`, the boot script put in `<head>` by `themeBoot`, `index.html` without its inline script. One deviation: `vite.config.ts` imports the options without `.ts`, since the extension fails the typecheck here; the outcome has the alternative. The theme e2e spec passes unchanged (12). See [the brief](briefs/done/25-the-theme-store-comes-from-the-vendored-theme-library.md) and [wiki/architecture.md](wiki/architecture.md).

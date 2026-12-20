@@ -1,6 +1,6 @@
 ---
 summary: Snapshot as of 2026-11-13, per area. v1 built 2026-10-16 and reviewed; Base UI under the overlays 2026-10-23; phone notifications (push worker, a reminder on each event, the minute sender) 2026-10-27; the estate's conventions (house style, Base UI rules, Tailwind, the server structure) filed as briefs 01-04 on 2026-11-09, the house style and its harness (brief 01) built 2026-11-11, Base UI by the conventions (brief 02) and the whole web app on Tailwind with a Light / Dark / System switch (brief 03) built 2026-11-11, the server grouped by feature with a schema on every route (brief 04) built 2026-11-12, the redesign (brief 05: Almanac's own look on the familiar layout, a phone week strip and bottom bar, Playwright specs) built 2026-11-13, the calendar feed (brief 06: a private read-only .ics link per user for a phone's calendar app) built 2026-11-13. Pushed to GitHub through 2026-11-01, nothing deployed, no phone has shown a notification. What waits on the owner, open bugs, accepted known issues, and the todos.
-updated: 2026-12-02
+updated: 2026-12-20
 ---
 
 # Status
@@ -36,7 +36,10 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   server on this machine; no browser or phone has shown one yet
   ([notifications.md](notifications.md)). The notification centre (brief 14,
   2026-12-02): a bell in the top bar over a stored list of sent reminders, fed
-  by the timer whether or not push is on. Built, not deployed.
+  by the timer whether or not push is on. Built, not deployed. Since
+  2026-12-20 (brief 24) the sender, the delivery's outcome and the browser's
+  helpers come from the vendored `push` 1.0.0 library; nothing a user sees
+  changed.
 - **Deploy and docs** (2026-10-16). Docker image and compose file here, the
   stack in `vps-deploy` and the seed entry in `wzd_auth`, all committed; the
   README and `docs/` follow the readme-docs standard (images retaken
@@ -50,6 +53,8 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   exceptions (FullCalendar's sheet, the calendar colour). Brief 04 (the server
   layout) is built (2026-11-12): features/, plugins/, a schema on every route,
   `check-structure` and dependency-cruiser strict. Base UI is pinned at 1.9.0.
+  The theme store and its boot script come from the vendored `theme` 1.1.0
+  library since 2026-12-20 (brief 25).
 - **Redesign** (2026-11-13). Brief 05 gave the web app its own look: olive
   greys on raised cards, a moss accent, Sofia Sans and Sofia Sans Condensed,
   per-theme calendar colours, a 56 px header band over a 276 px column with the
@@ -139,6 +144,9 @@ three lanes.
 12. Linked calendars (brief 18) change the server and add a table (migration
     8 runs at start): `node cli.ts almanac all`, best together with brief 19,
     since nothing in the web app links a calendar before it.
+13. The vendored push and theme libraries (briefs 24 and 25, 2026-12-20)
+    change both halves: `node cli.ts almanac all`. Nothing should look
+    different; check that the theme switch and "Send a test" still work.
 
 ## Open
 
