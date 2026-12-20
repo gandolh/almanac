@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { themeBootScript } from "../../vendor/theme/theme.js";
+import { THEME_COLORS, THEME_OPTIONS } from "./theme-options";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -49,8 +51,7 @@ afterEach(() => {
 describe("the stored choice", () => {
   it("is light on a first visit, even when the system is dark", async () => {
     mockSystem(true);
-    const { getTheme, readTheme } = await load();
-    expect(readTheme()).toBe("light");
+    const { getTheme } = await load();
     expect(getTheme()).toBe("light");
   });
 
@@ -131,14 +132,13 @@ describe("the colours", () => {
   it("are the stylesheet's ground in both themes, in the store and in the boot script", async () => {
     const css = readFileSync(resolve(here, "../styles/index.css"), "utf8");
     const ground = /--color-ground:\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/i.exec(css);
-    const { THEME_COLORS } = await load();
     expect(ground?.[1]?.toLowerCase()).toBe(THEME_COLORS.light);
     expect(ground?.[2]?.toLowerCase()).toBe(THEME_COLORS.dark);
 
     const html = readFileSync(resolve(here, "../../index.html"), "utf8").toLowerCase();
     expect(html).toContain(`<meta name="theme-color" content="${THEME_COLORS.light}"`);
-    expect(html).toContain(`dark ? "${THEME_COLORS.dark}" : "${THEME_COLORS.light}"`);
-    const { THEME_KEY } = await load();
-    expect(html).toContain(`getitem("${THEME_KEY}")`);
+    const script = themeBootScript(THEME_OPTIONS).toLowerCase();
+    expect(script).toContain(`dark ? "${THEME_COLORS.dark}" : "${THEME_COLORS.light}"`);
+    expect(script).toContain(`getitem("almanac.theme")`);
   });
 });

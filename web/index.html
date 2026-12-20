@@ -6,22 +6,6 @@
     <meta name="color-scheme" content="light" />
     <meta name="description" content="A personal calendar." />
     <meta name="theme-color" content="#ECEEF1" />
-    <script>
-      (function () {
-        var theme = "light";
-        try {
-          var saved = window.localStorage.getItem("almanac.theme");
-          if (saved === "dark" || saved === "system") theme = saved;
-        } catch (error) {
-          // Blocked storage: light.
-        }
-        var dark =
-          theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="color-scheme"]').content = theme === "system" ? "light dark" : theme;
-        document.querySelector('meta[name="theme-color"]').content = dark ? "#111316" : "#ECEEF1";
-      })();
-    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" sizes="any" type="image/svg+xml" />
