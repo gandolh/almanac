@@ -97,3 +97,20 @@ All settled. None of them is open.
 
 - Asked 2026-12-18 (owner): more of the estate's shared code as vendored libraries. The library and this switch are
   my-personal-skills task 74's calls; no user sees a change.
+
+## Outcome (2026-12-20)
+
+Built in ea2b89d. `push` 1.0.0 is vendored into `web/vendor/push/` and `server/vendor/push/`. Both READMEs name
+`push 1.0.0`, the `libraries` repository and `packages/push/`. The copy was built from the libraries branch
+`claude/serene-lamport-lltlpq`, which holds the library and is not yet merged there; vendor again from `main` once it
+is, and expect no change. `web/src/push/subscription.ts` re-exports the library's browser functions and keeps
+`workerUrl`, `openRequestPath` and `registerWorker`; `pushRegistration()` is the library's with `appBase()`.
+`sender.ts` keeps `PUSH_TTL_SECONDS` and passes web-push's `sendNotification` to the library's `webPushSender` with
+urgency `high`. `service.ts` lost `GONE`, `statusOf` and its `pushServiceOf`; `deliver` acts on `deliverPush`'s
+outcome with the same log keys and words.
+
+**Checks run:** the push tests, 4 files and 41 cases, pass with no test file changed; the brief's grep finds nothing;
+`npm run check` exits 0 (1103 tests); `npm run build` exits 0; `bash corpus/lint.sh` is clean. **Checks skipped:**
+`brief-board guide`: the command isn't installed in this container, so the board wasn't updated. No `.env` was needed.
+No phone or browser showed a push. **Owner steps:** from the vps-deploy checkout, `node cli.ts almanac all`, once
+for this brief and brief 25.

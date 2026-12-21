@@ -1,6 +1,6 @@
 ---
 summary: How Almanac is put together, built on 2026-10-16. Shelfmark's three workspaces (shared, server, web), what each owns, the API routes (the calendar feed's public link since 2026-11-13, the notification centre's, the .ics import's and the linked calendars' since 2026-12-02), the rate limits, request paths behind Caddy, dev and production ports (API 8809, Vite 5177, VPS 8797), time zones on both sides, where data lives, where the reminder timer and the link sync run, and secrets.
-updated: 2026-12-02
+updated: 2026-12-20
 ---
 
 # Architecture
@@ -28,7 +28,10 @@ TypeScript strict, Vitest, ESLint:
 - `web`: Vite + React. FullCalendar v7 (`daygrid`, `timegrid`, `interaction`)
   for day, week and month; our own year view; Tailwind 4 (one stylesheet,
   the tokens in `@theme`, utilities on the markup), with a Light / Dark /
-  System switch. A web manifest for the home-screen icon, and since 2026-10-27 a
+  System switch whose store and boot script come from the vendored `theme`
+  library since 2026-12-20 (`web/src/layout/theme.ts`, the options in
+  `theme-options.ts`, the script put in `<head>` by `themeBoot` in
+  `vite.config.ts`). A web manifest for the home-screen icon, and since 2026-10-27 a
   push-only service worker, `web/public/sw.js`, that caches nothing. How the
   web app is wired: [web-app.md](web-app.md).
 

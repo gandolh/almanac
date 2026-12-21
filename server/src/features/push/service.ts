@@ -2,6 +2,7 @@ import type { PushPayload } from "@almanac/shared";
 import type { FastifyBaseLogger } from "fastify";
 import type { VapidKeys } from "../../config.js";
 import type { PushSubscriptionStore, StoredPushSubscription } from "./store.js";
+import { deliverPush, pushServiceOf } from "../../../vendor/push/push-server.js";
 import { webPushSender, type SendPush } from "./sender.js";
 
 export interface PushService {
@@ -16,17 +17,6 @@ export interface PushServiceDeps {
   send?: SendPush;
 }
 
-const GONE: ReadonlySet<number> = new Set([404, 410]);
-
-function statusOf(error: unknown): number | undefined {
-  const status = (error as { statusCode?: unknown } | null)?.statusCode;
-  return typeof status === "number" ? status : undefined;
-}
-
-function pushServiceOf(endpoint: string): string {
-  return URL.canParse(endpoint) ? new URL(endpoint).host : "unknown";
-}
-
 export function createPushService({
   vapid,
   subscriptions,
@@ -35,19 +25,15 @@ export function createPushService({
 }: PushServiceDeps): PushService {
   async function deliver(userId: string, sub: StoredPushSubscription, payload: string): Promise<boolean> {
     const details = { userId, pushService: pushServiceOf(sub.endpoint) };
-    try {
-      await send({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload);
-    } catch (error) {
-      const statusCode = statusOf(error);
-      if (statusCode !== undefined && GONE.has(statusCode)) {
-        subscriptions.forget(sub.endpoint);
-        log.info({ ...details, statusCode }, "push subscription expired; deleted");
-      } else {
-        log.warn(
-          { ...details, statusCode, reason: error instanceof Error ? error.message : String(error) },
-          "push not delivered",
-        );
-      }
+    const target = { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } };
+    const outcome = await deliverPush(send, target, payload);
+    if (outcome.kind === "gone") {
+      subscriptions.forget(sub.endpoint);
+      log.info({ ...details, statusCode: outcome.statusCode }, "push subscription expired; deleted");
+      return false;
+    }
+    if (outcome.kind === "failed") {
+      log.warn({ ...details, statusCode: outcome.statusCode, reason: outcome.reason }, "push not delivered");
       return false;
     }
     subscriptions.markDelivered(sub.endpoint);
