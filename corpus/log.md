@@ -590,3 +590,7 @@ ea2b89d. `push` 1.0.0 vendored into `web/vendor/push/` and `server/vendor/push/`
 ## [2026-12-20] done | Brief 25: the theme store comes from the vendored theme library
 
 22cd303. `theme` 1.1.0 vendored into `web/vendor/theme/`; the options in `theme-options.ts`, the boot script put in `<head>` by `themeBoot`, `index.html` without its inline script. One deviation: `vite.config.ts` imports the options without `.ts`, since the extension fails the typecheck here; the outcome has the alternative. The theme e2e spec passes unchanged (12). See [the brief](briefs/done/25-the-theme-store-comes-from-the-vendored-theme-library.md) and [wiki/architecture.md](wiki/architecture.md).
+
+## [2026-12-21] done | Brief 26: the sign-in words, the sign-in form and the origin check come from Ward 1.3.0
+
+def6675. ward-auth 1.3.0 vendored; `messages.ts` is `authMessages("Almanac")`, `LoginView` runs on `useSignInForm`, `crossOriginWrite` on `sameOrigin`. Two sentences changed: `cancelled` and `no_local_password`. 1096 tests pass. Deploy: `node cli.ts almanac all`. See [the brief](briefs/done/26-the-sign-in-words-the-sign-in-form-and-the-origin-check-come-from-ward-1-3-0.md).

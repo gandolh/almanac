@@ -88,3 +88,21 @@ All settled. None is open.
 
 - 2026-12-21, owner: one set of sign-in words for every app, with the app's name in them; a sign-in cancelled
   at Ward reads "Sign-in cancelled.". The form hook and the origin check are task 15's technical calls.
+
+## Outcome (2026-12-21)
+
+def6675. ward-auth 1.3.0 vendored into `server/vendor/ward/` and `web/vendor/ward/`. `web/src/auth/messages.ts` is
+`authMessages("Almanac")` destructured; `LoginView` runs on `useSignInForm` (its refs and state are destructured at the
+call, since the React refs lint rejects `form.x` reads in render); `crossOriginWrite` returns
+`!SAFE_METHODS.has(request.method) && !sameOrigin(request, publicOrigin)`. `LoginPage` keeps its `onLogin` wrapper that
+resets the Ward sign-in after a password sign-in, as before. The two changed sentences: `cancelled` and
+`no_local_password`.
+
+**Deviation.** Two tests beyond the changed sentence needed a change: `ChangeUsername.test.tsx` and
+`settings.test.tsx` mock the whole Ward React module, so `messages.ts` found no `authMessages`; both now spread
+`importOriginal()` as `WardLinkDialog.test.tsx` already did. No assertion changed. `account.test.ts` takes the new
+sentence. No e2e spec names a changed sentence.
+
+**Checks run:** `npm run check` exits 0 (1096 tests); `npm run build` exits 0; `grep sec-fetch-site` in `guard.ts`
+finds nothing. **Skipped:** the image build and health check (the controller's step). **Owner steps:**
+`node cli.ts almanac all` from the vps-deploy checkout.
