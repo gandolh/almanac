@@ -594,3 +594,7 @@ ea2b89d. `push` 1.0.0 vendored into `web/vendor/push/` and `server/vendor/push/`
 ## [2026-12-21] done | Brief 26: the sign-in words, the sign-in form and the origin check come from Ward 1.3.0
 
 def6675. ward-auth 1.3.0 vendored; `messages.ts` is `authMessages("Almanac")`, `LoginView` runs on `useSignInForm`, `crossOriginWrite` on `sameOrigin`. Two sentences changed: `cancelled` and `no_local_password`. 1096 tests pass. Deploy: `node cli.ts almanac all`. See [the brief](briefs/done/26-the-sign-in-words-the-sign-in-form-and-the-origin-check-come-from-ward-1-3-0.md).
+
+## [2026-12-21] done | Brief 27: house-style 1.10.0, the vendored check and fast check
+
+6e874ef. house-style 1.10.0 synced; `check` and `check:fast` call the vendored runners, and `scripts/check.mjs` and `scripts/check-fast.mjs` are gone. Gate result unchanged. See [the brief](briefs/done/27-house-style-1-10-0-the-vendored-check-and-fast-check.md).
