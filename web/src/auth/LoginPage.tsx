@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLogin, useSession, useWardSignIn, type AuthError } from "../../vendor/ward/ward-auth-react.js";
+import { useEffect } from "react";
+import {
+  useLogin,
+  useSession,
+  useSignInForm,
+  useWardSignIn,
+  type AuthError,
+} from "../../vendor/ward/ward-auth-react.js";
 import { Button } from "../components/Button";
 import { useIsDesktop } from "../components/viewport";
 import { AlertIcon, AuthField } from "../components/Field";
@@ -20,8 +26,6 @@ export interface LoginViewProps {
   onDismissWard?: () => void;
 }
 
-type Missing = "username" | "password" | null;
-
 export function LoginView({
   wardEnabled,
   reason,
@@ -34,29 +38,11 @@ export function LoginView({
   onWard,
   onDismissWard,
 }: LoginViewProps) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [missing, setMissing] = useState<Missing>(null);
-  const usernameRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const { username, password, missing, usernameRef, passwordRef, setUsername, setPassword, submit } = useSignInForm({
+    pending,
+    ...(onLogin ? { login: onLogin } : {}),
+  });
   const notice = sessionReasonMessage(reason);
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (pending) return;
-    const name = username.trim();
-    const empty: Missing = name === "" ? "username" : password === "" ? "password" : null;
-    setMissing(empty);
-    if (empty !== null) {
-      (empty === "username" ? usernameRef : passwordRef).current?.focus();
-      return;
-    }
-    void onLogin?.(name, password).then((signedIn) => {
-      if (signedIn) return;
-      setPassword("");
-      passwordRef.current?.focus();
-    });
-  };
 
   return (
     <main className={GATE_CLASS} aria-busy={pending || wardPending || undefined}>
@@ -90,7 +76,6 @@ export function LoginView({
               error={missing === "username" ? "Enter your username." : undefined}
               onChange={(event) => {
                 setUsername(event.target.value);
-                if (missing === "username") setMissing(null);
               }}
             />
             <AuthField
@@ -104,7 +89,6 @@ export function LoginView({
               error={missing === "password" ? "Enter your password." : undefined}
               onChange={(event) => {
                 setPassword(event.target.value);
-                if (missing === "password") setMissing(null);
               }}
             />
             {error !== null && (

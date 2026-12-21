@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { AuthContext } from "../../../vendor/ward/ward-auth.js";
+import { sameOrigin, type AuthContext } from "../../../vendor/ward/ward-auth.js";
 import { ApiError } from "../../lib/api-error.js";
 import { sendError } from "../errors.js";
 
@@ -12,11 +12,7 @@ export function currentUserId(request: FastifyRequest): string {
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export function crossOriginWrite(request: FastifyRequest, publicOrigin: string): boolean {
-  if (SAFE_METHODS.has(request.method)) return false;
-  const fetchSite = request.headers["sec-fetch-site"];
-  if (fetchSite !== undefined && fetchSite !== "" && fetchSite !== "same-origin") return true;
-  const origin = request.headers.origin;
-  return origin !== undefined && origin !== "" && origin !== publicOrigin;
+  return !SAFE_METHODS.has(request.method) && !sameOrigin(request, publicOrigin);
 }
 
 export interface OriginGuardOptions {

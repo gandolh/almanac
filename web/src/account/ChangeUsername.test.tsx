@@ -12,7 +12,8 @@ const rename = vi.hoisted(() => ({
 }));
 
 vi.mock("../auth/session", () => ({}));
-vi.mock("../../vendor/ward/ward-auth-react.js", () => ({
+vi.mock("../../vendor/ward/ward-auth-react.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../vendor/ward/ward-auth-react.js")>()),
   useSession: () => ({
     status: "signed_in",
     user: { id: "u1", username: "owner", role: "user", hasPassword: true },
