@@ -155,6 +155,11 @@ function wallDelta(from: string, to: string, tzid: string): Temporal.Duration {
   return wall(from, tzid).until(wall(to, tzid), { largestUnit: "days" });
 }
 
+// How far an edit moves the rest of a series. An all-day result counts days only: clock time would cross a date.
+function seriesDelta(from: string, to: string, allDay: boolean, tzid: string): Temporal.Duration {
+  return allDay ? Temporal.Duration.from({ days: dayShift(from, to, tzid) }) : wallDelta(from, to, tzid);
+}
+
 function shift(value: string, delta: Temporal.Duration, allDay: boolean, tzid: string): string {
   return unwall(wall(value, tzid).add(delta), allDay, tzid);
 }
@@ -387,7 +392,7 @@ function updateAll(
   const from = current.start;
   const to = timeChanged ? next.start : from;
   const allDay = timeChanged ? next.allDay : series.allDay;
-  const delta = wallDelta(from, to, tzid);
+  const delta = seriesDelta(from, to, allDay, tzid);
   const { start, anchor } = repeatChanged
     ? { start: shift(series.start, delta, allDay, tzid), anchor: to }
     : movedStart(series, target.key, delta, target.repeat, allDay);
@@ -449,9 +454,9 @@ function updateFollowing(
 
   const from = current.start;
   const to = timeChanged ? next.start : from;
-  const delta = wallDelta(from, to, tzid);
   const slot = { ...contentOf(series), start: key, end: occurrenceEnd(series, key) };
   const allDay = timeChanged ? next.allDay : series.allDay;
+  const delta = seriesDelta(from, to, allDay, tzid);
   const times = !timeChanged
     ? {}
     : from === key

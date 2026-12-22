@@ -731,6 +731,26 @@ describe("a monthly or yearly series moved over a month border", () => {
     await moveAll(rent, "2027-03-31", "2027-04-01", "2027-04-02");
     expect(await starts("2027-01-01", "2027-05-02")).toEqual(["2027-02-01", "2027-03-01", "2027-04-01", "2027-05-01"]);
   });
+
+  it.each(["all", "following"])(
+    "keeps the day when an occurrence moved later that day is made all-day, for %s",
+    async (scope) => {
+      const rent = await create({
+        title: "Rent",
+        allDay: false,
+        start: "2027-01-01T10:00:00+02:00",
+        end: "2027-01-01T11:00:00+02:00",
+        repeat: { freq: "monthly", end: never },
+      });
+      const later = await edit(rent.eventId, {
+        scope: "this",
+        occurrence: "2027-05-01T07:00:00Z",
+        changes: { start: "2027-05-01T14:00:00+03:00", end: "2027-05-01T15:00:00+03:00" },
+      });
+      await edit(later.eventId, { scope, changes: { allDay: true, start: "2027-05-01", end: "2027-05-02" } });
+      expect(await starts("2027-05-01", "2027-07-15")).toEqual(["2027-05-01", "2027-06-01", "2027-07-01"]);
+    },
+  );
 });
 
 describe("all-day series", () => {

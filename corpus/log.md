@@ -662,3 +662,8 @@ month. Before, a drag from 1 May to 30 April gave "on the 31st" and nothing was 
 In a repeating event with both all-day and timed days, a changed reminder stays with its own kind, and a day or series
 that changes kind without a new one gets none. A migration sets the reminders that didn't fit to none, so those events
 can be edited again. [Brief](briefs/done/33-a-reminder-only-goes-to-events-of-its-own-kind.md).
+
+## [2026-12-22] fix | Brief 30 review: an occurrence moved later in the day, then made all-day
+
+With "All events" or "This and following events" the series landed one day early (1 May went to 30 April). A change to
+all-day now moves the rest of a series by calendar days only.
