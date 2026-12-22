@@ -1,6 +1,6 @@
 ---
 summary: Snapshot as of 2026-11-13, per area. v1 built 2026-10-16 and reviewed; Base UI under the overlays 2026-10-23; phone notifications (push worker, a reminder on each event, the minute sender) 2026-10-27; the estate's conventions (house style, Base UI rules, Tailwind, the server structure) filed as briefs 01-04 on 2026-11-09, the house style and its harness (brief 01) built 2026-11-11, Base UI by the conventions (brief 02) and the whole web app on Tailwind with a Light / Dark / System switch (brief 03) built 2026-11-11, the server grouped by feature with a schema on every route (brief 04) built 2026-11-12, the redesign (brief 05: Almanac's own look on the familiar layout, a phone week strip and bottom bar, Playwright specs) built 2026-11-13, the calendar feed (brief 06: a private read-only .ics link per user for a phone's calendar app) built 2026-11-13. Pushed to GitHub through 2026-11-01, nothing deployed, no phone has shown a notification. What waits on the owner, open bugs, accepted known issues, and the todos.
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 # Status
@@ -38,8 +38,9 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   2026-12-02): a bell in the top bar over a stored list of sent reminders, fed
   by the timer whether or not push is on. Built, not deployed. Since
   2026-12-20 (brief 24) the sender, the delivery's outcome and the browser's
-  helpers come from the vendored `push` 1.0.0 library; nothing a user sees
-  changed.
+  helpers come from the vendored `push` library; nothing a user sees changed.
+  Since 2026-12-22 (brief 29, `push` 1.1.0) turning push on and off is the
+  library's too, and signing out ends the reminders in that browser.
 - **Deploy and docs** (2026-10-16). Docker image and compose file here, the
   stack in `vps-deploy` and the seed entry in `wzd_auth`, all committed; the
   README and `docs/` follow the readme-docs standard (images retaken
@@ -153,6 +154,8 @@ three lanes.
     events", until it has loaded.
 15. The refresh on coming back (brief 28) is web-only, the same deploy. Add an
     event on the computer, open the phone's tab after a minute: it shows.
+16. The sign-out that ends reminders (brief 29) is web-only, the same deploy.
+    With notifications on, sign out and back in: the switch is off.
 
 ## Open
 

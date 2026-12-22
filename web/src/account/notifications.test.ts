@@ -16,8 +16,7 @@ const panel = (props: NotificationsPanelProps) => renderToStaticMarkup(createEle
 const ready = (over: Partial<Extract<NotificationsView, { kind: "ready" }>> = {}): NotificationsView => ({
   kind: "ready",
   on: false,
-  permission: "default",
-  publicKey: "key",
+  blocked: false,
   ios: false,
   ...over,
 });
@@ -55,23 +54,23 @@ describe("the Notifications dialog", () => {
   });
 
   it("is on, with the test, once on", () => {
-    const html = panel({ view: ready({ on: true, permission: "granted" }) });
+    const html = panel({ view: ready({ on: true }) });
     expect(html).toContain('aria-checked="true"');
     expect(text(html)).toContain(MESSAGES.on);
     expect(text(html)).toContain("Send a test");
   });
 
   it("says where to lift a block, on a computer and on an iPhone, and won't switch", () => {
-    const html = panel({ view: ready({ permission: "denied" }) });
+    const html = panel({ view: ready({ blocked: true }) });
     expect(text(html)).toContain("Blocked in this browser.");
     expect(text(html)).toContain(blockedHelp(false));
     expect(html).toContain("data-disabled");
-    expect(text(panel({ view: ready({ permission: "denied", ios: true }) }))).toContain("iPhone's Settings");
+    expect(text(panel({ view: ready({ blocked: true, ios: true }) }))).toContain("iPhone's Settings");
   });
 
   it("shows a failure as an alert and a note as a status", () => {
     const html = panel({
-      view: ready({ on: true, permission: "granted" }),
+      view: ready({ on: true }),
       error: "Couldn't send the test. Try again.",
       note: "Sent.",
     });

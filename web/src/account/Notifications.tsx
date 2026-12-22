@@ -2,17 +2,10 @@ import { useEffect, useId, useState } from "react";
 import { isApiError } from "../api";
 import { Button } from "../components/Button";
 import { Switch } from "../components/ui/Switch";
-import { deletePushSubscription, getPushKey, savePushSubscription, sendTestPush } from "../push/push-api";
-import {
-  base64UrlToBytes,
-  isIos,
-  pushRegistration,
-  pushSupport,
-  readEnvironment,
-  sameKey,
-  subscribeWith,
-  subscriptionBody,
-} from "../push/subscription";
+import { sendTestPush } from "../push/push-api";
+import { isIos, readEnvironment } from "../push/subscription";
+import { disablePush, enablePush, readPushState, type PushState } from "../../vendor/push/push.js";
+import { push } from "./actions";
 
 export type NotificationsView =
   | { kind: "loading" }
@@ -21,7 +14,7 @@ export type NotificationsView =
   | { kind: "unsupported" }
   | { kind: "server-off" }
   | { kind: "check-failed" }
-  | { kind: "ready"; on: boolean; permission: NotificationPermission; publicKey: string; ios: boolean };
+  | { kind: "ready"; on: boolean; blocked: boolean; ios: boolean };
 
 export const MESSAGES = {
   loading: "Checking this browser…",
@@ -73,19 +66,19 @@ export function NotificationsPanel({
                 Notifications in this browser
               </span>
               <span className="text-meta leading-body text-ink-2" id={stateId}>
-                {view.permission === "denied" ? "Blocked in this browser." : view.on ? MESSAGES.on : MESSAGES.off}
+                {view.blocked ? "Blocked in this browser." : view.on ? MESSAGES.on : MESSAGES.off}
               </span>
             </span>
             <Switch
               checked={view.on}
               aria-labelledby={labelId}
               aria-describedby={stateId}
-              disabled={busy || view.permission === "denied"}
+              disabled={busy || view.blocked}
               onCheckedChange={(checked) => onToggle?.(checked)}
               data-autofocus=""
             />
           </div>
-          {view.permission === "denied" && (
+          {view.blocked && (
             <p className="rounded-control bg-accent-tint-soft p-3 text-meta leading-body text-ink">
               {blockedHelp(view.ios)}
             </p>
@@ -123,36 +116,22 @@ export function NotificationsPanel({
 }
 
 async function loadView(): Promise<NotificationsView> {
-  const env = readEnvironment();
-  const support = pushSupport(env);
-  if (support !== "ok") return { kind: support };
-
-  let publicKey: string;
+  let state: PushState;
   try {
-    publicKey = await getPushKey();
+    state = await readPushState(push);
   } catch (error) {
     if (isApiError(error, "not_found")) return { kind: "server-off" };
     throw error;
   }
-
-  const registration = await pushRegistration();
-  if (registration === null) return { kind: "unsupported" };
-  const permission = Notification.permission;
-  const subscription = await registration.pushManager.getSubscription();
-  const on =
-    permission === "granted" &&
-    subscription !== null &&
-    sameKey(subscription.options.applicationServerKey, base64UrlToBytes(publicKey));
-  if (on) {
-    const body = subscriptionBody(subscription.toJSON());
-    if (body) savePushSubscription(body).catch(() => undefined);
-  }
-  return { kind: "ready", on, permission, publicKey, ios: isIos(env) };
+  if (state === "ios-home-screen" || state === "ios-update" || state === "unsupported") return { kind: state };
+  const on = state === "on" || state === "on-unsaved";
+  return { kind: "ready", on, blocked: state === "blocked", ios: isIos(readEnvironment()) };
 }
 
 function failureMessage(error: unknown, action: "on" | "off" | "test"): string {
   if (isApiError(error, "network")) return error.message;
-  if (error instanceof DOMException) return "This browser couldn't set up notifications. Try again later.";
+  if (error instanceof DOMException && action !== "off")
+    return "This browser couldn't set up notifications. Try again later.";
   if (action === "test") return "Couldn't send the test. Try again.";
   return action === "on" ? "Couldn't turn notifications on. Try again." : "Couldn't turn notifications off. Try again.";
 }
@@ -208,32 +187,16 @@ export function Notifications() {
   }
 
   const turnOn = async () => {
-    const asked =
-      Notification.permission === "granted" ? Promise.resolve("granted" as const) : Notification.requestPermission();
     start();
     try {
-      const permission = await asked;
-      if (permission !== "granted") {
-        setView({ ...view, on: false, permission });
-        if (permission === "default")
-          setNote("Almanac needs your permission to notify you. Turn this on again to be asked.");
-        return;
-      }
-      const registration = await pushRegistration();
-      if (registration === null) {
+      const result = await enablePush(push);
+      if (result === "no-worker") {
         setView({ kind: "unsupported" });
         return;
       }
-      const subscription = await subscribeWith(registration, view.publicKey);
-      const body = subscriptionBody(subscription.toJSON());
-      if (body === null) throw new Error("The browser's subscription has no keys.");
-      try {
-        await savePushSubscription(body);
-      } catch (failure) {
-        await subscription.unsubscribe().catch(() => undefined);
-        throw failure;
-      }
-      setView({ ...view, on: true, permission });
+      setView({ ...view, on: result === "on", blocked: result === "blocked" });
+      if (result === "dismissed")
+        setNote("Almanac needs your permission to notify you. Turn this on again to be asked.");
     } catch (failure) {
       if (!isApiError(failure, "signed_out")) setError(failureMessage(failure, "on"));
     } finally {
@@ -244,13 +207,7 @@ export function Notifications() {
   const turnOff = async () => {
     start();
     try {
-      const registration = await pushRegistration();
-      const subscription = registration ? await registration.pushManager.getSubscription() : null;
-      if (subscription !== null) {
-        const { endpoint } = subscription;
-        await deletePushSubscription(endpoint);
-        await subscription.unsubscribe().catch(() => undefined);
-      }
+      await disablePush(push);
       setView({ ...view, on: false });
     } catch (failure) {
       if (!isApiError(failure, "signed_out")) setError(failureMessage(failure, "off"));

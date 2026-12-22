@@ -610,7 +610,7 @@ before it became a brief. Nothing was built.
 
 - [Brief 28](briefs/done/28-an-open-calendar-refreshes-when-you-come-back-to-it.md), An open calendar refreshes when
   you come back to it: events from a linked calendar or another device show without a reload.
-- [Brief 29](briefs/todo/29-push-1-1-0-and-a-sign-out-that-ends-the-reminders.md), push 1.1.0, and a sign-out that
+- [Brief 29](briefs/done/29-push-1-1-0-and-a-sign-out-that-ends-the-reminders.md), push 1.1.0, and a sign-out that
   ends the reminders: the on/off flow moves to the shared library, and signing out removes the subscription.
 
 ## [2026-12-22] done | Dependencies: faulty packages moved
@@ -677,3 +677,8 @@ longer sits above events that are over. [Brief](briefs/done/34-the-day-list-show
 
 On Android, Back closes the topmost dialog, sheet, popover, menu or list of times and leaves the page where it is.
 Not tried on a real phone yet. [Brief](briefs/done/32-back-on-android-closes-what-is-open.md).
+
+## [2026-12-22] done | Brief 29: signing out ends the reminders in that browser
+
+The notifications card turns push on and off through the shared `push` 1.1.0 library, and a sign-out unsubscribes
+the browser and deletes its row first. [Brief](briefs/done/29-push-1-1-0-and-a-sign-out-that-ends-the-reminders.md).

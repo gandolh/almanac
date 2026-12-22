@@ -1,6 +1,9 @@
 import { useSession, useWardResult, type AuthError, type SessionState } from "../../vendor/ward/ward-auth-react.js";
+import { forgetPush, type PushApp } from "../../vendor/push/push.js";
 import { accountMessage } from "../auth/messages";
 import { authClient } from "../auth/session";
+import { appBase } from "../base";
+import { deletePushSubscription, getPushKey, savePushSubscription } from "../push/push-api";
 import { LOGIN, pathFor } from "../router";
 
 export class AccountActionError extends Error {
@@ -39,7 +42,15 @@ export async function unlinkWard(currentPassword: string): Promise<void> {
   if (client.getState().status === "signed_out") window.location.replace(pathFor(LOGIN));
 }
 
+export const push: PushApp = {
+  scope: appBase(),
+  key: getPushKey,
+  save: savePushSubscription,
+  delete: deletePushSubscription,
+};
+
 export async function signOut(): Promise<void> {
+  await forgetPush(push);
   const result = await authClient().logout();
   if (!result.ok) throw new Error(accountMessage(result.error));
   window.location.replace(pathFor(LOGIN));

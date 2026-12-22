@@ -40,9 +40,11 @@ it disagree.
   `sender.ts` keeps the TTL and passes web-push's `sendNotification` to the
   library's `webPushSender`, and `deliver` acts on `deliverPush`'s `sent`,
   `gone` or `failed` with the log keys and words it always had. In the browser,
-  `web/src/push/subscription.ts` re-exports the library's helpers from
-  `web/vendor/push/` and keeps Almanac's own worker URL, message routing and
-  registration at start. A fix goes into the library and is vendored again.
+  the library (1.1.0 since 2026-12-22) also reads the state, turns push on and
+  off and forgets it at sign-out; `web/src/account/actions.ts` describes
+  Almanac to it once. `web/src/push/subscription.ts` re-exports some of its
+  helpers and keeps Almanac's own worker URL, message routing and registration
+  at start. A fix goes into the library and is vendored again.
 
 ## The worker
 
@@ -65,8 +67,15 @@ Base UI `Switch`, and "Send a test" once it's on. Each state has its own line:
 loading, not supported, the iPhone's Home Screen step, an iOS too old, blocked
 (with where to lift it on a computer, Android and an iPhone), on, off, not set
 up on this server, and a failed check with a retry. Permission is asked on the
-press, never on load. Turning it off deletes the subscription on the server
-first and then unsubscribes, so a failed delete leaves it on with an error.
+press, never on load. Turning it off unsubscribes the browser first and then
+tells the server, so it works when the server can't be reached; a browser that
+can't unsubscribe shows an error and stays on. A subscription the server
+couldn't save again on opening the card still shows as on.
+
+Sign out ends push in that browser before the session ends: it unsubscribes and
+deletes the row at the same time, and gives up after two seconds. A session that
+ends any other way (it expires, or a Ward unlink ends it) leaves the
+subscription in place.
 
 ## The reminder field
 

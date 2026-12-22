@@ -1,6 +1,5 @@
 import { appBase } from "../base";
 import { matchRoute, navigate } from "../router";
-import { pushRegistration as registrationFor } from "../../vendor/push/push.js";
 
 export {
   base64UrlToBytes,
@@ -8,7 +7,6 @@ export {
   pushSupport,
   readEnvironment,
   sameKey,
-  subscribeWith,
   subscriptionBody,
 } from "../../vendor/push/push.js";
 export type { PushEnvironment } from "../../vendor/push/push.js";
@@ -35,8 +33,4 @@ export function registerWorker(): void {
     if (route) navigate(route);
     else window.location.assign(path);
   });
-}
-
-export function pushRegistration(): Promise<ServiceWorkerRegistration | null> {
-  return registrationFor(appBase());
 }
