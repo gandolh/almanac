@@ -1,6 +1,6 @@
 ---
 summary: How repeating events work in Almanac, as built on 2026-10-16. The repeat presets, storing a series as one row with an RRULE plus exception rows, expanding occurrences on the server with rrule-temporal in the zone each series was created in, and what each edit scope (this, this and following, all) does to the stored rows.
-updated: 2026-11-12
+updated: 2026-12-22
 ---
 
 # Recurrence
@@ -67,6 +67,10 @@ way back. FullCalendar only ever sees concrete occurrences.
 - "All" moves the series by as far as the edit moved the occurrence from
   where it is now, so on an exception moved to another day, changing only
   the end moves nothing.
+- "All" on a monthly or yearly series repeats on the day the occurrence was
+  moved to (a yearly one takes the month too). The first month (or year) moves
+  by as many as the occurrence did, and when it doesn't have that day the
+  series starts in the next one that does.
 - An event lasts at most `EVENT_LENGTH_MAX_DAYS` (3660 days), and a repeat
   ends on `REPEAT_UNTIL_MAX` (9998-12-31) at the latest, so `UNTIL` in UTC
   keeps a four-digit year. A series that still fails to expand is logged and

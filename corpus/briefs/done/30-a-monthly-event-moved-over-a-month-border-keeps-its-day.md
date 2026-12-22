@@ -65,3 +65,15 @@ All settled. None is open.
 - A move from 31 March to 1 April gives the 1st of every month, as today.
 - No existing test changes.
 - `npm run check` exits 0. Deploy step: server only, the owner's.
+
+## Outcome (2026-12-22)
+
+The commit ending `(brief 30)`. `movedStart` in the events service gives a monthly or yearly series its new first
+start and the day its rule is made from, when the repeat itself didn't change. Besides the brief's four cases, one
+test covers a series whose first month doesn't have the new day, and one the move from the 31st to the 1st.
+
+A series already broken by the old code (moved over a month border before the deploy) keeps its rule; moving it
+again with "All events" sets the day.
+
+**Checks run:** `npm run check:fast`, the service tests (51). The full `npm run check` ran once after brief 33.
+**Owner steps:** `node cli.ts almanac server` from the `vps-deploy` checkout.

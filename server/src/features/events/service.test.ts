@@ -654,6 +654,85 @@ describe("all events", () => {
   });
 });
 
+describe("a monthly or yearly series moved over a month border", () => {
+  async function starts(from: string, to: string): Promise<string[]> {
+    const query = new URLSearchParams({ from: `${from}T00:00:00Z`, to: `${to}T00:00:00Z` });
+    const res = await t.inject({ method: "GET", url: `/api/occurrences?${query.toString()}` });
+    expect(res.statusCode, res.body).toBe(200);
+    return occurrenceListSchema.parse(res.json()).occurrences.map((o) => o.start);
+  }
+
+  const dated = (title: string, start: string, end: string, freq: "monthly" | "yearly") =>
+    create({ title, allDay: true, start, end, repeat: { freq, end: never } });
+
+  const moveAll = (series: Occurrence, occurrence: string, start: string, end: string) =>
+    edit(series.eventId, { scope: "all", occurrence, changes: { start, end } });
+
+  it("repeats on the day an occurrence was dragged back to, in every month that has it", async () => {
+    const rent = await dated("Rent", "2027-01-01", "2027-01-02", "monthly");
+    await moveAll(rent, "2027-05-01", "2027-04-30", "2027-05-01");
+    expect(await starts("2026-12-01", "2027-08-01")).toEqual([
+      "2026-12-30",
+      "2027-01-30",
+      "2027-03-30",
+      "2027-04-30",
+      "2027-05-30",
+      "2027-06-30",
+      "2027-07-30",
+    ]);
+  });
+
+  it("keeps a timed series' count and time of day", async () => {
+    const rent = await create({
+      title: "Rent",
+      allDay: false,
+      start: "2027-01-01T10:00:00+02:00",
+      end: "2027-01-01T11:00:00+02:00",
+      repeat: { freq: "monthly", end: { type: "count", count: 6 } },
+    });
+    await moveAll(rent, "2027-05-01T07:00:00Z", "2027-04-30T10:00:00+03:00", "2027-04-30T11:00:00+03:00");
+    expect(await starts("2026-12-01", "2028-01-01")).toEqual([
+      "2026-12-30T08:00:00Z",
+      "2027-01-30T08:00:00Z",
+      "2027-03-30T07:00:00Z",
+      "2027-04-30T07:00:00Z",
+      "2027-05-30T07:00:00Z",
+      "2027-06-30T07:00:00Z",
+    ]);
+  });
+
+  it("repeats on the 28th when March's occurrence is moved to the end of February", async () => {
+    const rent = await dated("Rent", "2027-01-01", "2027-01-02", "monthly");
+    await moveAll(rent, "2027-03-01", "2027-02-28", "2027-03-01");
+    expect(await starts("2026-12-01", "2027-05-01")).toEqual([
+      "2026-12-28",
+      "2027-01-28",
+      "2027-02-28",
+      "2027-03-28",
+      "2027-04-28",
+    ]);
+  });
+
+  it("moves a yearly event's day and month, not to 29 February", async () => {
+    const birthday = await dated("Birthday", "2024-03-01", "2024-03-02", "yearly");
+    await moveAll(birthday, "2027-03-01", "2027-02-28", "2027-03-01");
+    const years = await Promise.all([2024, 2025, 2026, 2027, 2028].map((y) => starts(`${y}-01-01`, `${y + 1}-01-01`)));
+    expect(years.flat()).toEqual(["2024-02-28", "2025-02-28", "2026-02-28", "2027-02-28", "2028-02-28"]);
+  });
+
+  it("starts in the next month that has the day when the first one doesn't", async () => {
+    const rent = await dated("Rent", "2027-04-30", "2027-05-01", "monthly");
+    await moveAll(rent, "2027-05-30", "2027-05-31", "2027-06-01");
+    expect(await starts("2027-04-01", "2027-09-01")).toEqual(["2027-05-31", "2027-07-31", "2027-08-31"]);
+  });
+
+  it("repeats on the 1st after a move from the 31st into the next month", async () => {
+    const rent = await dated("Rent", "2027-01-31", "2027-02-01", "monthly");
+    await moveAll(rent, "2027-03-31", "2027-04-01", "2027-04-02");
+    expect(await starts("2027-01-01", "2027-05-02")).toEqual(["2027-02-01", "2027-03-01", "2027-04-01", "2027-05-01"]);
+  });
+});
+
 describe("all-day series", () => {
   it("edits and deletes by date keys", async () => {
     const series = await create({

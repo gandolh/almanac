@@ -305,6 +305,34 @@ function spreadFields(events: EventStore, userId: string, target: Aim, fields: F
   }
 }
 
+function movedStart(
+  series: SeriesRecord,
+  key: string,
+  delta: Temporal.Duration,
+  repeat: Repeat,
+  allDay: boolean,
+): { start: string; anchor: string } {
+  const tzid = series.tzid;
+  if (repeat.freq !== "monthly" && repeat.freq !== "yearly") {
+    const start = shift(series.start, delta, allDay, tzid);
+    return { start, anchor: start };
+  }
+  const slot = wall(key, tzid);
+  const moved = slot.add(delta);
+  const first = wall(series.start, tzid).toPlainDate();
+  const years = moved.year - slot.year;
+  const month =
+    repeat.freq === "yearly"
+      ? { year: first.year + years, month: moved.month }
+      : first.with({ day: 1 }).add({ months: years * 12 + moved.month - slot.month });
+  // A month without the day gives its last one here, and settling goes on to the next month that has it.
+  const date = Temporal.PlainDate.from({ year: month.year, month: month.month, day: moved.day });
+  return {
+    start: unwall(date.toPlainDateTime(moved.toPlainTime()), allDay, tzid),
+    anchor: unwall(moved, allDay, tzid),
+  };
+}
+
 function updateAll(
   events: EventStore,
   userId: string,
@@ -335,10 +363,13 @@ function updateAll(
   const from = current.start;
   const to = timeChanged ? next.start : from;
   const allDay = timeChanged ? next.allDay : series.allDay;
-  const start = shift(series.start, wallDelta(from, to, tzid), allDay, tzid);
+  const delta = wallDelta(from, to, tzid);
+  const { start, anchor } = repeatChanged
+    ? { start: shift(series.start, delta, allDay, tzid), anchor: to }
+    : movedStart(series, target.key, delta, target.repeat, allDay);
   const moved = { ...contentOf(series), ...fields, allDay, ...withLength(start, timeChanged ? next : series, tzid) };
   const repeat = repeatChanged ? next.repeat : rotate(target.repeat, dayShift(from, to, tzid));
-  const timing = seriesTiming(moved, repeat, repeatChanged ? to : start, tzid);
+  const timing = seriesTiming(moved, repeat, anchor, tzid);
 
   for (const exception of target.exceptions) events.remove(userId, exception.id);
   events.setExdates(userId, series.id, []);

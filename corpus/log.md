@@ -622,7 +622,7 @@ From a dependency audit. `semver` 6.3.1 to 6.3.2 and 7.8.5 to 7.8.6 (GHSA-rfgr-c
 An agent read this repo and ran it on made-up data, and each finding was checked again in the code before it became a
 brief. Nothing was built.
 
-- [Brief 30](briefs/todo/30-a-monthly-event-moved-over-a-month-border-keeps-its-day.md), A monthly event moved over a
+- [Brief 30](briefs/done/30-a-monthly-event-moved-over-a-month-border-keeps-its-day.md), A monthly event moved over a
   month border keeps its day: moving a monthly or yearly event with "All events" puts it on the day you chose, in
   every month that has that day.
 - [Brief 31](briefs/done/31-a-week-that-is-still-loading-doesnt-say-no-events.md), A week that is still loading
@@ -650,3 +650,9 @@ to the chosen day once the events are there. [Brief](briefs/done/31-a-week-that-
 
 Coming back to the page fetches the events again, at most once a minute. Without a network every view keeps what it
 showed and says nothing. [Brief](briefs/done/28-an-open-calendar-refreshes-when-you-come-back-to-it.md).
+
+## [2026-12-22] done | Brief 30: a monthly event moved over a month border keeps its day
+
+A monthly or yearly series moved with "All events" repeats on the day it was moved to, also when the drag crosses a
+month. Before, a drag from 1 May to 30 April gave "on the 31st" and nothing was left in April.
+[Brief](briefs/done/30-a-monthly-event-moved-over-a-month-border-keeps-its-day.md).
