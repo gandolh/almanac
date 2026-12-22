@@ -74,21 +74,29 @@ export function CalendarArea({ view, date, onNavigate, fade }: CalendarAreaProps
   const [mounted] = useState(createGate);
   useEffect(() => mounted.open(), [mounted]);
 
-  const fetched = useRef<{ key: string; request: Promise<Occurrence[]> } | null>(null);
+  const fetched = useRef<{ key: string; request: Promise<Occurrence[]>; unasked: boolean } | null>(null);
+  const answered = useRef<{ key: string; occurrences: Occurrence[] } | null>(null);
+  const quiet = useRef(false);
   const events = useCallback(
     async (info: EventSourceFuncInfo): Promise<EventInput[]> => {
       const from = wireInstant(Temporal.Instant.fromEpochMilliseconds(info.start.getTime()));
       const to = wireInstant(Temporal.Instant.fromEpochMilliseconds(info.end.getTime()));
       const key = `${from}/${to}`;
-      if (fetched.current?.key !== key) fetched.current = { key, request: fetchOccurrences(from, to) };
+      if (fetched.current?.key !== key) {
+        fetched.current = { key, request: fetchOccurrences(from, to), unasked: quiet.current };
+        quiet.current = false;
+      }
       const kept = fetched.current;
       try {
         const occurrences = await kept.request;
         await mounted.opened;
+        answered.current = { key, occurrences };
         return toEventInputs(occurrences, currentCalendars());
       } catch (error) {
         if (fetched.current === kept) fetched.current = null;
         await mounted.opened;
+        const before = answered.current;
+        if (kept.unasked && before?.key === key) return toEventInputs(before.occurrences, currentCalendars());
         throw error;
       }
     },
@@ -107,7 +115,8 @@ export function CalendarArea({ view, date, onNavigate, fade }: CalendarAreaProps
 
   useEffect(
     () =>
-      onOccurrencesChanged(() => {
+      onOccurrencesChanged((unasked) => {
+        quiet.current = unasked;
         fetched.current = null;
         api()?.refetchEvents();
       }),

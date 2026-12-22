@@ -20,17 +20,32 @@ export interface DeleteOptions {
 }
 
 
-const listeners = new Set<() => void>();
+/** `quiet` is a refresh nobody asked for: a view that has rows keeps them and says nothing if it fails. */
+type Listener = (quiet: boolean) => void;
 
-export function onOccurrencesChanged(listener: () => void): () => void {
+const listeners = new Set<Listener>();
+
+export function onOccurrencesChanged(listener: Listener): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
 
-export function notifyOccurrencesChanged(): void {
-  for (const listener of [...listeners]) listener();
+export function notifyOccurrencesChanged(quiet = false): void {
+  for (const listener of [...listeners]) listener(quiet);
+}
+
+const RETURN_GAP_MS = 60_000;
+
+/** Fetches again when the page comes back to the front, at most once a minute. */
+export function refreshOnReturn(): void {
+  let last = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || Date.now() - last < RETURN_GAP_MS) return;
+    last = Date.now();
+    notifyOccurrencesChanged(true);
+  });
 }
 
 

@@ -126,18 +126,33 @@ function YearMonth({ month, today, marked, onPickDay, onOpenMonth }: YearMonthPr
 function useYearOccurrences(year: number, timeZone: string): readonly Occurrence[] {
   const [occurrences, setOccurrences] = useState<readonly Occurrence[]>([]);
   const [version, setVersion] = useState(0);
+  const quiet = useRef(false);
+  const shown = useRef<string | null>(null);
 
-  useEffect(() => onOccurrencesChanged(() => setVersion((current) => current + 1)), []);
+  useEffect(
+    () =>
+      onOccurrencesChanged((unasked) => {
+        quiet.current = unasked;
+        setVersion((current) => current + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
+    const unasked = quiet.current;
+    quiet.current = false;
+    const range = `${year}/${timeZone}`;
     const { from, to } = instantRange(yearSpan(year), timeZone);
     fetchOccurrences(from, to, { signal: controller.signal }).then(
       (found) => {
-        if (!controller.signal.aborted) setOccurrences(found);
+        if (controller.signal.aborted) return;
+        shown.current = range;
+        setOccurrences(found);
       },
       (error: unknown) => {
         if (controller.signal.aborted || isApiError(error, "signed_out")) return;
+        if (unasked && shown.current === range) return;
         showToast(isApiError(error) ? error.message : "Your events couldn't be loaded.", {
           type: "error",
           action: { label: "Try again", onAction: () => setVersion((current) => current + 1) },

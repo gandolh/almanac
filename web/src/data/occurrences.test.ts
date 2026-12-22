@@ -1,7 +1,7 @@
 import type { Occurrence } from "@almanac/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api";
-import { createEvent, deleteEvent, fetchOccurrences, notifyOccurrencesChanged, onOccurrencesChanged, updateEvent } from "./occurrences";
+import { createEvent, deleteEvent, fetchOccurrences, notifyOccurrencesChanged, onOccurrencesChanged, refreshOnReturn, updateEvent } from "./occurrences";
 
 const standup: Occurrence = {
   id: "e1",
@@ -162,5 +162,45 @@ describe("onOccurrencesChanged", () => {
     notifyOccurrencesChanged();
     expect(heard).toBe(1);
     expect(changes).toBe(2);
+  });
+});
+
+describe("refreshOnReturn", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function page() {
+    const document = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    vi.stubGlobal("document", document);
+    return (state: "visible" | "hidden") => {
+      document.visibilityState = state;
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+  }
+
+  it("asks for a quiet refresh on coming back, at most once a minute", () => {
+    vi.useFakeTimers({ now: new Date("2026-10-16T07:00:00Z") });
+    const turn = page();
+    const heard: boolean[] = [];
+    const unsubscribe = onOccurrencesChanged((quiet) => heard.push(quiet));
+    refreshOnReturn();
+
+    vi.advanceTimersByTime(59_000);
+    turn("visible");
+    expect(heard).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    turn("hidden");
+    expect(heard).toEqual([]);
+    turn("visible");
+    expect(heard).toEqual([true]);
+    vi.advanceTimersByTime(30_000);
+    turn("hidden");
+    turn("visible");
+    expect(heard).toEqual([true]);
+    vi.advanceTimersByTime(30_000);
+    turn("visible");
+    expect(heard).toEqual([true, true]);
+    unsubscribe();
   });
 });

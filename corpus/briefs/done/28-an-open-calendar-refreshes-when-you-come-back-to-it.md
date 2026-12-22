@@ -57,3 +57,16 @@ All settled. None is open.
   shows no message.
 - With the event editor open and text typed, coming back leaves the editor as it was.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+The commit ending `(brief 28)`. `refreshOnReturn()` in `data/occurrences.ts` is the one listener; the minute counts
+from the page load, then from the last refresh. The change signal carries `quiet`, and the week and day card, the
+calendar, the year and the search keep their rows on a failed quiet fetch. The calendar gives FullCalendar the last
+answer for the same range back. In the search results a failed refresh after a change keeps the rows and shows a toast
+with "Try again". Besides the files the brief lists, `occurrence-span.ts`, `CalendarArea.tsx` and `YearView.tsx`
+changed: their listeners are where a failure is shown.
+
+**Checks run:** `npm run check` exits 0. In a browser with stubbed data and requests aborted after the first load, the
+week (phone and desktop), day, month, year and search kept what they showed with no message; typed text in the new and
+edit forms stayed. **Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout.

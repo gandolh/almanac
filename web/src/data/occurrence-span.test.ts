@@ -128,6 +128,32 @@ describe("useOccurrenceSpan", () => {
     expect(seen()).toEqual({ status: "error", loaded: true, titles: ["Standup"] });
   });
 
+  it("says nothing when a refresh nobody asked for fails", async () => {
+    const { seen, next } = open();
+    await next().answer("Standup");
+    act(() => notifyOccurrencesChanged(true));
+    expect(requests).toHaveLength(2);
+    await next().fail();
+    expect(seen()).toEqual({ status: "ready", loaded: true, titles: ["Standup"] });
+  });
+
+  it("still reports a range with no rows when such a refresh fails", async () => {
+    const { seen, next } = open();
+    act(() => notifyOccurrencesChanged(true));
+    await next().fail();
+    expect(seen()).toEqual({ status: "error", loaded: false, titles: [] });
+  });
+
+  it("keeps the message of a failed change through a failed quiet refresh", async () => {
+    const { seen, next } = open();
+    await next().answer("Standup");
+    act(() => notifyOccurrencesChanged());
+    await next().fail();
+    act(() => notifyOccurrencesChanged(true));
+    await next().fail();
+    expect(seen()).toEqual({ status: "error", loaded: true, titles: ["Standup"] });
+  });
+
   it("forgets a failure when another range is asked for", async () => {
     const { hook, seen, next } = open();
     await next().fail();

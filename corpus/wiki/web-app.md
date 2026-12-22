@@ -30,11 +30,11 @@ read routes with `viewRoute` and `dateOfRoute`, never by hand.
   and `deleteEvent`, validated with the shared zod schemas.
   `onOccurrencesChanged(listener)` fires after every successful write, and
   every open view (calendar, year, search) refetches on it.
-- `useOccurrenceSpan` (the week list and the day card) keeps which range and
-  time zone its rows answer. Another range is `loading` with no rows until the
-  server answers; a refetch of the same one keeps them and stays `ready`.
-  "No events" is only said for a range that has `loaded`; a load that fails
-  shows the message alone, a failed refetch the message over the old rows.
+  `refreshOnReturn()` also fires it, `quiet`, on coming back to the page (at
+  most once a minute, no polling); a failed quiet fetch keeps rows silently.
+- `useOccurrenceSpan` (week list, day card) knows which range its rows answer:
+  another range is `loading` with no rows, the same one refetched stays
+  `ready`. "No events" is only said for a `loaded` range.
 - Dates go through `web/src/dates.ts` on `temporal-polyfill`: Monday weeks,
   24-hour `formatTime`, "16 Oct 2026" `formatDate`, range titles. Nothing
   relies on `toLocaleString` defaults that depend on the machine.

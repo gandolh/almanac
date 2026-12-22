@@ -6,11 +6,12 @@ import {
   type Calendar,
   type Occurrence,
 } from "@almanac/shared";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ApiError } from "../api";
 import { displayTitle } from "../calendar/events";
 import { Button } from "../components/Button";
 import { Link } from "../components/Link";
+import { showToast } from "../components/ui/Toast";
 import { calendarColor, useCalendars } from "../data/calendars";
 import { onOccurrencesChanged } from "../data/occurrences";
 import { useSettings } from "../data/settings";
@@ -29,20 +30,42 @@ export function SearchResults({ query }: SearchResultsProps) {
   const q = normalizeQuery(query);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [round, setRound] = useState(0);
+  const quiet = useRef(false);
+  const shown = useRef<string | null>(null);
 
-  useEffect(() => onOccurrencesChanged(() => setRound((n) => n + 1)), []);
+  useEffect(
+    () =>
+      onOccurrencesChanged((unasked) => {
+        quiet.current = unasked;
+        setRound((n) => n + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (q === "") return;
     const controller = new AbortController();
+    const unasked = quiet.current;
+    quiet.current = false;
     searchEvents(q, { signal: controller.signal }).then(
-      (results) => setAnswer({ query: q, outcome: { kind: "results", results } }),
+      (results) => {
+        shown.current = q;
+        setAnswer({ query: q, outcome: { kind: "results", results } });
+      },
       (error: unknown) => {
         if (controller.signal.aborted) return;
-        setAnswer({
-          query: q,
-          outcome: { kind: "error", error: toApiError(error, "The search couldn't be completed.") },
-        });
+        const failure = toApiError(error, "The search couldn't be completed.");
+        // A refresh of results already on the screen keeps them.
+        if (shown.current === q) {
+          if (unasked || failure.code === "signed_out") return;
+          showToast(failure.message, {
+            type: "error",
+            action: { label: "Try again", onAction: () => setRound((n) => n + 1) },
+          });
+          return;
+        }
+        shown.current = null;
+        setAnswer({ query: q, outcome: { kind: "error", error: failure } });
       },
     );
     return () => controller.abort();

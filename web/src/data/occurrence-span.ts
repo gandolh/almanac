@@ -1,5 +1,5 @@
 import type { Occurrence } from "@almanac/shared";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isApiError } from "../api";
 import { Temporal, formatTime, instantRange, type DateSpan } from "../dates";
 import { fetchOccurrences, onOccurrencesChanged } from "./occurrences";
@@ -26,19 +26,29 @@ export function useOccurrenceSpan(span: DateSpan, timeZone: string): OccurrenceS
   const end = span.end.toString();
   const range = `${start}/${end}/${timeZone}`;
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"asked" | "quiet" | null>(null);
+  const quiet = useRef(false);
   const [asked, setAsked] = useState(range);
   const [version, setVersion] = useState(0);
 
   if (asked !== range) {
     setAsked(range);
-    setFailed(false);
+    setFailed(null);
   }
 
-  useEffect(() => onOccurrencesChanged(() => setVersion((current) => current + 1)), []);
+  useEffect(
+    () =>
+      onOccurrencesChanged((unasked) => {
+        quiet.current = unasked;
+        setVersion((current) => current + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
+    const unasked = quiet.current;
+    quiet.current = false;
     const { from, to } = instantRange(
       { start: Temporal.PlainDate.from(start), end: Temporal.PlainDate.from(end) },
       timeZone,
@@ -47,24 +57,26 @@ export function useOccurrenceSpan(span: DateSpan, timeZone: string): OccurrenceS
       (found) => {
         if (controller.signal.aborted) return;
         setAnswer({ range: `${start}/${end}/${timeZone}`, occurrences: found });
-        setFailed(false);
+        setFailed(null);
       },
       (error: unknown) => {
         if (controller.signal.aborted || isApiError(error, "signed_out")) return;
-        setFailed(true);
+        setFailed((current) => (unasked && current !== "asked" ? "quiet" : "asked"));
       },
     );
     return () => controller.abort();
   }, [start, end, timeZone, version]);
 
   const retry = useCallback(() => {
-    setFailed(false);
+    setFailed(null);
     setVersion((current) => current + 1);
   }, []);
   const loaded = answer?.range === range;
+  // A quiet failure shows only where there are no rows to keep.
+  const broken = failed === "asked" || (failed === "quiet" && !loaded);
   return {
     occurrences: loaded ? answer.occurrences : NONE,
-    status: failed ? "error" : loaded ? "ready" : "loading",
+    status: broken ? "error" : loaded ? "ready" : "loading",
     loaded,
     retry,
   };

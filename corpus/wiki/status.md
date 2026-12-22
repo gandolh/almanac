@@ -151,6 +151,8 @@ three lanes.
 14. The loading states (brief 31) are web-only: `node cli.ts almanac deploy`.
     On the phone, swipe to another week: it says "Loading…", never "No
     events", until it has loaded.
+15. The refresh on coming back (brief 28) is web-only, the same deploy. Add an
+    event on the computer, open the phone's tab after a minute: it shows.
 
 ## Open
 

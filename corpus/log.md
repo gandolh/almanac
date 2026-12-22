@@ -608,7 +608,7 @@ From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the netw
 Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
 before it became a brief. Nothing was built.
 
-- [Brief 28](briefs/todo/28-an-open-calendar-refreshes-when-you-come-back-to-it.md), An open calendar refreshes when
+- [Brief 28](briefs/done/28-an-open-calendar-refreshes-when-you-come-back-to-it.md), An open calendar refreshes when
   you come back to it: events from a linked calendar or another device show without a reload.
 - [Brief 29](briefs/todo/29-push-1-1-0-and-a-sign-out-that-ends-the-reminders.md), push 1.1.0, and a sign-out that
   ends the reminders: the on/off flow moves to the shared library, and signing out removes the subscription.
@@ -645,3 +645,8 @@ nothing when it fails.
 The week list and the day card say "Loading…" until the server has answered for the range on the screen. A week that
 never loaded shows only the message with "Try again"; a failed refresh keeps its rows under it. The list then scrolls
 to the chosen day once the events are there. [Brief](briefs/done/31-a-week-that-is-still-loading-doesnt-say-no-events.md).
+
+## [2026-12-22] done | Brief 28: an open calendar refreshes when you come back to it
+
+Coming back to the page fetches the events again, at most once a minute. Without a network every view keeps what it
+showed and says nothing. [Brief](briefs/done/28-an-open-calendar-refreshes-when-you-come-back-to-it.md).
