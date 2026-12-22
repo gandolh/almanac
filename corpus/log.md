@@ -602,3 +602,13 @@ def6675. ward-auth 1.3.0 vendored; `messages.ts` is `authMessages("Almanac")`, `
 ## [2026-12-22] security | Vite 8.3.8
 
 From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the network could be made to run code. Only the dev server and the build use Vite, so nothing needs a deploy. `npm run check` and the build pass.
+
+## [2026-12-22] todo | Briefs 28 to 29 filed: an improvements sweep
+
+Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
+before it became a brief. Nothing was built.
+
+- [Brief 28](briefs/todo/28-an-open-calendar-refreshes-when-you-come-back-to-it.md), An open calendar refreshes when
+  you come back to it: events from a linked calendar or another device show without a reload.
+- [Brief 29](briefs/todo/29-push-1-1-0-and-a-sign-out-that-ends-the-reminders.md), push 1.1.0, and a sign-out that
+  ends the reminders: the on/off flow moves to the shared library, and signing out removes the subscription.
