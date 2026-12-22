@@ -1,6 +1,6 @@
 ---
 summary: How Almanac's dialogs, popovers, menus, phone drawer, toast, switch, confirm, time zone list, weekday toggles and colour palette sit on Base UI (overlays since 2026-10-23, the rest since 2026-11-11). Every wrapper lives in web/src/components/ui/. What each maps to, the behaviours that needed explicit code (Esc a control already handled, rename from a menu via finalFocus, a press on a popover's anchor, Home and End in the radio group, the guarded toggle group), how popups their owners mount only while open still play an exit (since 2026-12-02), the dialog stub and the jsdom tests, what stayed native, and the visual differences that were kept.
-updated: 2026-12-02
+updated: 2026-12-22
 ---
 
 # Overlays
@@ -84,6 +84,16 @@ to what had it. `DetailsPopover` chooses the popover or the sheet by
   then the item runs.
 - **A press on a popover's anchor** is ignored in `onOpenChange`, so the
   anchor's own click still toggles it.
+
+## Back on Android
+
+Since brief 32, Back closes the topmost popup and leaves the page where it is. `useCloseRequest` in
+`components/ui/exit.ts` arms a `CloseWatcher` while a dialog, confirm dialog, popover, sheet, menu or the list of
+times is open, on Android only, as Base UI's drawer does (`drawer/root/DrawerRoot.js`). There are no made-up history
+entries, so Back and Forward between pages are unchanged. The browser orders the watchers, so the newest goes first;
+a close request runs the same dismissal as Close or Cancel. A confirm dialog that is working refuses it. The browser
+lets one request per user action be refused; after that it ends the watcher anyway and the hook arms a new one. A
+browser without `CloseWatcher` behaves as before.
 
 ## Exits
 

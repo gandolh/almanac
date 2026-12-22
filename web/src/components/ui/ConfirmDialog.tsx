@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Button } from "../Button";
 import { CloseIcon } from "../icons";
 import { DIALOG, ICON_BUTTON } from "../looks";
-import { useExit } from "./exit";
+import { useCloseRequest, useExit } from "./exit";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -34,6 +34,11 @@ export function ConfirmDialog({
   const running = useRef(false);
   const popupRef = useRef<HTMLDivElement>(null);
   const exit = useExit(onClose, { open });
+  useCloseRequest(exit.open, () => {
+    if (running.current) return false;
+    exit.dismiss();
+    return true;
+  });
 
   const confirm = () => {
     if (running.current) return;

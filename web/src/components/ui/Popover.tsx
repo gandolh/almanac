@@ -1,7 +1,7 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { useMemo, useRef, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { DismissContext, useExit } from "./exit";
+import { DismissContext, useCloseRequest, useExit } from "./exit";
 
 export interface PopoverProps {
   anchor: Element | DOMRect;
@@ -35,6 +35,7 @@ export function Popover({
 }: PopoverProps) {
   const popupRef = useRef<HTMLDivElement>(null);
   const exit = useExit(onClose, { owner: anchor });
+  useCloseRequest(exit.open, exit.dismiss);
 
   const virtualAnchor = useMemo(() => {
     if (!(anchor instanceof Element)) return { getBoundingClientRect: () => anchor };

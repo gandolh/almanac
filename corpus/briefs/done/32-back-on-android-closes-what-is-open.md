@@ -62,3 +62,16 @@ All settled. None is open.
 - On a computer no `CloseWatcher` is made, and Esc works as before.
 - `npm run check` exits 0. Deploy step: web only, the owner's. After the deploy the owner presses Back on the phone
   with the form open, with the details open and with a menu open.
+
+## Outcome (2026-12-22)
+
+The commit ending `(brief 32)`. `useCloseRequest` in `components/ui/exit.ts` is used by the five wrappers and the list
+of times; see `corpus/wiki/overlays.md`, "Back on Android". One thing the brief didn't foresee: when the browser won't
+let a request be refused, it ends the watcher, so a working confirm dialog gets a new one. In Chromium with an Android
+user agent, a native close request closed one thing at a time: the list of times then the form, a row menu and the
+delete question before the side drawer. Not tried on a real phone.
+
+**Checks run:** `npm run check` (exit 0), `exit.test.ts` (14).
+**Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout, then on the Android phone press Back with
+the list of times open in the form, with the form, with an event's details, with the account menu and with the delete
+question over the side menu.

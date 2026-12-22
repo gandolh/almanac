@@ -2,6 +2,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { useRef, useState, type ReactNode } from "react";
 import { buttonClass } from "../Button";
 import { CheckIcon } from "../icons";
+import { useCloseRequest } from "./exit";
 
 export interface MenuItem {
   label: string;
@@ -45,6 +46,8 @@ export function Menu({ label, sections, trigger, triggerLabel, triggerClassName,
   const triggerRef = useRef<HTMLButtonElement>(null);
   const chosen = useRef<MenuItem | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const [open, setOpen] = useState(false);
+  useCloseRequest(open, () => setOpen(false));
   const choose = (item: MenuItem) => () => {
     chosen.current = item;
     setChoosing(true);
@@ -53,8 +56,10 @@ export function Menu({ label, sections, trigger, triggerLabel, triggerClassName,
   return (
     <BaseMenu.Root
       modal={false}
-      onOpenChange={(open) => {
-        if (open) setChoosing(false);
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setChoosing(false);
       }}
     >
       <BaseMenu.Trigger

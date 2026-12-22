@@ -628,7 +628,7 @@ brief. Nothing was built.
 - [Brief 31](briefs/done/31-a-week-that-is-still-loading-doesnt-say-no-events.md), A week that is still loading
   doesn't say "No events": a week or a day that hasn't loaded says so, and the chosen day stays on the screen when its
   events arrive.
-- [Brief 32](briefs/todo/32-back-on-android-closes-what-is-open.md), Back on Android closes what is open: Android's
+- [Brief 32](briefs/done/32-back-on-android-closes-what-is-open.md), Back on Android closes what is open: Android's
   Back closes the event form, the details or a menu before it leaves the page.
 - [Brief 33](briefs/done/33-a-reminder-only-goes-to-events-of-its-own-kind.md), A reminder only goes to events of its
   own kind: a repeating event with both all-day and timed days no longer takes a reminder that doesn't fit, and the
@@ -672,3 +672,8 @@ all-day now moves the rest of a series by calendar days only.
 
 The phone week and the day card read "From 10:00", "All day" and "Until 12:00" on a longer event, and the now line no
 longer sits above events that are over. [Brief](briefs/done/34-the-day-list-shows-the-right-times-for-longer-events.md).
+
+## [2026-12-22] done | Brief 32: Back on Android closes what is open
+
+On Android, Back closes the topmost dialog, sheet, popover, menu or list of times and leaves the page where it is.
+Not tried on a real phone yet. [Brief](briefs/done/32-back-on-android-closes-what-is-open.md).

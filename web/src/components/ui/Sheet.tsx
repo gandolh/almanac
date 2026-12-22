@@ -1,7 +1,7 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { useRef, type ReactNode } from "react";
 import { DIALOG } from "../looks";
-import { DismissContext, useExit } from "./exit";
+import { DismissContext, useCloseRequest, useExit } from "./exit";
 
 export interface SheetProps {
   onClose: () => void;
@@ -18,6 +18,7 @@ const SHEET_CLASS = [
 export function Sheet({ onClose, labelledBy, children }: SheetProps) {
   const popupRef = useRef<HTMLDivElement>(null);
   const exit = useExit(onClose);
+  useCloseRequest(exit.open, exit.dismiss);
   return (
     <BaseDialog.Root
       open={exit.open}

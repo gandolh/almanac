@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 import { ICON_BUTTON, DIALOG } from "../looks";
 import { CloseIcon } from "../icons";
 import { Button } from "../Button";
-import { DismissContext, useExit } from "./exit";
+import { DismissContext, useCloseRequest, useExit } from "./exit";
 
 export interface DialogProps {
   open: boolean;
@@ -34,6 +34,7 @@ export function Dialog({
   const bodyRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const exit = useExit(onClose, { open });
+  useCloseRequest(exit.open, exit.dismiss);
 
   return (
     <BaseDialog.Root

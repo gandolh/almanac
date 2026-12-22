@@ -3,6 +3,7 @@ import { parseTimeText, type TimeOption } from "./editor-state";
 import { placeTimeList, roomAround } from "./time-list";
 import { cn } from "../lib/cn";
 import { INPUT } from "./looks";
+import { useCloseRequest } from "../components/ui/exit";
 
 export interface TimeFieldProps {
   value: string;
@@ -25,6 +26,12 @@ export function TimeField({ value, options: getOptions, onChange, label, invalid
   const options = open ? getOptions() : NO_OPTIONS;
   const selected = options.findIndex((option) => option.value === value);
   const listShown = open && options.length > 0;
+  const closeList = () => {
+    setTyped(null);
+    setOpen(false);
+    setActive(-1);
+  };
+  useCloseRequest(listShown, closeList);
 
   useLayoutEffect(() => {
     const field = fieldRef.current;
@@ -113,9 +120,7 @@ export function TimeField({ value, options: getOptions, onChange, label, invalid
       case "Escape":
         if (open || typed !== null) {
           event.preventDefault();
-          setTyped(null);
-          setOpen(false);
-          setActive(-1);
+          closeList();
         }
         break;
     }
