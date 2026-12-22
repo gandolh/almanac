@@ -61,6 +61,7 @@ export function DayCard({ date, today }: DayCardProps) {
         <DayRows
           occurrences={rows}
           calendars={calendars}
+          day={date}
           timeZone={timeZone}
           now={isToday ? now : null}
           onOpen={(occurrence, anchor) => setDetails({ occurrence, anchor })}

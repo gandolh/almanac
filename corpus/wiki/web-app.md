@@ -57,7 +57,8 @@ inputs, with modifiers, or while a dialog or popover is open are ignored.
 - From 1100 px (`WIDE_QUERY`, `useIsWide`): a 56 px header band over a 276 px
   left column (`--width-sidebar`) that scrolls on its own: Create, the
   mini-month, My calendars and `DayCard` (the chosen day's rows and the now
-  rule, `DayRows`). No rail, no right pane. The column's open state is
+  rule, `DayRows`, which also draws the phone week's rows: a longer event reads
+  "From", "All day" and "Until"). No rail, no right pane. The column's open state is
   remembered per browser in `localStorage`. The header's search is drawn as
   the field when closed, and opens on a click as before.
 - From 768 px (`DESKTOP_QUERY`) to 1099 px: the column is a drawer (the menu

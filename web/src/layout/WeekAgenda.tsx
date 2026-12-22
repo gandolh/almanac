@@ -152,6 +152,7 @@ export function WeekAgenda({ date, today, onNavigate, fade }: WeekAgendaProps) {
                   <DayRows
                     occurrences={rows}
                     calendars={calendars}
+                    day={day}
                     timeZone={timeZone}
                     now={isToday ? now : null}
                     phone

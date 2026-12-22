@@ -3,31 +3,50 @@ import { Fragment, type CSSProperties } from "react";
 import { displayTitle } from "../calendar/events";
 import { PlaceIcon } from "../components/icons";
 import { calendarColor } from "../data/calendars";
-import { RANGE_DASH, formatTime, zonedOf } from "../dates";
+import { RANGE_DASH, formatTime, sameDate, zonedOf, type Temporal } from "../dates";
 
-export function rowTime(occurrence: Pick<Occurrence, "allDay" | "start" | "end">, timeZone: string): string {
+const DAY_MS = 86_400_000;
+
+// What the row says on `day`. An event over within 24 hours keeps both times on its first day.
+export function rowTime(
+  occurrence: Pick<Occurrence, "allDay" | "start" | "end">,
+  day: Temporal.PlainDate,
+  timeZone: string,
+): string {
   if (occurrence.allDay) return "All day";
-  return `${formatTime(zonedOf(occurrence.start, timeZone))}${RANGE_DASH}${formatTime(zonedOf(occurrence.end, timeZone))}`;
+  const start = zonedOf(occurrence.start, timeZone);
+  const end = zonedOf(occurrence.end, timeZone);
+  const firstDay = sameDate(start.toPlainDate(), day);
+  if (end.epochMilliseconds - start.epochMilliseconds <= DAY_MS) {
+    return firstDay ? `${formatTime(start)}${RANGE_DASH}${formatTime(end)}` : `Until ${formatTime(end)}`;
+  }
+  const covered =
+    start.epochMilliseconds <= day.toZonedDateTime(timeZone).epochMilliseconds &&
+    end.epochMilliseconds >= day.add({ days: 1 }).toZonedDateTime(timeZone).epochMilliseconds;
+  if (covered) return "All day";
+  return firstDay ? `From ${formatTime(start)}` : `Until ${formatTime(end)}`;
 }
 
-function startClock(occurrence: Pick<Occurrence, "start">, timeZone: string): string {
-  return formatTime(zonedOf(occurrence.start, timeZone));
+// Whether the event is still ahead on `day`. One that began on an earlier day has begun.
+function startsAfter(occurrence: Occurrence, day: Temporal.PlainDate, timeZone: string, clock: string): boolean {
+  if (occurrence.allDay) return false;
+  const start = zonedOf(occurrence.start, timeZone);
+  return sameDate(start.toPlainDate(), day) && formatTime(start) > clock;
 }
 
 export interface DayRowsProps {
   occurrences: readonly Occurrence[];
   calendars: readonly Calendar[];
+  day: Temporal.PlainDate;
   timeZone: string;
   now?: string | null;
   phone?: boolean;
   onOpen: (occurrence: Occurrence, anchor: Element) => void;
 }
 
-export function DayRows({ occurrences, calendars, timeZone, now = null, phone = false, onOpen }: DayRowsProps) {
+export function DayRows({ occurrences, calendars, day, timeZone, now = null, phone = false, onOpen }: DayRowsProps) {
   const colors = new Map(calendars.map((calendar) => [calendar.id, calendarColor(calendar)]));
-  const later = occurrences.findIndex(
-    (occurrence) => !occurrence.allDay && startClock(occurrence, timeZone) > (now ?? ""),
-  );
+  const later = occurrences.findIndex((occurrence) => startsAfter(occurrence, day, timeZone, now ?? ""));
   const ruleAt = now === null ? -1 : later < 0 ? occurrences.length : later;
   return (
     <ul className="m-0 mt-1 flex list-none flex-col p-0">
@@ -47,7 +66,7 @@ export function DayRows({ occurrences, calendars, timeZone, now = null, phone = 
                 onClick={(event) => onOpen(occurrence, event.currentTarget)}
               >
                 <span className="font-num font-medium whitespace-nowrap text-muted tabular-nums">
-                  {rowTime(occurrence, timeZone)}
+                  {rowTime(occurrence, day, timeZone)}
                 </span>
                 <span
                   className="mt-1 block size-3 flex-none rounded-small bg-[var(--calendar-color,var(--color-accent))] max-md:mt-[5px]"

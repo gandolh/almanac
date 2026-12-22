@@ -56,3 +56,13 @@ All settled. None is open.
 - An event from 20:00 to midnight says "20:00 – 00:00" on its day and isn't on the next one.
 - With the train and breakfast over and one event left tonight, the line is between breakfast and that event.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+The commit ending `(brief 34)`. `rowTime` in `DayRows.tsx` takes the row's day; the week and the day card pass it. The
+"now" line goes before the first event that starts later that day. "Until 12:00" fits the column in the phone's week
+and in the computer's day card, seen with a trip in a local run. An exactly 24-hour event counts as over within 24
+hours, so midnight to midnight on the clock reads "00:00 – 00:00".
+
+**Checks run:** `npm run check:fast`, `day-rows.test.ts` (9). The full `npm run check` ran once after brief 32.
+**Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout.

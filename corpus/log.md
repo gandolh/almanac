@@ -633,7 +633,7 @@ brief. Nothing was built.
 - [Brief 33](briefs/done/33-a-reminder-only-goes-to-events-of-its-own-kind.md), A reminder only goes to events of its
   own kind: a repeating event with both all-day and timed days no longer takes a reminder that doesn't fit, and the
   ones that did are repaired.
-- [Brief 34](briefs/todo/34-the-day-list-shows-the-right-times-for-longer-events.md), The day list shows the right
+- [Brief 34](briefs/done/34-the-day-list-shows-the-right-times-for-longer-events.md), The day list shows the right
   times for longer events: a trip over several days no longer looks like two hours on each of them, and the "now" line
   sits below what is over.
 
@@ -667,3 +667,8 @@ can be edited again. [Brief](briefs/done/33-a-reminder-only-goes-to-events-of-it
 
 With "All events" or "This and following events" the series landed one day early (1 May went to 30 April). A change to
 all-day now moves the rest of a series by calendar days only.
+
+## [2026-12-22] done | Brief 34: the day list shows the right times for longer events
+
+The phone week and the day card read "From 10:00", "All day" and "Until 12:00" on a longer event, and the now line no
+longer sits above events that are over. [Brief](briefs/done/34-the-day-list-shows-the-right-times-for-longer-events.md).
