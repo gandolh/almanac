@@ -830,6 +830,120 @@ describe("a series' reminder", () => {
     expect(allDay.reminderMinutes).toBeNull();
     expect(new Set((await autumn()).map((o) => o.reminderMinutes))).toEqual(new Set([null]));
   });
+
+  async function retitleAll(series: Occurrence): Promise<void> {
+    const [first] = await autumn();
+    await edit(series.eventId, { scope: "all", occurrence: first?.originalStart, changes: { title: "Away" } });
+    for (const one of await autumn()) {
+      await edit(one.eventId, { scope: "this", occurrence: one.originalStart, changes: { title: "Still away" } });
+    }
+  }
+
+  const MONDAY_LEAVE = {
+    title: "Leave",
+    allDay: true,
+    start: "2026-10-05",
+    end: "2026-10-06",
+    repeat: { freq: "weekly", end: never },
+  };
+
+  const timed = (day: number) => ({
+    allDay: false,
+    start: `2026-10-${day}T10:00:00+03:00`,
+    end: `2026-10-${day}T12:00:00+03:00`,
+  });
+
+  it("keeps an all-day reminder for all off the day that has a time", async () => {
+    const series = await create(MONDAY_LEAVE);
+    await edit(series.eventId, { scope: "this", occurrence: "2026-10-12", changes: timed(12) });
+    await edit(series.eventId, { scope: "all", occurrence: "2026-10-05", changes: { reminderMinutes: -540 } });
+    const expected = [
+      "2026-10-05 -540",
+      `${OCT[12]} null`,
+      "2026-10-19 -540",
+      "2026-10-26 -540",
+      "2026-11-02 -540",
+      "2026-11-09 -540",
+      "2026-11-16 -540",
+    ];
+    expect(reminders(await autumn())).toEqual(expected);
+    await retitleAll(series);
+    expect(reminders(await autumn())).toEqual(expected);
+  });
+
+  it("gives a timed day's reminder for all to the other timed days, not to the all-day ones", async () => {
+    const series = await create({ ...MONDAY_LEAVE, reminderMinutes: -540 });
+    await edit(series.eventId, { scope: "this", occurrence: "2026-10-12", changes: timed(12) });
+    await edit(series.eventId, { scope: "this", occurrence: "2026-10-19", changes: timed(19) });
+    await edit(series.eventId, { scope: "all", occurrence: "2026-10-12", changes: { reminderMinutes: 10 } });
+    const expected = [
+      "2026-10-05 -540",
+      `${OCT[12]} 10`,
+      `${OCT[19]} 10`,
+      "2026-10-26 -540",
+      "2026-11-02 -540",
+      "2026-11-09 -540",
+      "2026-11-16 -540",
+    ];
+    expect(reminders(await autumn())).toEqual(expected);
+    await retitleAll(series);
+    expect(reminders(await autumn())).toEqual(expected);
+  });
+
+  it("does the same from a timed day with following", async () => {
+    const series = await create({ ...MONDAY_LEAVE, reminderMinutes: -540 });
+    await edit(series.eventId, { scope: "this", occurrence: "2026-10-19", changes: timed(19) });
+    await edit(series.eventId, { scope: "following", occurrence: "2026-10-19", changes: { reminderMinutes: 10 } });
+    expect(reminders(await autumn())).toEqual([
+      "2026-10-05 -540",
+      "2026-10-12 -540",
+      `${OCT[19]} 10`,
+      "2026-10-26 -540",
+      "2026-11-02 -540",
+      "2026-11-09 -540",
+      "2026-11-16 -540",
+    ]);
+  });
+
+  it("goes when the series turns all-day from a day that had none of its own", async () => {
+    const series = await create({ ...MONDAYS, reminderMinutes: 10 });
+    await edit(series.eventId, { scope: "this", occurrence: OCT[12], changes: { reminderMinutes: null } });
+    await edit(series.eventId, {
+      scope: "all",
+      occurrence: OCT[12],
+      changes: { allDay: true, start: "2026-10-12", end: "2026-10-13" },
+    });
+    expect(new Set((await autumn()).map((o) => `${o.allDay} ${o.reminderMinutes}`))).toEqual(new Set(["true null"]));
+    await retitleAll(series);
+    expect(new Set((await autumn()).map((o) => o.reminderMinutes))).toEqual(new Set([null]));
+  });
+
+  it("goes from a later day with its own when following turns all-day", async () => {
+    const series = await create({ ...MONDAYS, reminderMinutes: 10 });
+    await edit(series.eventId, { scope: "this", occurrence: NOV[2], changes: { reminderMinutes: 60 } });
+    await edit(series.eventId, {
+      scope: "following",
+      occurrence: OCT[19],
+      changes: { allDay: true, start: "2026-10-19", end: "2026-10-20" },
+    });
+    const expected = [
+      `${OCT[5]} 10`,
+      `${OCT[12]} 10`,
+      "2026-10-19 null",
+      "2026-10-26 null",
+      "2026-11-02 null",
+      "2026-11-09 null",
+      "2026-11-16 null",
+    ];
+    expect(reminders(await autumn())).toEqual(expected);
+    const later = (await autumn())[2];
+    if (!later) throw new Error("no later series");
+    await edit(later.eventId, { scope: "all", occurrence: "2026-10-19", changes: { title: "Away" } });
+    for (const one of (await autumn()).slice(2)) {
+      await edit(one.eventId, { scope: "this", occurrence: one.originalStart, changes: { title: "Still away" } });
+    }
+    expect(reminders(await autumn())).toEqual(expected);
+  });
 });
 
 describe("aiming at an occurrence", () => {

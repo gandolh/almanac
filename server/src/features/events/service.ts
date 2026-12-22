@@ -5,6 +5,7 @@ import {
   formatInstant,
   isDateKey,
   parseInstant,
+  remindersFor,
   repeatToRRule,
   startDate,
   type EditScope,
@@ -289,18 +290,40 @@ function isFirst(target: Aim): boolean {
   return previousKey(target.series, target.key, new Set(target.series.exdates)) === undefined;
 }
 
-function inherited(exception: EventRecord, series: SeriesRecord, fields: Fields): Fields {
+// The reminder, if it is one an event of this kind can have. All-day and timed events share none.
+function fitting(allDay: boolean, minutes: number | null): number | null {
+  return minutes !== null && remindersFor(allDay).includes(minutes) ? minutes : null;
+}
+
+// A changed reminder is for events of the edited one's kind; a series of the other kind keeps its own.
+function seriesReminder(series: SeriesRecord, allDay: boolean, next: EventContent, fields: Fields): number | null {
+  return next.allDay === allDay && fields.reminderMinutes !== undefined
+    ? fields.reminderMinutes
+    : fitting(allDay, series.reminderMinutes);
+}
+
+// What an edit hands on to another exception, which is of kind `allDay` once the edit is done.
+function inherited(exception: EventRecord, target: Aim, next: EventContent, fields: Fields, allDay: boolean): Fields {
+  const { series, current } = target;
   const own: Fields = {};
   for (const field of FIELDS) {
-    if (fields[field] !== undefined && exception[field] === series[field])
+    if (field !== "reminderMinutes" && fields[field] !== undefined && exception[field] === series[field])
       Object.assign(own, { [field]: fields[field] });
+  }
+  const switches = exception.allDay !== allDay;
+  const old = switches || series.allDay === next.allDay ? series.reminderMinutes : current.reminderMinutes;
+  if (fields.reminderMinutes !== undefined && allDay === next.allDay && exception.reminderMinutes === old) {
+    own.reminderMinutes = fields.reminderMinutes;
+  } else if (switches) {
+    own.reminderMinutes = null;
   }
   return own;
 }
 
-function spreadFields(events: EventStore, userId: string, target: Aim, fields: Fields): void {
+function spreadFields(events: EventStore, userId: string, target: Aim, next: EventContent, fields: Fields): void {
   for (const exception of target.exceptions) {
-    const own = exception.id === target.exception?.id ? fields : inherited(exception, target.series, fields);
+    const own =
+      exception.id === target.exception?.id ? fields : inherited(exception, target, next, fields, exception.allDay);
     if (Object.keys(own).length > 0) rewrite(events, userId, exception.id, own);
   }
 }
@@ -353,8 +376,9 @@ function updateAll(
 
   if (!timeChanged && !repeatChanged) {
     if (Object.keys(fields).length > 0) {
-      rewrite(events, userId, series.id, fields);
-      spreadFields(events, userId, target, fields);
+      const reminderMinutes = seriesReminder(series, series.allDay, next, fields);
+      rewrite(events, userId, series.id, { ...fields, reminderMinutes });
+      spreadFields(events, userId, target, next, fields);
     }
     return firstOccurrence(events, userId, series.id);
   }
@@ -367,7 +391,13 @@ function updateAll(
   const { start, anchor } = repeatChanged
     ? { start: shift(series.start, delta, allDay, tzid), anchor: to }
     : movedStart(series, target.key, delta, target.repeat, allDay);
-  const moved = { ...contentOf(series), ...fields, allDay, ...withLength(start, timeChanged ? next : series, tzid) };
+  const moved = {
+    ...contentOf(series),
+    ...fields,
+    reminderMinutes: seriesReminder(series, allDay, next, fields),
+    allDay,
+    ...withLength(start, timeChanged ? next : series, tzid),
+  };
   const repeat = repeatChanged ? next.repeat : rotate(target.repeat, dayShift(from, to, tzid));
   const timing = seriesTiming(moved, repeat, anchor, tzid);
 
@@ -427,7 +457,12 @@ function updateFollowing(
     : from === key
       ? withTimes(next)
       : { allDay, ...withLength(shift(key, delta, allDay, tzid), next, tzid) };
-  const content = { ...slot, ...fields, ...times };
+  const content = {
+    ...slot,
+    ...fields,
+    ...times,
+    reminderMinutes: seriesReminder(series, timeChanged ? next.allDay : series.allDay, next, fields),
+  };
   const end = target.repeat.end;
   const rest: Repeat["end"] = end.type === "count" ? { type: "count", count: end.count - before } : end;
   const repeat = repeatChanged ? next.repeat : { ...rotate(target.repeat, dayShift(from, to, tzid)), end: rest };
@@ -453,11 +488,12 @@ function updateFollowing(
       rewrite(events, userId, exception.id, contentOf(next));
       continue;
     }
-    const own: Partial<EventContent> = inherited(exception, series, fields);
     const atSlot =
       exception.allDay === series.allDay &&
       exception.start === original &&
       exception.end === occurrenceEnd(series, original);
+    const kind = atSlot ? timing.allDay : exception.allDay;
+    const own: Partial<EventContent> = inherited(exception, target, next, fields, kind);
     if (atSlot) Object.assign(own, { allDay: timing.allDay, start: moved, end: occurrenceEnd(timing, moved) });
     if (Object.keys(own).length > 0) rewrite(events, userId, exception.id, own);
   }

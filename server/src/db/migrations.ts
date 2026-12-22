@@ -149,6 +149,12 @@ export const migrations: readonly string[] = [
   );
   CREATE INDEX calendar_links_next_sync ON calendar_links (next_sync_at);
   `,
+  `
+  -- A repeating event's edits copied reminders between all-day and timed rows. The lists are shared/src/event.ts's.
+  UPDATE events SET reminder_minutes = NULL
+  WHERE (all_day = 1 AND reminder_minutes NOT IN (-540, 900))
+     OR (all_day = 0 AND reminder_minutes NOT IN (0, 5, 10, 15, 30, 60, 120, 1440));
+  `,
 ];
 
 export function migrate(db: Database, list: readonly string[] = migrations): void {

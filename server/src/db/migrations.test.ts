@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, describe, expect, it } from "vitest";
+import { migrateSqlite } from "../../vendor/ward/ward-auth.js";
 import { migrate, migrations } from "./migrations.js";
 import { databasePath, migrateAll, openDb, type Db } from "./open.js";
 
@@ -115,6 +116,64 @@ describe("the calendar_links table", () => {
     expect(link.run(2, "https://calendar.google.com/b", "f".repeat(64)).changes).toBe(1);
     db.prepare("DELETE FROM calendars WHERE id = 1").run();
     expect(db.prepare("SELECT calendar_id AS id FROM calendar_links").all()).toEqual([{ id: 2 }]);
+  });
+});
+
+describe("reminders of the other kind", () => {
+  it("are set to none when a database from before opens, and the rest stay as they were", () => {
+    const path = databasePath(tempDir());
+    const before = new Database(path);
+    migrateSqlite(before);
+    // Everything up to the migration that clears them: the 9th.
+    migrate(before, migrations.slice(0, 8));
+    before
+      .prepare(
+        `INSERT INTO auth_users (id, username, username_folded, password_hash, role, created_at, updated_at)
+         VALUES ('u1', 'ana', 'ana', NULL, 'user', 0, 0)`,
+      )
+      .run();
+    before
+      .prepare(
+        "INSERT INTO calendars (id, user_id, name, color, position, created_at, updated_at) VALUES (1, 'u1', 'C', 'blue', 0, '', '')",
+      )
+      .run();
+    const insert = before.prepare<
+      [string, number, number | null, number | null, string | null, string | null, unknown]
+    >(
+      `INSERT INTO events (user_id, calendar_id, title, all_day, start_at, end_at, start_date, end_date,
+                           reminder_minutes, tzid, search_text, created_at, updated_at)
+       VALUES ('u1', 1, ?, ?, ?, ?, ?, ?, ?, 'UTC', '', '', '')`,
+    );
+    const allDay = (title: string, minutes: number | null) =>
+      insert.run(title, 1, null, null, "2026-12-01", "2026-12-02", minutes);
+    const timed = (title: string, minutes: number | null) => insert.run(title, 0, 0, 3_600_000, null, null, minutes);
+    allDay("day at nine", -540);
+    allDay("day before", 900);
+    allDay("day, none", null);
+    allDay("day with a timed one", 10);
+    allDay("day with a day's minutes", 1440);
+    timed("time, ten", 10);
+    timed("time, a day", 1440);
+    timed("time, start", 0);
+    timed("time, none", null);
+    timed("time with an all-day one", -540);
+    timed("time with the day before", 900);
+    before.close();
+
+    const db = open(path);
+    expect(db.prepare("SELECT title, reminder_minutes AS minutes FROM events ORDER BY id").all()).toEqual([
+      { title: "day at nine", minutes: -540 },
+      { title: "day before", minutes: 900 },
+      { title: "day, none", minutes: null },
+      { title: "day with a timed one", minutes: null },
+      { title: "day with a day's minutes", minutes: null },
+      { title: "time, ten", minutes: 10 },
+      { title: "time, a day", minutes: 1440 },
+      { title: "time, start", minutes: 0 },
+      { title: "time, none", minutes: null },
+      { title: "time with an all-day one", minutes: null },
+      { title: "time with the day before", minutes: null },
+    ]);
   });
 });
 

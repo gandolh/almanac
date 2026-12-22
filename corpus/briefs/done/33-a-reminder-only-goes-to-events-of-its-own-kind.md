@@ -64,3 +64,17 @@ All settled. None is open.
 - The existing tests under "a series' reminder" pass unchanged.
 - A database with both kinds of misfit opens with those reminders set to none and the rest as they were.
 - `npm run check` exits 0. Deploy step: server only, the owner's. It has a migration.
+
+## Outcome (2026-12-22)
+
+The commit ending `(brief 33)`. In the events service, `seriesReminder` decides the series row's reminder and
+`inherited` the other exceptions', both by the kind of the edited event; `fitting` clears one that doesn't fit
+`remindersFor`. A later day that changes kind with "This and following events" takes the new reminder when one was
+chosen and it had the series' old value, and none otherwise.
+
+The migration sets `reminder_minutes` to NULL on every row (one-off, series or exception) whose value isn't in its
+kind's list. No row is removed and nothing else on a row changes.
+
+**Checks run:** `npm run check` (exit 0). The migration test builds a database at the previous schema version with
+both kinds of misfit and opens it. **Owner steps:** `node cli.ts almanac server` from the `vps-deploy` checkout; the
+server migrates on start.

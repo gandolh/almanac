@@ -630,7 +630,7 @@ brief. Nothing was built.
   events arrive.
 - [Brief 32](briefs/todo/32-back-on-android-closes-what-is-open.md), Back on Android closes what is open: Android's
   Back closes the event form, the details or a menu before it leaves the page.
-- [Brief 33](briefs/todo/33-a-reminder-only-goes-to-events-of-its-own-kind.md), A reminder only goes to events of its
+- [Brief 33](briefs/done/33-a-reminder-only-goes-to-events-of-its-own-kind.md), A reminder only goes to events of its
   own kind: a repeating event with both all-day and timed days no longer takes a reminder that doesn't fit, and the
   ones that did are repaired.
 - [Brief 34](briefs/todo/34-the-day-list-shows-the-right-times-for-longer-events.md), The day list shows the right
@@ -656,3 +656,9 @@ showed and says nothing. [Brief](briefs/done/28-an-open-calendar-refreshes-when-
 A monthly or yearly series moved with "All events" repeats on the day it was moved to, also when the drag crosses a
 month. Before, a drag from 1 May to 30 April gave "on the 31st" and nothing was left in April.
 [Brief](briefs/done/30-a-monthly-event-moved-over-a-month-border-keeps-its-day.md).
+
+## [2026-12-22] done | Brief 33: a reminder only goes to events of its own kind
+
+In a repeating event with both all-day and timed days, a changed reminder stays with its own kind, and a day or series
+that changes kind without a new one gets none. A migration sets the reminders that didn't fit to none, so those events
+can be edited again. [Brief](briefs/done/33-a-reminder-only-goes-to-events-of-its-own-kind.md).
