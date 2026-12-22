@@ -612,3 +612,7 @@ before it became a brief. Nothing was built.
   you come back to it: events from a linked calendar or another device show without a reload.
 - [Brief 29](briefs/todo/29-push-1-1-0-and-a-sign-out-that-ends-the-reminders.md), push 1.1.0, and a sign-out that
   ends the reminders: the on/off flow moves to the shared library, and signing out removes the subscription.
+
+## [2026-12-22] done | Dependencies: faulty packages moved
+
+From a dependency audit. `semver` 6.3.1 to 6.3.2 and 7.8.5 to 7.8.6 (GHSA-rfgr-cjwv-66j6), in the lockfile only. The 7.x copies reach the server under `fastify` and `sharp`, which compare plugin and library versions with them, not outside input, so it ships with the next deploy. `npm run check` passes (1103 tests) and the build.
