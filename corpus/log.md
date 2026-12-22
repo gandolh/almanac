@@ -625,7 +625,7 @@ brief. Nothing was built.
 - [Brief 30](briefs/todo/30-a-monthly-event-moved-over-a-month-border-keeps-its-day.md), A monthly event moved over a
   month border keeps its day: moving a monthly or yearly event with "All events" puts it on the day you chose, in
   every month that has that day.
-- [Brief 31](briefs/todo/31-a-week-that-is-still-loading-doesnt-say-no-events.md), A week that is still loading
+- [Brief 31](briefs/done/31-a-week-that-is-still-loading-doesnt-say-no-events.md), A week that is still loading
   doesn't say "No events": a week or a day that hasn't loaded says so, and the chosen day stays on the screen when its
   events arrive.
 - [Brief 32](briefs/todo/32-back-on-android-closes-what-is-open.md), Back on Android closes what is open: Android's
@@ -639,3 +639,9 @@ brief. Nothing was built.
 
 Brief 28 was extended the same day: it comes after 31, covers the search results, and a refresh nobody asked for says
 nothing when it fails.
+
+## [2026-12-22] done | Brief 31: a week that is still loading doesn't say "No events"
+
+The week list and the day card say "Loading…" until the server has answered for the range on the screen. A week that
+never loaded shows only the message with "Try again"; a failed refresh keeps its rows under it. The list then scrolls
+to the chosen day once the events are there. [Brief](briefs/done/31-a-week-that-is-still-loading-doesnt-say-no-events.md).

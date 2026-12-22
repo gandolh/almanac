@@ -9,15 +9,31 @@ export type SpanStatus = "loading" | "ready" | "error";
 export interface OccurrenceSpan {
   occurrences: readonly Occurrence[];
   status: SpanStatus;
+  /** True when the rows are the server's answer for the range asked for, even after a refresh of it failed. */
+  loaded: boolean;
   retry: () => void;
 }
 
+interface Answer {
+  range: string;
+  occurrences: readonly Occurrence[];
+}
+
+const NONE: readonly Occurrence[] = [];
+
 export function useOccurrenceSpan(span: DateSpan, timeZone: string): OccurrenceSpan {
-  const [occurrences, setOccurrences] = useState<readonly Occurrence[]>([]);
-  const [status, setStatus] = useState<SpanStatus>("loading");
-  const [version, setVersion] = useState(0);
   const start = span.start.toString();
   const end = span.end.toString();
+  const range = `${start}/${end}/${timeZone}`;
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(range);
+  const [version, setVersion] = useState(0);
+
+  if (asked !== range) {
+    setAsked(range);
+    setFailed(false);
+  }
 
   useEffect(() => onOccurrencesChanged(() => setVersion((current) => current + 1)), []);
 
@@ -30,22 +46,28 @@ export function useOccurrenceSpan(span: DateSpan, timeZone: string): OccurrenceS
     fetchOccurrences(from, to, { signal: controller.signal }).then(
       (found) => {
         if (controller.signal.aborted) return;
-        setOccurrences(found);
-        setStatus("ready");
+        setAnswer({ range: `${start}/${end}/${timeZone}`, occurrences: found });
+        setFailed(false);
       },
       (error: unknown) => {
         if (controller.signal.aborted || isApiError(error, "signed_out")) return;
-        setStatus("error");
+        setFailed(true);
       },
     );
     return () => controller.abort();
   }, [start, end, timeZone, version]);
 
   const retry = useCallback(() => {
-    setStatus("loading");
+    setFailed(false);
     setVersion((current) => current + 1);
   }, []);
-  return { occurrences, status, retry };
+  const loaded = answer?.range === range;
+  return {
+    occurrences: loaded ? answer.occurrences : NONE,
+    status: failed ? "error" : loaded ? "ready" : "loading",
+    loaded,
+    retry,
+  };
 }
 
 const CLOCK_MS = 15_000;

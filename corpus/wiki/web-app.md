@@ -1,6 +1,6 @@
 ---
 summary: How Almanac's web app is put together, as built 2026-10-16. The hand-rolled router and its URL scheme, the external-store data layer and the occurrences-changed signal, commands and keyboard shortcuts, the shell at three widths since brief 05 (header band and column from 1100 px, drawer, the phone's week strip, bottom bar and swipe, data-no-swipe), how FullCalendar is wired (its CSS in a layer and the Monarch palette on :root, in a sheet that loads with the lazy chunk; utilities through its class-name options; slots and snapping), the motion (every duration and easing, the sidebar tween, the view fade, since 2026-12-02), and the rules the event editor, year view, calendar list, time zone dialog and search follow that the code alone doesn't explain.
-updated: 2026-12-02
+updated: 2026-12-22
 ---
 
 # Web app
@@ -30,6 +30,11 @@ read routes with `viewRoute` and `dateOfRoute`, never by hand.
   and `deleteEvent`, validated with the shared zod schemas.
   `onOccurrencesChanged(listener)` fires after every successful write, and
   every open view (calendar, year, search) refetches on it.
+- `useOccurrenceSpan` (the week list and the day card) keeps which range and
+  time zone its rows answer. Another range is `loading` with no rows until the
+  server answers; a refetch of the same one keeps them and stays `ready`.
+  "No events" is only said for a range that has `loaded`; a load that fails
+  shows the message alone, a failed refetch the message over the old rows.
 - Dates go through `web/src/dates.ts` on `temporal-polyfill`: Monday weeks,
   24-hour `formatTime`, "16 Oct 2026" `formatDate`, range titles. Nothing
   relies on `toLocaleString` defaults that depend on the machine.

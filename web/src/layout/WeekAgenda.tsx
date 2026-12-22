@@ -29,12 +29,17 @@ export interface WeekAgendaProps {
 
 const TICKS_MAX = 6;
 
+function countText(count: number): string {
+  if (count === 0) return "no events";
+  return `${count} ${count === 1 ? "event" : "events"}`;
+}
+
 export function WeekAgenda({ date, today, onNavigate, fade }: WeekAgendaProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
   const span = visibleRange("week", date);
   const days = datesOf(span);
-  const { occurrences, status, retry } = useOccurrenceSpan(span, timeZone);
+  const { occurrences, status, loaded, retry } = useOccurrenceSpan(span, timeZone);
   const now = useWallClock(timeZone);
   const [details, setDetails] = useState<{ occurrence: Occurrence; anchor: Element } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -79,7 +84,7 @@ export function WeekAgenda({ date, today, onNavigate, fade }: WeekAgendaProps) {
                 type="button"
                 className="group flex min-h-[76px] min-w-0 flex-1 flex-col items-center gap-1.5 bg-transparent p-0"
                 aria-pressed={chosen}
-                aria-label={`${formatDayFull(day)}, ${events.length === 0 ? "no events" : `${events.length} ${events.length === 1 ? "event" : "events"}`}`}
+                aria-label={loaded ? `${formatDayFull(day)}, ${countText(events.length)}` : formatDayFull(day)}
                 onClick={() => onNavigate("week", day)}
               >
                 <span
@@ -119,42 +124,43 @@ export function WeekAgenda({ date, today, onNavigate, fade }: WeekAgendaProps) {
             </Button>
           </div>
         )}
-        {days.map((day, index) => {
-          const rows = byDay[index] ?? [];
-          const isToday = sameDate(day, today);
-          return (
-            <section
-              key={dateKey(day)}
-              data-day={dateKey(day)}
-              className="rounded-card border border-hairline bg-surface px-4 pt-3 pb-0 shadow-card"
-              aria-label={formatDayLong(day)}
-              aria-busy={status === "loading" || undefined}
-            >
-              <header className="flex items-center gap-2 pb-1">
-                <h2 className="min-w-0 text-heading leading-6 font-semibold text-ink">{formatDayLong(day)}</h2>
-                {isToday && (
-                  <span className="rounded-pill bg-accent-tint px-2 py-0.5 text-label leading-4 font-semibold text-accent-ink">
-                    Today
-                  </span>
+        {(loaded || status !== "error") &&
+          days.map((day, index) => {
+            const rows = byDay[index] ?? [];
+            const isToday = sameDate(day, today);
+            return (
+              <section
+                key={dateKey(day)}
+                data-day={dateKey(day)}
+                className="rounded-card border border-hairline bg-surface px-4 pt-3 pb-0 shadow-card"
+                aria-label={formatDayLong(day)}
+                aria-busy={status === "loading" || undefined}
+              >
+                <header className="flex items-center gap-2 pb-1">
+                  <h2 className="min-w-0 text-heading leading-6 font-semibold text-ink">{formatDayLong(day)}</h2>
+                  {isToday && (
+                    <span className="rounded-pill bg-accent-tint px-2 py-0.5 text-label leading-4 font-semibold text-accent-ink">
+                      Today
+                    </span>
+                  )}
+                </header>
+                {status === "loading" ? (
+                  <p className="border-t border-hairline py-3 text-body text-muted">Loading…</p>
+                ) : rows.length === 0 ? (
+                  <p className="border-t border-hairline py-3 text-body text-muted">No events</p>
+                ) : (
+                  <DayRows
+                    occurrences={rows}
+                    calendars={calendars}
+                    timeZone={timeZone}
+                    now={isToday ? now : null}
+                    phone
+                    onOpen={(occurrence, anchor) => setDetails({ occurrence, anchor })}
+                  />
                 )}
-              </header>
-              {status === "loading" && rows.length === 0 ? (
-                <p className="border-t border-hairline py-3 text-body text-muted">Loading…</p>
-              ) : rows.length === 0 ? (
-                <p className="border-t border-hairline py-3 text-body text-muted">No events</p>
-              ) : (
-                <DayRows
-                  occurrences={rows}
-                  calendars={calendars}
-                  timeZone={timeZone}
-                  now={isToday ? now : null}
-                  phone
-                  onOpen={(occurrence, anchor) => setDetails({ occurrence, anchor })}
-                />
-              )}
-            </section>
-          );
-        })}
+              </section>
+            );
+          })}
       </div>
       {details && (
         <DetailsPopover occurrence={details.occurrence} anchor={details.anchor} onClose={() => setDetails(null)} />

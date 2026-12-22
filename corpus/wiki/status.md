@@ -148,6 +148,9 @@ three lanes.
 13. The vendored push and theme libraries (briefs 24 and 25, 2026-12-20)
     change both halves: `node cli.ts almanac all`. Nothing should look
     different; check that the theme switch and "Send a test" still work.
+14. The loading states (brief 31) are web-only: `node cli.ts almanac deploy`.
+    On the phone, swipe to another week: it says "Loading…", never "No
+    events", until it has loaded.
 
 ## Open
 

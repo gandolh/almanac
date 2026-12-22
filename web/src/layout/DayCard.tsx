@@ -16,7 +16,10 @@ export interface DayCardProps {
 export function DayCard({ date, today }: DayCardProps) {
   const { timeZone } = useSettings();
   const { calendars } = useCalendars();
-  const { occurrences, status, retry } = useOccurrenceSpan({ start: date, end: date.add({ days: 1 }) }, timeZone);
+  const { occurrences, status, loaded, retry } = useOccurrenceSpan(
+    { start: date, end: date.add({ days: 1 }) },
+    timeZone,
+  );
   const now = useWallClock(timeZone);
   const [details, setDetails] = useState<{
     occurrence: Parameters<typeof DetailsPopover>[0]["occurrence"];
@@ -39,7 +42,7 @@ export function DayCard({ date, today }: DayCardProps) {
           </span>
         )}
       </header>
-      {status === "error" ? (
+      {status === "error" && (
         <div
           className="mt-2 flex items-center justify-between gap-2 border-t border-hairline pt-2 text-small text-muted"
           role="status"
@@ -49,7 +52,10 @@ export function DayCard({ date, today }: DayCardProps) {
             Try again
           </Button>
         </div>
-      ) : status === "ready" && rows.length === 0 ? (
+      )}
+      {status === "loading" ? (
+        <p className="mt-2 border-t border-hairline pt-2 text-body text-muted">Loading…</p>
+      ) : !loaded ? null : rows.length === 0 ? (
         <p className="mt-2 border-t border-hairline pt-2 text-body text-muted">No events</p>
       ) : (
         <DayRows

@@ -69,3 +69,14 @@ All settled. None is open.
 - After the answer, the chosen day's card is right under the strip.
 - Saving an event in the week on the screen shows no "Loading…".
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+The commit ending `(brief 31)`. `useOccurrenceSpan` remembers the range and time zone its rows answer and returns
+`loaded` beside the status; the week list and the day card follow it. While a week isn't loaded, the strip's day
+buttons are also labelled with the date alone, not "no events".
+
+**Checks run:** `npm run check:fast` and the new hook test; at 390 by 844 with stubbed data, the request held three
+seconds (seven "Loading…", then Thursday's card just under the strip) and failing (the message alone, at the top).
+The full `npm run check` ran once after brief 28. **Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy`
+checkout.
