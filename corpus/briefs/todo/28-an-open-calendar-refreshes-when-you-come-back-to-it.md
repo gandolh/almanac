@@ -1,6 +1,6 @@
 # Brief 28: An open calendar refreshes when you come back to it
 
-**Depends on:** none.
+**Depends on:** brief 31, which gives the week and the day card their rule for a failed refresh.
 
 **Builder:** Sonnet: one listener.
 
@@ -19,6 +19,9 @@ that is a change made in this same tab. The server syncs a linked Google calenda
 be added on another device. Neither shows until you change the range or reload. Settings and the clock already listen
 for `visibilitychange` (`web/src/data/settings.ts:62`).
 
+What a failed fetch does differs. The day card and the search results replace their rows by the error. The month and
+the year view keep theirs and show a message that stays until it is closed.
+
 ## Decisions
 
 All settled. None is open.
@@ -27,11 +30,15 @@ All settled. None is open.
 - **At most once a minute**, so switching between two apps doesn't fetch each time.
 - **What is on screen stays until the new answer is there.** A failed fetch keeps the old events. An open editor and
   an unsaved draft don't close or lose text.
+- **A refresh that nobody asked for says nothing when it fails.** Without a network, every return to the page would
+  otherwise leave a message. The next return tries again. A change that the person made still says when it failed.
 - **No polling and no live channel.**
 
 ## Files you OWN
 
-- `web/src/data/occurrences.ts`, `web/src/data/occurrences.test.ts`, the one place that installs the listener
+- `web/src/data/occurrences.ts`, `web/src/data/occurrences.test.ts`, the one place that installs the
+  listener
+- `SearchResults.tsx`, so that its old rows stay after a failed refresh. Brief 31 does the same for the day card
 
 ## Files you must NOT touch
 
@@ -46,5 +53,7 @@ All settled. None is open.
 ## Acceptance
 
 - Coming back after a minute fetches once. Coming back within the minute fetches nothing.
+- Without a network, coming back keeps the rows in the week, the day card, the month, the year and the search results, and
+  shows no message.
 - With the event editor open and text typed, coming back leaves the editor as it was.
 - `npm run check` exits 0. Deploy step: web only, the owner's.

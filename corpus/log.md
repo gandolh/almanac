@@ -616,3 +616,26 @@ before it became a brief. Nothing was built.
 ## [2026-12-22] done | Dependencies: faulty packages moved
 
 From a dependency audit. `semver` 6.3.1 to 6.3.2 and 7.8.5 to 7.8.6 (GHSA-rfgr-cjwv-66j6), in the lockfile only. The 7.x copies reach the server under `fastify` and `sharp`, which compare plugin and library versions with them, not outside input, so it ships with the next deploy. `npm run check` passes (1103 tests) and the build.
+
+## [2026-12-22] todo | Briefs 30 to 34 filed: a deeper improvements sweep
+
+An agent read this repo and ran it on made-up data, and each finding was checked again in the code before it became a
+brief. Nothing was built.
+
+- [Brief 30](briefs/todo/30-a-monthly-event-moved-over-a-month-border-keeps-its-day.md), A monthly event moved over a
+  month border keeps its day: moving a monthly or yearly event with "All events" puts it on the day you chose, in
+  every month that has that day.
+- [Brief 31](briefs/todo/31-a-week-that-is-still-loading-doesnt-say-no-events.md), A week that is still loading
+  doesn't say "No events": a week or a day that hasn't loaded says so, and the chosen day stays on the screen when its
+  events arrive.
+- [Brief 32](briefs/todo/32-back-on-android-closes-what-is-open.md), Back on Android closes what is open: Android's
+  Back closes the event form, the details or a menu before it leaves the page.
+- [Brief 33](briefs/todo/33-a-reminder-only-goes-to-events-of-its-own-kind.md), A reminder only goes to events of its
+  own kind: a repeating event with both all-day and timed days no longer takes a reminder that doesn't fit, and the
+  ones that did are repaired.
+- [Brief 34](briefs/todo/34-the-day-list-shows-the-right-times-for-longer-events.md), The day list shows the right
+  times for longer events: a trip over several days no longer looks like two hours on each of them, and the "now" line
+  sits below what is over.
+
+Brief 28 was extended the same day: it comes after 31, covers the search results, and a refresh nobody asked for says
+nothing when it fails.
