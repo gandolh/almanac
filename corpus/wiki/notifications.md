@@ -84,6 +84,9 @@ list is a 400 naming the choices.
   exception that still had the old value, "this" writes it on the exception,
   "following" gives it to the new series and the later exceptions that had
   the old value. An exception set on its own keeps its value through an "all".
+  Only events of the same kind take it: an all-day exception of a timed series
+  keeps its own reminder, and an event that changes its kind gets none unless
+  the edit gives one.
 - **In the UI**, the event form has a Reminder row with a bell under the
   times, and the details popover says "Reminder: 10 minutes before" or
   nothing.
