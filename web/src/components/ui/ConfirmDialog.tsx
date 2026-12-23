@@ -11,6 +11,7 @@ export interface ConfirmDialogProps {
   title: ReactNode;
   message: ReactNode;
   confirmLabel: string;
+  cancelLabel?: string;
   pendingLabel: string;
   onConfirm: () => Promise<void>;
   confirmDisabled?: boolean;
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = "Cancel",
   pendingLabel,
   onConfirm,
   confirmDisabled = false,
@@ -62,7 +64,8 @@ export function ConfirmDialog({
       }}
     >
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop className={DIALOG.backdrop} />
+        {/* Base UI draws none for a dialog inside another, and the one behind must be dimmed. */}
+        <AlertDialog.Backdrop className={DIALOG.backdrop} forceRender />
         <AlertDialog.Popup
           ref={popupRef}
           className={`${DIALOG.popup} ${DIALOG.small}`}
@@ -85,7 +88,7 @@ export function ConfirmDialog({
                 data-cancel=""
                 render={(props) => (
                   <Button {...props} variant="quiet">
-                    Cancel
+                    {cancelLabel}
                   </Button>
                 )}
               />

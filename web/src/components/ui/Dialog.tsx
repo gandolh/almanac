@@ -9,6 +9,8 @@ import { DismissContext, useCloseRequest, useExit } from "./exit";
 export interface DialogProps {
   open: boolean;
   onClose: () => void;
+  // Asked before Esc, the ✕, Cancel or Back close the dialog. False keeps it open.
+  mayDismiss?: () => boolean;
   title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
@@ -23,6 +25,7 @@ const FOCUSABLE =
 export function Dialog({
   open,
   onClose,
+  mayDismiss,
   title,
   children,
   footer,
@@ -34,14 +37,19 @@ export function Dialog({
   const bodyRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const exit = useExit(onClose, { open });
-  useCloseRequest(exit.open, exit.dismiss);
+  const dismiss = () => {
+    if (mayDismiss && !mayDismiss()) return false;
+    exit.dismiss();
+    return true;
+  };
+  useCloseRequest(exit.open, dismiss);
 
   return (
     <BaseDialog.Root
       open={exit.open}
       onOpenChangeComplete={exit.settle}
       onOpenChange={(next, details) => {
-        if (!next && !(details.reason === "escape-key" && details.event.defaultPrevented)) exit.dismiss();
+        if (!next && !(details.reason === "escape-key" && details.event.defaultPrevented)) dismiss();
       }}
       disablePointerDismissal={!dismissOnBackdrop}
     >
@@ -57,7 +65,7 @@ export function Dialog({
             true
           }
         >
-          <DismissContext value={exit.dismiss}>
+          <DismissContext value={dismiss}>
             <div className={DIALOG.frame}>
               <header className={DIALOG.head}>
                 <BaseDialog.Title className={DIALOG.title}>{title}</BaseDialog.Title>

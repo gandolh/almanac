@@ -6,7 +6,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 
 afterEach(cleanup);
 
-function setup(extra: { confirmDisabled?: boolean } = {}) {
+function setup(extra: { confirmDisabled?: boolean; cancelLabel?: string } = {}) {
   let release: () => void = () => undefined;
   const onConfirm = vi.fn(
     () =>
@@ -77,5 +77,13 @@ describe("ConfirmDialog", () => {
     await screen.findByRole("alertdialog");
     await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("names its way back as asked, and keeps the focus on it", async () => {
+    setup({ cancelLabel: "Keep editing" });
+    await screen.findByRole("alertdialog");
+    const keep = screen.getByRole("button", { name: "Keep editing" });
+    await waitFor(() => expect(document.activeElement).toBe(keep));
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
   });
 });

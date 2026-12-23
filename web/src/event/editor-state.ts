@@ -483,6 +483,22 @@ export function sameRepeat(a: Repeat | null, b: Repeat | null, anchor: string): 
   return JSON.stringify(normalized(a, anchor)) === JSON.stringify(normalized(b, anchor));
 }
 
+// Whether anything a person can set differs, by value. The calendars are the ones the form shows.
+export function draftChanged(
+  opened: EventDraft,
+  draft: EventDraft,
+  openedCalendar: number | null,
+  calendar: number | null,
+): boolean {
+  const fields = ["title", "location", "notes", "startDate", "endDate", "allDay", "reminderMinutes"] as const;
+  return (
+    fields.some((field) => opened[field] !== draft[field]) ||
+    (!draft.allDay && (opened.startTime !== draft.startTime || opened.endTime !== draft.endTime)) ||
+    openedCalendar !== calendar ||
+    !sameRepeat(currentRepeat(opened), currentRepeat(draft), repeatLabelDate(opened))
+  );
+}
+
 export interface ReminderOption {
   value: string;
   label: string;

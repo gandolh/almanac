@@ -9,6 +9,7 @@ import {
   currentRepeat,
   defaultSpan,
   draftOfOccurrence,
+  draftChanged,
   draftOfSeed,
   durationLabel,
   endTimeOptions,
@@ -718,5 +719,42 @@ describe("the server's refusals", () => {
     expect(errorPlace("repeat.end.count: must be 1 to 730")).toBe("repeat");
     expect(errorPlace("title: must be at most 200 characters")).toBe("general");
     expect(errorPlace("The event couldn't be saved.")).toBe("general");
+  });
+});
+
+describe("whether the form changed", () => {
+  const changed = (to: Partial<EventDraft>, from: EventDraft = draft()) => draftChanged(from, { ...from, ...to }, 1, 1);
+
+  it.each<[string, Partial<EventDraft>]>([
+    ["title", { title: "Lunch" }],
+    ["location", { location: "Room 2" }],
+    ["notes", { notes: "Bring it" }],
+    ["start date", { startDate: "2026-10-19" }],
+    ["end date", { endDate: "2026-10-21" }],
+    ["all day", { allDay: true }],
+    ["start time", { startTime: "09:45" }],
+    ["end time", { endTime: "12:00" }],
+    ["reminder", { reminderMinutes: 15 }],
+    ["repeat", { repeat: { ...draft().repeat, preset: "daily" }, repeatTouched: true }],
+  ])("says so for the %s", (_field, to) => {
+    expect(changed(to)).toBe(true);
+  });
+
+  it("says so for the calendar the form shows", () => {
+    expect(draftChanged(draft(), draft(), 1, 2)).toBe(true);
+    expect(draftChanged(draft(), draft({ calendarId: 2 }), 2, 2)).toBe(false);
+  });
+
+  it("is quiet when a change is taken back, and about a repeat only touched", () => {
+    expect(changed({ title: "" })).toBe(false);
+    expect(changed({ repeatTouched: true })).toBe(false);
+    const series = draftOfOccurrence(weekly(), BUCHAREST, NOW);
+    expect(changed({ repeatTouched: true }, series)).toBe(false);
+    expect(changed({ repeat: { ...series.repeat, end: "count" }, repeatTouched: true }, series)).toBe(true);
+  });
+
+  it("ignores the times of an all-day event", () => {
+    const allDay = draft({ allDay: true });
+    expect(changed({ startTime: "03:00", endTime: "04:00" }, allDay)).toBe(false);
   });
 });

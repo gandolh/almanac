@@ -12,6 +12,7 @@ import {
 import { isApiError } from "../api";
 import { occurrencePatch } from "../calendar/events";
 import { Button } from "../components/Button";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Dialog, DialogCancel } from "../components/ui/Dialog";
 import { BellIcon, CalendarIcon, ClockIcon, DeleteIcon, NotesIcon, PlaceIcon, RepeatIcon } from "../components/icons";
 import { showToast } from "../components/ui/Toast";
@@ -24,6 +25,7 @@ import {
   EVENT_NOTES_MAX,
   EVENT_TITLE_MAX,
   changedFields,
+  draftChanged,
   draftOfOccurrence,
   draftOfSeed,
   endTimeOptions,
@@ -70,9 +72,11 @@ export function EventForm(props: EventFormProps) {
 
 export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFormProps & { timeZone: string }) {
   const calendars = ownCalendars(useCalendars().calendars);
-  const [draft, setDraft] = useState<EventDraft>(() =>
+  const [opened] = useState<EventDraft>(() =>
     occurrence ? draftOfOccurrence(occurrence, timeZone) : draftOfSeed(seed ?? {}, timeZone),
   );
+  const [draft, setDraft] = useState<EventDraft>(opened);
+  const [asking, setAsking] = useState(false);
   const [lastCalendar] = useState(readLastCalendar);
   const [attempted, setAttempted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -100,6 +104,18 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
   const place = failure === null ? null : errorPlace(failure);
   const whenError = shown.start ?? shown.end ?? (place === "when" ? (failure ?? undefined) : undefined);
   const repeatError = shown.repeat ?? (place === "repeat" ? (failure ?? undefined) : undefined);
+
+  function mayDismiss(): boolean {
+    if (busy) return true;
+    // A new event's title came from the small popover, so there it counts as typed.
+    const before = occurrence ? opened : { ...opened, title: "" };
+    const openedCalendar = opened.calendarId ?? pickCalendar(calendars, lastCalendar);
+    if (!draftChanged(before, draft, openedCalendar, calendarId)) return true;
+    // Asked a moment later: the question must listen for Back after the form's watcher, which Chrome
+    // replaces at once when it won't let a Back be refused.
+    if (!asking) setTimeout(() => setAsking(true));
+    return false;
+  }
 
   async function save() {
     setFailure(null);
@@ -176,6 +192,7 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
     <Dialog
       open
       onClose={onClose}
+      mayDismiss={mayDismiss}
       title={occurrence ? "Edit event" : "New event"}
       size="large"
       className="max-md:bg-ground md:mt-4 md:mb-auto max-md:[&>div>footer]:bg-surface max-md:[&>div>header]:border-b max-md:[&>div>header]:border-hairline max-md:[&>div>header]:bg-surface"
@@ -366,6 +383,21 @@ export function EventFormDialog({ seed, occurrence, onClose, timeZone }: EventFo
           </p>
         )}
       </form>
+      {asking && (
+        <ConfirmDialog
+          open
+          onClose={() => setAsking(false)}
+          title={occurrence ? "Discard your changes?" : "Discard this event?"}
+          message={occurrence ? "They haven't been saved." : "It hasn't been saved."}
+          cancelLabel="Keep editing"
+          confirmLabel="Discard"
+          pendingLabel="Discarding…"
+          onConfirm={() => {
+            onClose();
+            return Promise.resolve();
+          }}
+        />
+      )}
     </Dialog>
   );
 }

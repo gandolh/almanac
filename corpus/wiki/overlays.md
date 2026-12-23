@@ -1,6 +1,6 @@
 ---
 summary: How Almanac's dialogs, popovers, menus, phone drawer, toast, switch, confirm, time zone list, weekday toggles and colour palette sit on Base UI (overlays since 2026-10-23, the rest since 2026-11-11). Every wrapper lives in web/src/components/ui/. What each maps to, the behaviours that needed explicit code (Esc a control already handled, rename from a menu via finalFocus, a press on a popover's anchor, Home and End in the radio group, the guarded toggle group), how popups their owners mount only while open still play an exit (since 2026-12-02), the dialog stub and the jsdom tests, what stayed native, and the visual differences that were kept.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Overlays
@@ -19,6 +19,11 @@ gone.
 - **`Dialog`**: Base UI `Dialog`. `onClose` is `onOpenChange(false)`,
   `[data-autofocus]` is `initialFocus`, and `dismissOnBackdrop={false}` stops
   outside presses (the event form uses it). Full screen below 768 px.
+  `mayDismiss` is asked before Esc, the ✕, Cancel or Back close it; false keeps
+  it open. The event form uses it to ask before it drops what was typed. It
+  renders that question a moment later (`setTimeout`), so that its Back watcher
+  is newer than the one the form arms again after a Back Chrome won't let be
+  refused; without that, the next Back doesn't reach the question.
 - **`Popover`**: Base UI `Popover`, "mounted means open". The anchor is an
   element or a `DOMRect` (a press on an empty slot), which becomes a virtual
   element. `placement: "below"` is `side="bottom" align="start"` and `"side"`
@@ -46,6 +51,9 @@ gone.
 - **`ConfirmDialog`** (`ui/ConfirmDialog.tsx`): Base UI `AlertDialog`; Cancel has
   focus, an outside press doesn't close it, and while its promise runs nothing
   closes it and the action says its `pendingLabel`. `DeleteCalendarDialog` uses it.
+  `cancelLabel` renames Cancel (the event form's "Keep editing"). Its backdrop
+  has `forceRender`, because Base UI draws none for a dialog inside another and
+  the one behind must be dimmed.
 - **`RadioGroup`** (`ui/RadioGroup.tsx`): Base UI `RadioGroup` + `Radio.Root`
   (`RadioItem`) + `Radio.Indicator`; the time zone list. Arrows move and
   choose; Home and End are added in the wrapper, which Base UI's group leaves out.

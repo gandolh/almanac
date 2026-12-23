@@ -89,3 +89,27 @@ All settled. None is open.
   dimmed on the computer, and nothing overflows on the phone.
 - `npm run check` exits 0. Deploy step: `node cli.ts almanac deploy` from the vps-deploy checkout (web only), the
   owner's.
+
+## Outcome (2026-12-23)
+
+The commit ending `(brief 36)`. The form compares its draft with the one it opened with (`draftChanged` in
+`editor-state.ts`) and asks through `ConfirmDialog`; `Dialog` has `mayDismiss`.
+
+One thing the brief didn't foresee: Chrome ends a Back watcher whose request it won't let be refused, the form arms a
+new one at once, and that one was newer than the question's. The next Back then did nothing. The question now renders a
+moment later.
+
+**In a real browser** (Chromium, invented events): Esc, the ✕, Cancel and Back ask after typing and close at once
+without. `Keep editing` returns the focus to the title, the ✕ or Cancel, whichever had it. Esc in the list of times, in
+the Repeat and Reminder lists and in the date picker closes only that. Back was tried as a close request with no key
+event, under an Android user agent: eleven in a row with no press between alternated between the question and the form,
+and the form never closed by itself, also when Chrome didn't let the request be refused. Not tried on a real phone.
+
+On the phone the question takes the whole screen, as every `ConfirmDialog` does, so nothing is left to dim there.
+
+A calendar chosen in the small popover and carried over by "More options" doesn't count as a change; only the title
+does, as decided.
+
+**Checks run:** `npm run check` (exit 0), the browser tests (`npm run test:e2e`) before and after.
+**Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout, then on the Android phone type a title and
+press Back twice.
