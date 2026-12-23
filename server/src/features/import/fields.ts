@@ -28,7 +28,7 @@ export function keyOf(stamp: Stamp): string {
   return stamp.allDay ? stamp.date : formatInstant(stamp.ms);
 }
 
-export type End = { end: string; unknown: string | null } | { problem: string };
+export type End = { end: string; unknown: string | null } | { problem: string; noLength?: true };
 
 export function endOf(component: JComponent, start: Stamp, displayZone: string): End {
   const endProp = property(component, "dtend");
@@ -44,7 +44,8 @@ export function endOf(component: JComponent, start: Stamp, displayZone: string):
     }
     if (!end.allDay && !start.allDay) {
       if (end.ms < start.ms) return { problem: "It ends before it starts." };
-      if (end.ms === start.ms) return { problem: "It ends when it starts, and an event needs a length." };
+      if (end.ms === start.ms)
+        return { problem: "It ends when it starts, and an event needs a length.", noLength: true };
       return { end: formatInstant(end.ms), unknown: end.unknown };
     }
   }
@@ -53,11 +54,11 @@ export function endOf(component: JComponent, start: Stamp, displayZone: string):
     if (span === undefined || span.negative) return { problem: "Its length can't be read." };
     if (start.allDay) return { end: addDays(start.date, Math.max(1, span.weeks * 7 + span.days)), unknown: null };
     const ms = addSpan(start.ms, start.zone, span);
-    if (ms <= start.ms) return { problem: "It ends when it starts, and an event needs a length." };
+    if (ms <= start.ms) return { problem: "It ends when it starts, and an event needs a length.", noLength: true };
     return { end: formatInstant(ms), unknown: null };
   }
   if (start.allDay) return { end: addDays(start.date, 1), unknown: null };
-  return { problem: "It has no end." };
+  return { problem: "It has no end.", noLength: true };
 }
 
 export function reminderOf(component: JComponent, allDay: boolean): number | null {

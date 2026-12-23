@@ -6,6 +6,7 @@ import {
   LINK_MAX_EVENTS,
   addDays,
   eventInputSchema,
+  formatInstant,
   parseInstant,
 } from "@almanac/shared";
 import { Temporal } from "temporal-polyfill";
@@ -56,6 +57,9 @@ export interface ExpandedCalendar {
   tooMany: boolean;
 }
 
+// A linked event with no length shows as this long, the step of the form's time list.
+const NO_LENGTH_MS = 15 * 60 * 1000;
+
 interface Read {
   uid: string;
   recurrence: JProperty | undefined;
@@ -81,21 +85,28 @@ function rawRules(block: EventBlock): string[] {
   return rules;
 }
 
+function readEnd(component: ReturnType<typeof parseBlock>, stamp: Stamp, timeZone: string): string | undefined {
+  const end = endOf(component, stamp, timeZone);
+  if (!("problem" in end)) return end.end;
+  // Only a timed event can have no length: an all-day one with no end takes its day.
+  return end.noLength && !stamp.allDay ? formatInstant(stamp.ms + NO_LENGTH_MS) : undefined;
+}
+
 function readBlock(block: EventBlock, timeZone: string): Read | undefined {
   const component = parseBlock(block);
   const startProp = property(component, "dtstart");
   if (startProp === undefined) return undefined;
   const stamp = readStamp(startProp, timeZone);
   if (stamp === undefined) return undefined;
-  const end = endOf(component, stamp, timeZone);
-  if ("problem" in end) return undefined;
+  const end = readEnd(component, stamp, timeZone);
+  if (end === undefined) return undefined;
   const field = (name: string, max: number) => clip(textOf(component, name), max).text;
   return {
     uid: uidOf(component, block),
     recurrence: property(component, "recurrence-id"),
     cancelled: textOf(component, "status").trim().toUpperCase() === "CANCELLED",
     stamp,
-    end: end.end,
+    end,
     title: field("summary", EVENT_TITLE_MAX) || NO_TITLE,
     location: field("location", EVENT_LOCATION_MAX),
     notes: field("description", EVENT_NOTES_MAX),

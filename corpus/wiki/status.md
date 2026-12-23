@@ -1,6 +1,6 @@
 ---
 summary: Snapshot as of 2026-11-13, per area. v1 built 2026-10-16 and reviewed; Base UI under the overlays 2026-10-23; phone notifications (push worker, a reminder on each event, the minute sender) 2026-10-27; the estate's conventions (house style, Base UI rules, Tailwind, the server structure) filed as briefs 01-04 on 2026-11-09, the house style and its harness (brief 01) built 2026-11-11, Base UI by the conventions (brief 02) and the whole web app on Tailwind with a Light / Dark / System switch (brief 03) built 2026-11-11, the server grouped by feature with a schema on every route (brief 04) built 2026-11-12, the redesign (brief 05: Almanac's own look on the familiar layout, a phone week strip and bottom bar, Playwright specs) built 2026-11-13, the calendar feed (brief 06: a private read-only .ics link per user for a phone's calendar app) built 2026-11-13. Pushed to GitHub through 2026-11-01, nothing deployed, no phone has shown a notification. What waits on the owner, open bugs, accepted known issues, and the todos.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Status
@@ -173,8 +173,9 @@ three lanes.
 - A repeating event at a wall-clock time inside the spring-forward hour
   (03:00-04:00 on the last Sunday of March in Bucharest) skips that day
   ([recurrence.md](recurrence.md)).
-- Changing the time or repeat of "all" or "following" drops exceptions and
-  deleted dates, as Google does.
+- Changing the times, the days or the frequency for "all" drops exceptions
+  and deleted dates, as Google does; a new end keeps them
+  ([recurrence.md](recurrence.md)). "Following" keeps those that fit.
 - Esc from search returns to the last calendar view visited.
 - Date fields in the event form follow the browser's locale format.
 - In a font wider than Sofia Sans or San Francisco, a phone week title across

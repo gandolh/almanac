@@ -106,3 +106,21 @@ All settled. None is open.
   "All events" in the form, and take a screenshot of the month with the day still empty.
 - `npm run check` exits 0. Deploy step: `node cli.ts almanac server` from the vps-deploy checkout, the owner's. Events
   with no length appear by the next day.
+
+## Outcome (2026-12-23)
+
+The commit ending `(brief 35)`. Both changes are in the server. `readEnd` in `links/expand.ts` gives a timed event with
+no length 15 minutes; `updateEnd` in `events/service.ts` handles a new end alone.
+
+- **A number of times counts the days of the rule, deleted ones included.** "5 times" on a weekly series with its first
+  two Mondays deleted shows three events.
+- A changed day past a new end is removed without a word, as decided.
+- A cancelled occurrence written with no end is now read too, so it takes its day out of a linked series. Before, the
+  whole block was skipped.
+
+**Real run:** a throwaway app with invented events: a weekly event, its second Monday deleted, then an end date for
+"All events" in the form. The month view showed 4, 18 and 25 January and an empty 11 January.
+
+**Checks run:** `npm run check:fast`, the tests under `server/src/features/{links,events,import}` (270).
+**Owner steps:** `node cli.ts almanac server` from the `vps-deploy` checkout. Events with no length appear by the next
+day.

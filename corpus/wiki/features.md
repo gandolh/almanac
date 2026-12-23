@@ -1,6 +1,6 @@
 ---
 summary: What Almanac v1 does, screen by screen, as settled with the owner on 2026-10-16. The familiar calendar layout in Almanac's own look (header band, left column with mini-month, calendars and the day's list; a phone's week strip), the four views with month as default, mouse interactions and keyboard shortcuts, event fields, search, the notification centre (a bell in the band since 2026-12-02), the account menu and the Settings page (with the calendar feed since 2026-11-13 and an .ics import since 2026-12-02), Google calendars linked read-only (the server since 2026-12-02), date and time format, and what is deliberately left out. Read before writing or promoting any brief.
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 # Features
@@ -163,7 +163,8 @@ deleting its events, and importing into it, answer "This calendar shows a
 Google calendar. Change its events in Google Calendar." It renames, recolours,
 hides and deletes like any other, and deleting it ends the link. Its events
 have no reminders and stay out of the calendar feed, and search shows a
-repeating one once. Up to 10 links per user and 10,000 events per calendar.
+repeating one once. A timed event with no length shows as 15 minutes. Up to 10
+links per user and 10,000 events per calendar.
 Built since 2026-12-02: the Settings card above, linked calendars under
 "Other calendars" in the sidebar, and their events read-only in every view,
 with a lock and "Read-only. Change it in Google Calendar." where Edit and

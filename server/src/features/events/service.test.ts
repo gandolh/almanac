@@ -654,6 +654,132 @@ describe("all events", () => {
   });
 });
 
+describe("a new end for all events", () => {
+  const until = (date: string) => ({ freq: "weekly", byDay: ["MO"], end: { type: "until", date } });
+  const times = (count: number) => ({ freq: "weekly", byDay: ["MO"], end: { type: "count", count } });
+
+  // A weekly Monday with 12 October deleted and 19 October renamed, edited from its first day.
+  async function marked(repeat: object = MONDAYS.repeat): Promise<number> {
+    const series = await create({ ...MONDAYS, repeat });
+    await remove(series.eventId, { scope: "this", occurrence: OCT[12] });
+    await edit(series.eventId, { scope: "this", occurrence: OCT[19], changes: { title: "Retro" } });
+    return series.eventId;
+  }
+
+  const repeatTo = (id: number, repeat: object, more: object = {}) =>
+    edit(id, { scope: "all", occurrence: OCT[5], changes: { repeat, ...more } });
+
+  const kept = [`${OCT[5]} Standup`, `${OCT[19]} Retro`, `${OCT[26]} Standup`];
+
+  it("keeps the deleted and the changed day when an end date is added, moved later and removed", async () => {
+    const id = await marked();
+    await repeatTo(id, until("2026-10-26"));
+    expect(shown(await autumn())).toEqual(kept);
+    await repeatTo(id, until("2026-11-02"));
+    expect(shown(await autumn())).toEqual([...kept, `${NOV[2]} Standup`]);
+    const first = await repeatTo(id, MONDAYS.repeat);
+    expect(first.repeat).toEqual({ freq: "weekly", byDay: ["MO"], end: never });
+    expect(shown(await autumn()).slice(0, 5)).toEqual([...kept, `${NOV[2]} Standup`, `${NOV[9]} Standup`]);
+  });
+
+  it("counts the deleted day among the times", async () => {
+    const id = await marked();
+    await remove(id, { scope: "this", occurrence: OCT[5] });
+    await edit(id, { scope: "all", occurrence: OCT[19], changes: { repeat: times(5) } });
+    expect(shown(await autumn())).toEqual([`${OCT[19]} Retro`, `${OCT[26]} Standup`, `${NOV[2]} Standup`]);
+  });
+
+  it("goes from one count to another", async () => {
+    const id = await marked(times(3));
+    await repeatTo(id, times(5));
+    expect(shown(await autumn())).toEqual([...kept, `${NOV[2]} Standup`]);
+  });
+
+  it("removes a changed day past the new end and keeps a deleted day past it", async () => {
+    const id = await marked();
+    await repeatTo(id, until("2026-10-05"));
+    expect(shown(await autumn())).toEqual([`${OCT[5]} Standup`]);
+    expect(rows()).toMatchObject([{ id, exdates: [OCT[12]] }]);
+    await repeatTo(id, until("2026-10-26"));
+    expect(shown(await autumn())).toEqual([`${OCT[5]} Standup`, `${OCT[19]} Standup`, `${OCT[26]} Standup`]);
+  });
+
+  it("removes a changed day past a new count", async () => {
+    const id = await marked();
+    await repeatTo(id, times(2));
+    expect(shown(await autumn())).toEqual([`${OCT[5]} Standup`]);
+    expect(rows()).toHaveLength(1);
+  });
+
+  it("takes a new title with the new end", async () => {
+    const id = await marked();
+    await repeatTo(id, until("2026-10-26"), { title: "Sync" });
+    expect(shown(await autumn())).toEqual([`${OCT[5]} Sync`, `${OCT[19]} Retro`, `${OCT[26]} Sync`]);
+  });
+
+  it("refuses an end that leaves only deleted days", async () => {
+    const id = await marked();
+    await remove(id, { scope: "this", occurrence: OCT[5] });
+    const before = rows();
+    const res = await patch(id, { scope: "all", occurrence: OCT[19], changes: { repeat: until("2026-10-12") } });
+    expect(expectError(res, 400, "validation")).toBe("repeat: ends before it first happens");
+    expect(rows()).toEqual(before);
+  });
+
+  it("keeps them with this and following too", async () => {
+    const id = await marked();
+    await edit(id, { scope: "following", occurrence: OCT[19], changes: { repeat: until("2026-11-02") } });
+    expect(shown(await autumn())).toEqual([...kept, `${NOV[2]} Standup`]);
+  });
+
+  async function between(from: string, to: string): Promise<string[]> {
+    const query = `from=${encodeURIComponent(`${from}T00:00:00Z`)}&to=${encodeURIComponent(`${to}T00:00:00Z`)}`;
+    const res = await t.inject({ method: "GET", url: `/api/occurrences?${query}` });
+    expect(res.statusCode, res.body).toBe(200);
+    return shown(occurrenceListSchema.parse(res.json()).occurrences);
+  }
+
+  // 03:30 on a Sunday is inside the hour that Bucharest repeats in October and skips in March.
+  const sundays = (day: string, offset: string) => ({
+    title: "Night",
+    allDay: false,
+    start: `${day}T03:30:00${offset}`,
+    end: `${day}T03:45:00${offset}`,
+    repeat: { freq: "weekly", byDay: ["SU"], end: never },
+  });
+
+  it.each([
+    {
+      change: "October",
+      first: ["2026-10-11", "+03:00"],
+      deleted: "2026-10-25T00:30:00Z",
+      renamed: "2026-11-01T01:30:00Z",
+      end: "2026-11-01",
+      left: ["2026-10-11T00:30:00Z Night", "2026-10-18T00:30:00Z Night", "2026-11-01T01:30:00Z Kept"],
+      range: ["2026-10-01", "2026-12-01"],
+    },
+    {
+      change: "March",
+      first: ["2027-03-14", "+02:00"],
+      deleted: "2027-03-21T01:30:00Z",
+      renamed: "2027-04-04T00:30:00Z",
+      end: "2027-04-04",
+      left: ["2027-03-14T01:30:00Z Night", "2027-04-04T00:30:00Z Kept"],
+      range: ["2027-03-01", "2027-05-01"],
+    },
+  ])("keeps them in a series on the $change clock change", async ({ first, deleted, renamed, end, left, range }) => {
+    const series = await create(sundays(first[0] ?? "", first[1] ?? ""));
+    await remove(series.eventId, { scope: "this", occurrence: deleted });
+    await edit(series.eventId, { scope: "this", occurrence: renamed, changes: { title: "Kept" } });
+    await edit(series.eventId, {
+      scope: "all",
+      occurrence: series.start,
+      changes: { repeat: { freq: "weekly", byDay: ["SU"], end: { type: "until", date: end } } },
+    });
+    expect(await between(range[0] ?? "", range[1] ?? "")).toEqual(left);
+  });
+});
+
 describe("a monthly or yearly series moved over a month border", () => {
   async function starts(from: string, to: string): Promise<string[]> {
     const query = new URLSearchParams({ from: `${from}T00:00:00Z`, to: `${to}T00:00:00Z` });

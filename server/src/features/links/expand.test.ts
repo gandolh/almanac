@@ -317,3 +317,46 @@ describe("calendarNameOf", () => {
     expect(calendarNameOf(googleFeed({}))).toBeNull();
   });
 });
+
+describe("an event with no length", () => {
+  const event = (uid: string, ...lines: string[]) => [
+    "DTSTART;TZID=Europe/Bucharest:20261207T100000",
+    ...lines,
+    `UID:${uid}@google.com`,
+    "SUMMARY:Call",
+  ];
+
+  it.each([
+    ["ends when it starts", "DTEND;TZID=Europe/Bucharest:20261207T100000"],
+    ["has a length of zero", "DURATION:PT0S"],
+    ["has no end", undefined],
+  ])("shows for 15 minutes when it %s", (_name, line) => {
+    const { rows, skipped } = expand(event("point", ...(line === undefined ? [] : [line])));
+    expect(skipped).toBe(0);
+    expect(rows.map(({ start, end }) => [start, end])).toEqual([["2026-12-07T08:00:00Z", "2026-12-07T08:15:00Z"]]);
+  });
+
+  it("gives every occurrence of a series 15 minutes, a changed one too", () => {
+    const series = event("weekly", "RRULE:FREQ=WEEKLY;COUNT=3");
+    const changed = [
+      "RECURRENCE-ID;TZID=Europe/Bucharest:20261214T100000",
+      "DTSTART;TZID=Europe/Bucharest:20261215T120000",
+      "DTEND;TZID=Europe/Bucharest:20261215T120000",
+      "UID:weekly@google.com",
+      "SUMMARY:Call, moved",
+    ];
+    const { rows, skipped } = expand(series, changed);
+    expect(skipped).toBe(0);
+    expect(rows.map(({ start, end }) => [start, end]).sort()).toEqual([
+      ["2026-12-07T08:00:00Z", "2026-12-07T08:15:00Z"],
+      ["2026-12-15T10:00:00Z", "2026-12-15T10:15:00Z"],
+      ["2026-12-21T08:00:00Z", "2026-12-21T08:15:00Z"],
+    ]);
+  });
+
+  it("still leaves out one that ends before it starts, and counts it", () => {
+    const { rows, skipped } = expand(event("backwards", "DTEND;TZID=Europe/Bucharest:20261207T090000"));
+    expect(rows).toEqual([]);
+    expect(skipped).toBe(1);
+  });
+});

@@ -1,6 +1,6 @@
 ---
 summary: How repeating events work in Almanac, as built on 2026-10-16. The repeat presets, storing a series as one row with an RRULE plus exception rows, expanding occurrences on the server with rrule-temporal in the zone each series was created in, and what each edit scope (this, this and following, all) does to the stored rows.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Recurrence
@@ -40,8 +40,11 @@ way back. FullCalendar only ever sees concrete occurrences.
 - **This and following**: ends the old series just before this occurrence and
   starts a new series from it with the changes. Exceptions after the split
   move to the new series or are dropped if they no longer fit.
-- **All events**: changes the series row. Exceptions stay unless the change
-  moves the times, in which case Google drops them; Almanac does the same.
+- **All events**: changes the series row. Changing the times, the days or the
+  frequency drops the exceptions and deleted dates, as Google does. A new end
+  alone (never, a date, a number of times) keeps the deleted dates and the
+  exceptions the rule still has; one past the new end is removed. A number of
+  times counts the days of the rule, deleted ones included.
 
 ## As built
 

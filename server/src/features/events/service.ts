@@ -141,6 +141,12 @@ function sameRepeat(a: Repeat, b: Repeat, start: string, tzid: string): boolean 
   return repeatToRRule(a, start, tzid) === repeatToRRule(b, start, tzid);
 }
 
+// Whether two repeats differ in their end at most. Each is read at its own start.
+function sameButEnd(a: Repeat, aStart: string, b: Repeat, bStart: string, tzid: string): boolean {
+  const end = { type: "never" } as const;
+  return repeatToRRule({ ...a, end }, aStart, tzid) === repeatToRRule({ ...b, end }, bStart, tzid);
+}
+
 function wall(value: string, tzid: string): Temporal.PlainDateTime {
   return isDateKey(value)
     ? Temporal.PlainDate.from(value).toPlainDateTime()
@@ -361,6 +367,31 @@ function movedStart(
   };
 }
 
+function updateFields(events: EventStore, userId: string, target: Aim, next: EventInput, fields: Fields): void {
+  if (Object.keys(fields).length === 0) return;
+  const { series } = target;
+  const reminderMinutes = seriesReminder(series, series.allDay, next, fields);
+  rewrite(events, userId, series.id, { ...fields, reminderMinutes });
+  spreadFields(events, userId, target, next, fields);
+}
+
+// A new end and nothing else about the rule: deleted days stay deleted, and so does every changed day it still has.
+function updateEnd(events: EventStore, userId: string, target: Aim, next: EventInput, end: Repeat["end"]): Occurrence {
+  const { series } = target;
+  const timing = seriesTiming(contentOf(series), { ...target.repeat, end }, series.start, series.tzid);
+  if (nextKey(timing, timing.start, new Set(series.exdates)) === undefined) {
+    throw new ApiError("validation", "repeat: ends before it first happens");
+  }
+  const left: EventRecord[] = [];
+  for (const exception of target.exceptions) {
+    if (isGenerated(timing, exception.originalStart ?? "")) left.push(exception);
+    else events.remove(userId, exception.id);
+  }
+  events.setRrule(userId, series.id, timing.rrule);
+  updateFields(events, userId, { ...target, exceptions: left }, next, changedFields(target.current, next));
+  return firstOccurrence(events, userId, series.id);
+}
+
 function updateAll(
   events: EventStore,
   userId: string,
@@ -380,12 +411,11 @@ function updateAll(
   }
 
   if (!timeChanged && !repeatChanged) {
-    if (Object.keys(fields).length > 0) {
-      const reminderMinutes = seriesReminder(series, series.allDay, next, fields);
-      rewrite(events, userId, series.id, { ...fields, reminderMinutes });
-      spreadFields(events, userId, target, next, fields);
-    }
+    updateFields(events, userId, target, next, fields);
     return firstOccurrence(events, userId, series.id);
+  }
+  if (!timeChanged && sameButEnd(next.repeat, next.start, target.repeat, target.key, series.tzid)) {
+    return updateEnd(events, userId, target, next, next.repeat.end);
   }
 
   const tzid = series.tzid;
