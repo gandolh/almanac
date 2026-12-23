@@ -161,8 +161,6 @@ three lanes.
 
 ## Open
 
-- `server/src/features/links/routes.test.ts:147` fails from 00:00 to 02:00
-  in Bucharest: the test takes today in UTC, the server doesn't (2026-12-24).
 - On a phone the search field covers the top bar, but the bar's buttons
   under it stay in tab order: `TopBar` has no `inert` while search is open.
 - The README's images still show the old look (the redesign came after the

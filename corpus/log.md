@@ -706,3 +706,9 @@ when nothing was. [Brief](briefs/done/36-the-event-form-asks-before-it-drops-wha
 After a sign-out that fails, push is turned on again in a browser that had it, or the notice says that it is off. A
 second "Sign out" waits for that, five seconds at most.
 [Brief](briefs/done/37-a-failed-sign-out-keeps-the-reminders.md).
+
+## [2026-12-24] fix | A linked calendar's test no longer fails after midnight
+
+`server/src/features/links/routes.test.ts` compared the window's first day with today in UTC, while the server takes
+the day in the person's time zone, so the gate failed from 00:00 to 02:00 in Bucharest. The test now takes the day
+from the sync time the server answers with. No server code changed.

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_TIME_ZONE,
   LINKED_ALREADY,
   LINKED_READ_ONLY,
   LINK_ERROR_MESSAGES,
@@ -144,7 +145,10 @@ describe("POST /api/links", () => {
     });
     expect(rows.length).toBeGreaterThan(200);
     expect(Date.parse(made.lastSyncedAt ?? "")).toBeGreaterThan(Date.now() - 60_000);
-    expect(made.window.from).toBe(today.subtract({ months: 12 }).toString());
+    const syncedOn = Temporal.Instant.from(made.lastSyncedAt ?? "")
+      .toZonedDateTimeISO(DEFAULT_TIME_ZONE)
+      .toPlainDate();
+    expect(made.window.from).toBe(syncedOn.subtract({ months: 12 }).toString());
 
     const list = await calendars();
     expect(list.map(({ name, linked }) => [name, linked])).toEqual([
