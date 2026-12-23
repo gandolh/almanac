@@ -688,7 +688,7 @@ the browser and deletes its row first. [Brief](briefs/done/29-push-1-1-0-and-a-s
 A linked event with no length shows as 15 minutes and a new end date keeps the deleted days
 ([35](briefs/done/35-no-length-shows-and-a-new-end-keeps-deleted-days.md)). The event form asks before it drops what was typed
 ([36](briefs/done/36-the-event-form-asks-before-it-drops-what-you-typed.md)). A sign-out that fails turns the reminders on
-again ([37](briefs/todo/37-a-failed-sign-out-keeps-the-reminders.md)).
+again ([37](briefs/done/37-a-failed-sign-out-keeps-the-reminders.md)).
 
 ## [2026-12-23] done | Brief 35: a linked event with no length shows, and a new end keeps the deleted days
 
@@ -700,3 +700,9 @@ of a repeat for "All events" keeps the deleted days and the changed days the rul
 
 Esc, the ✕, Cancel and Android's Back ask before they close a form with something changed in it, and close it at once
 when nothing was. [Brief](briefs/done/36-the-event-form-asks-before-it-drops-what-you-typed.md).
+
+## [2026-12-24] done | Brief 37: a sign-out that fails keeps the reminders in that browser
+
+After a sign-out that fails, push is turned on again in a browser that had it, or the notice says that it is off. A
+second "Sign out" waits for that, five seconds at most.
+[Brief](briefs/done/37-a-failed-sign-out-keeps-the-reminders.md).

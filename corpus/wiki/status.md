@@ -1,6 +1,6 @@
 ---
 summary: Snapshot as of 2026-11-13, per area. v1 built 2026-10-16 and reviewed; Base UI under the overlays 2026-10-23; phone notifications (push worker, a reminder on each event, the minute sender) 2026-10-27; the estate's conventions (house style, Base UI rules, Tailwind, the server structure) filed as briefs 01-04 on 2026-11-09, the house style and its harness (brief 01) built 2026-11-11, Base UI by the conventions (brief 02) and the whole web app on Tailwind with a Light / Dark / System switch (brief 03) built 2026-11-11, the server grouped by feature with a schema on every route (brief 04) built 2026-11-12, the redesign (brief 05: Almanac's own look on the familiar layout, a phone week strip and bottom bar, Playwright specs) built 2026-11-13, the calendar feed (brief 06: a private read-only .ics link per user for a phone's calendar app) built 2026-11-13. Pushed to GitHub through 2026-11-01, nothing deployed, no phone has shown a notification. What waits on the owner, open bugs, accepted known issues, and the todos.
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Status
@@ -156,9 +156,13 @@ three lanes.
     event on the computer, open the phone's tab after a minute: it shows.
 16. The sign-out that ends reminders (brief 29) is web-only, the same deploy.
     With notifications on, sign out and back in: the switch is off.
+17. The sign-out that fails (brief 37) is web-only, the same deploy. Sign out
+    with notifications on and no connection: the notice says they are off.
 
 ## Open
 
+- `server/src/features/links/routes.test.ts:147` fails from 00:00 to 02:00
+  in Bucharest: the test takes today in UTC, the server doesn't (2026-12-24).
 - On a phone the search field covers the top bar, but the bar's buttons
   under it stay in tab order: `TopBar` has no `inert` while search is open.
 - The README's images still show the old look (the redesign came after the

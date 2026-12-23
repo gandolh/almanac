@@ -1,5 +1,5 @@
 import { useSession, useWardResult, type AuthError, type SessionState } from "../../vendor/ward/ward-auth-react.js";
-import { forgetPush, type PushApp } from "../../vendor/push/push.js";
+import { enablePush, forgetPush, type PushApp } from "../../vendor/push/push.js";
 import { accountMessage } from "../auth/messages";
 import { authClient } from "../auth/session";
 import { appBase } from "../base";
@@ -49,11 +49,93 @@ export const push: PushApp = {
   delete: deletePushSubscription,
 };
 
-export async function signOut(): Promise<void> {
-  await forgetPush(push);
-  const result = await authClient().logout();
-  if (!result.ok) throw new Error(accountMessage(result.error));
+const PUSH_WAIT_MS = 5000;
+
+export class SignOutError extends Error {
+  readonly pushBack: Promise<boolean> | undefined;
+  constructor(message: string, pushBack: Promise<boolean> | undefined) {
+    super(message);
+    this.name = "SignOutError";
+    this.pushBack = pushBack;
+  }
+}
+
+let signingOut: Promise<void> | undefined;
+let turningOn: Promise<boolean> | undefined;
+
+function falseWhenLate(answer: Promise<boolean>): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), PUSH_WAIT_MS);
+  });
+  return Promise.race([answer, late]).finally(() => clearTimeout(timer));
+}
+
+async function hasPush(): Promise<boolean> {
+  try {
+    if (Notification.permission !== "granted") return false;
+    const registration = await navigator.serviceWorker.getRegistration(push.scope);
+    if (registration?.scope !== new URL(push.scope, location.href).href) return false;
+    return (await registration.pushManager.getSubscription()) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function stopWhenSigningOut(): void {
+  if (signingOut !== undefined) throw new Error("A sign-out is under way.");
+}
+
+const pushUnlessSigningOut: PushApp = {
+  ...push,
+  key: async () => {
+    const key = await push.key();
+    stopWhenSigningOut();
+    return key;
+  },
+  save: async (subscription) => {
+    stopWhenSigningOut();
+    await push.save(subscription);
+  },
+};
+
+async function restorePush(): Promise<boolean> {
+  try {
+    return Notification.permission === "granted" && (await enablePush(pushUnlessSigningOut)) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function turnPushBackOn(): Promise<boolean> {
+  turningOn = falseWhenLate(restorePush()).finally(() => {
+    turningOn = undefined;
+  });
+  return turningOn;
+}
+
+async function endPushAndSession(): Promise<{ hadPush: boolean; failure: string | undefined }> {
+  try {
+    const interrupted = turningOn !== undefined;
+    await turningOn;
+    const hadPush = interrupted || (await falseWhenLate(hasPush()));
+    await forgetPush(push);
+    const result = await authClient().logout();
+    return { hadPush, failure: result.ok ? undefined : accountMessage(result.error) };
+  } finally {
+    signingOut = undefined;
+  }
+}
+
+async function signOutOnce(): Promise<void> {
+  const { hadPush, failure } = await endPushAndSession();
+  if (failure !== undefined) throw new SignOutError(failure, hadPush ? turnPushBackOn() : undefined);
   window.location.replace(pathFor(LOGIN));
+}
+
+export function signOut(): Promise<void> {
+  signingOut ??= signOutOnce();
+  return signingOut;
 }
 
 export function useWardNotice(): { message: string; failed: boolean; clear: () => void } {

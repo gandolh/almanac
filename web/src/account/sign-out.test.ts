@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { databasePath, openDb } from "../../../server/src/db/open";
 import { startSignedInApp, type SignedInTestApp } from "../../../server/src/testing/testApp";
 import { vapidEnv } from "../../../server/src/testing/vapid";
-import { signOut } from "./actions";
+import { signOut, SignOutError } from "./actions";
 
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/this-browser";
 const OTHER_ENDPOINT = "https://fcm.googleapis.com/fcm/send/the-phone";
+const NEW_ENDPOINT = "https://fcm.googleapis.com/fcm/send/this-browser-again";
 const keys = { p256dh: `B${"A".repeat(86)}`, auth: "A".repeat(22) };
 
 let server: SignedInTestApp;
@@ -105,5 +106,288 @@ describe("signing out", () => {
     expect(subscribed).toBe(false);
     expect(await sessionStatus()).toBe(401);
     expect(replace).toHaveBeenCalledWith("/login");
+  });
+});
+
+type Step = "key" | "subscribe" | "save" | "logout";
+
+function hold() {
+  let open!: () => void;
+  let arrive!: () => void;
+  const opened = new Promise<void>((resolve) => (open = resolve));
+  const reached = new Promise<void>((resolve) => (arrive = resolve));
+  const pass = () => {
+    arrive();
+    return opened;
+  };
+  return { open, reached, pass };
+}
+
+const asFarAsItGets = async () => {
+  for (let i = 0; i < 200; i += 1) await new Promise((resolve) => setImmediate(resolve));
+};
+
+describe("a sign-out that fails", () => {
+  let holds: Partial<Record<Step, ReturnType<typeof hold>>>;
+  let failing: Partial<Record<Step, number | "offline">>;
+  let logouts: number;
+  let questions: number;
+  let permission: NotificationPermission;
+  let scope: string;
+  let pageGone: boolean;
+
+  const toPage = <T>(value: T): T | Promise<T> => (pageGone ? new Promise<T>(() => undefined) : value);
+
+  function stepOf(url: string, method: string | undefined): Step | undefined {
+    if (url.endsWith("/api/push/key")) return "key";
+    if (url.endsWith("/auth/logout")) return "logout";
+    return method === "PUT" ? "save" : undefined;
+  }
+
+  async function network(url: string, init: RequestInit = {}): Promise<Response> {
+    const step = stepOf(url, init.method);
+    if (step === "logout") logouts += 1;
+    const fails = step && failing[step];
+    if (step === "key" && fails === undefined) {
+      const answer = await toServer(url, init);
+      await holds.key?.pass();
+      return toPage(answer);
+    }
+    if (step) await holds[step]?.pass();
+    if (fails === "offline") throw new TypeError("Failed to fetch");
+    if (fails !== undefined) return Response.json({ error: "internal" }, { status: fails });
+    return toPage(await toServer(url, init));
+  }
+
+  beforeEach(async () => {
+    holds = {};
+    failing = { logout: 503 };
+    logouts = 0;
+    questions = 0;
+    permission = "granted";
+    scope = "https://almanac.example/";
+    pageGone = false;
+    subscribed = true;
+    let endpoint = ENDPOINT;
+    const subscription = () => ({
+      endpoint,
+      options: { applicationServerKey: null },
+      toJSON: () => ({ endpoint, keys }),
+      unsubscribe: async () => !(subscribed = false),
+    });
+    const registration = {
+      get scope() {
+        return scope;
+      },
+      active: {},
+      pushManager: {
+        getSubscription: async () => (subscribed ? subscription() : null),
+        subscribe: async () => {
+          await holds.subscribe?.pass();
+          if (failing.subscribe !== undefined) throw new DOMException("push service error", "AbortError");
+          endpoint = NEW_ENDPOINT;
+          subscribed = true;
+          return toPage(subscription());
+        },
+      },
+    };
+    vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => registration } });
+    vi.stubGlobal("Notification", {
+      get permission() {
+        return permission;
+      },
+      requestPermission: async () => ((questions += 1), "granted"),
+    });
+    vi.stubGlobal("fetch", network);
+    replace.mockImplementation(() => (pageGone = true));
+    await save(ENDPOINT);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function failedSignOut(): Promise<SignOutError> {
+    const error: unknown = await signOut().catch((reason: unknown) => reason);
+    if (!(error instanceof SignOutError)) throw new Error("The sign-out was expected to fail.");
+    return error;
+  }
+
+  const left = async () => ({ subscribed, rows: storedEndpoints(), session: await sessionStatus() });
+  const NOTHING = { subscribed: false, rows: [], session: 401 };
+  const ON_AGAIN = { subscribed: true, rows: [NEW_ENDPOINT], session: 200 };
+
+  it("turns the reminders on again, in the browser and on the server", async () => {
+    const error = await failedSignOut();
+    expect(error.message).toBe("That didn't work. Try again.");
+    expect(await error.pushBack).toBe(true);
+    expect(await left()).toEqual(ON_AGAIN);
+    expect(questions).toBe(0);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("says that they stay off when nothing gets through", async () => {
+    failing = { logout: "offline", key: "offline", save: "offline" };
+    const error = await failedSignOut();
+    expect(error.message).toBe("Almanac can't be reached. Check your connection and try again.");
+    expect(await error.pushBack).toBe(false);
+    expect(subscribed).toBe(false);
+  });
+
+  it("subscribes nothing when the session ended all the same and only the answer was lost", async () => {
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      const answer = await network(url, init);
+      if (stepOf(url, init?.method) === "logout") throw new TypeError("Failed to fetch");
+      return answer;
+    });
+    failing = {};
+    expect(await (await failedSignOut()).pushBack).toBe(false);
+    expect(await left()).toEqual(NOTHING);
+  });
+
+  it.each<Step>(["subscribe", "save"])("says that they stay off when the step '%s' fails", async (step) => {
+    failing[step] = 500;
+    expect(await (await failedSignOut()).pushBack).toBe(false);
+    expect(await left()).toEqual({ subscribed: false, rows: [], session: 200 });
+  });
+
+  it.each([
+    { what: "that was never asked", permission: "default" as const, subscribed: false },
+    { what: "with the reminders turned off", permission: "granted" as const, subscribed: false },
+    { what: "that forbids them", permission: "denied" as const, subscribed: true },
+  ])("leaves a browser $what alone", async (browserHas) => {
+    ({ permission, subscribed } = browserHas);
+    const error = await failedSignOut();
+    await asFarAsItGets();
+    expect(error.pushBack).toBeUndefined();
+    expect(subscribed).toBe(false);
+    expect(questions).toBe(0);
+  });
+
+  it("leaves another app's subscription in a wider scope alone", async () => {
+    scope = "https://almanac.example/wider/";
+    const error = await failedSignOut();
+    await asFarAsItGets();
+    expect(error.pushBack).toBeUndefined();
+    expect(await left()).toEqual({ subscribed: true, rows: [ENDPOINT], session: 200 });
+  });
+
+  it("asks nothing when the permission went away meanwhile", async () => {
+    const logout = (holds.logout = hold());
+    const failed = failedSignOut();
+    await logout.reached;
+    permission = "default";
+    logout.open();
+    expect(await (await failed).pushBack).toBe(false);
+    expect(questions).toBe(0);
+  });
+
+  it("says that they stay off when the browser has no worker for this app any more", async () => {
+    const logout = (holds.logout = hold());
+    const failed = failedSignOut();
+    await logout.reached;
+    scope = "https://almanac.example/wider/";
+    logout.open();
+    expect(await (await failed).pushBack).toBe(false);
+    expect(subscribed).toBe(false);
+  });
+
+  describe("and a second one while the reminders are being turned on", () => {
+    const STEPS: Step[] = ["key", "subscribe", "save"];
+
+    async function stopAt(step: Step) {
+      const held = (holds[step] = hold());
+      const first = await failedSignOut();
+      await held.reached;
+      failing = {};
+      return { first, held };
+    }
+
+    it.each(STEPS)("leaves nothing when '%s' ends before the second one gets to the server", async (step) => {
+      const { first, held } = await stopAt(step);
+      const logout = (holds.logout = hold());
+      const second = signOut();
+      await asFarAsItGets();
+      held.open();
+      await first.pushBack;
+      logout.open();
+      await second;
+      await asFarAsItGets();
+      expect(await left()).toEqual(NOTHING);
+      expect(replace).toHaveBeenCalledWith("/login");
+    });
+
+    it.each(STEPS)("leaves nothing when '%s' takes longer than the second one needs", async (step) => {
+      const { held } = await stopAt(step);
+      const second = signOut();
+      await asFarAsItGets();
+      held.open();
+      await second;
+      await asFarAsItGets();
+      expect(await left()).toEqual(NOTHING);
+      expect(replace).toHaveBeenCalledWith("/login");
+    });
+
+    it.each(STEPS)("turns them on again when the second one fails too, from '%s'", async (step) => {
+      const { held } = await stopAt(step);
+      failing = { logout: 503 };
+      const second = failedSignOut();
+      await asFarAsItGets();
+      held.open();
+      expect(await (await second).pushBack).toBe(true);
+      expect(await left()).toEqual(ON_AGAIN);
+    });
+
+    it("gives up after five seconds on a push service that never answers", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const { first } = await stopAt("subscribe");
+      const second = signOut();
+      await asFarAsItGets();
+      await vi.advanceTimersByTimeAsync(4999);
+      await asFarAsItGets();
+      expect(await sessionStatus()).toBe(200);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await first.pushBack).toBe(false);
+      await second;
+      expect(await left()).toEqual(NOTHING);
+    });
+
+    it("takes back an answer that comes after it gave up", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const { held } = await stopAt("subscribe");
+      const logout = (holds.logout = hold());
+      const second = signOut();
+      await vi.advanceTimersByTimeAsync(5000);
+      await logout.reached;
+      held.open();
+      await asFarAsItGets();
+      logout.open();
+      await second;
+      expect(await left()).toEqual(NOTHING);
+    });
+  });
+
+  it("is one sign-out when it is pressed twice", async () => {
+    const logout = (holds.logout = hold());
+    const first = failedSignOut();
+    await logout.reached;
+    const second = signOut().catch((error: unknown) => error);
+    await asFarAsItGets();
+    logout.open();
+    expect(await (await first).pushBack).toBe(true);
+    expect(await second).toBe(await first);
+    expect(logouts).toBe(1);
+    expect(await left()).toEqual(ON_AGAIN);
+  });
+
+  it("still signs out when the browser never says whether it has a subscription", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    failing = {};
+    const never = () => new Promise(() => undefined);
+    vi.stubGlobal("navigator", { serviceWorker: { getRegistration: never } });
+    const done = signOut();
+    await vi.advanceTimersByTimeAsync(7000);
+    await done;
+    expect(await sessionStatus()).toBe(401);
   });
 });

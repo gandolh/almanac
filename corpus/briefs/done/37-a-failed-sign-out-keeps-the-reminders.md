@@ -79,3 +79,48 @@ All settled. None is open.
 - A screenshot of the longer notice at 390x844, in light and in dark: it is inside the screen.
 - `npm run check` exits 0. Deploy step: `node cli.ts almanac deploy` from the vps-deploy checkout (web only), the
   owner's.
+
+## Outcome (2026-12-24)
+
+The commit ending `(brief 37)`. `signOut` in `web/src/account/actions.ts` looks whether this browser had push, and after a
+failed logout turns it on again behind the error, whose `pushBack` tells the account menu how that ended. The menu says
+the message at once and adds the sentence when push stayed off.
+
+**The five seconds are this build's choice.** The brief limits the wait by what the network makes the sign-out wait, and
+the logout has no limit of its own. A turning on that hasn't ended after five seconds counts as failed, so the second
+"Sign out" waits no longer than that, and the sentence comes while the first notice, six seconds long, still shows.
+
+**More than the brief asked, all in the same race:**
+
+- A turning on that a sign-out finds under way stops at its next step. After the five seconds this is what keeps a late
+  answer from subscribing the browser during the second sign-out.
+- When the second sign-out interrupts a turning on and fails too, push is turned on again. The menu drops the first
+  answer at a new press, so otherwise nobody would hear that push is off.
+- Pressing "Sign out" twice before the first is answered is one sign-out. Two would turn push on again under the second.
+- The look for a subscription has the same five seconds, so a browser that never answers it can't hold up the sign-out.
+
+**Where it differs from Satchel:** Satchel compares no scope when it looks for a subscription, has no limit, and its
+button is disabled while the logout runs but not while push is turned on again. It keeps its line until a later try gets
+push back; here the notice goes after six seconds, and a second failed sign-out in a browser that is off already says
+only its own message.
+
+**The waits, tried without them.** With the wait in `signOut` taken out, three tests fail: a second sign-out while the
+browser subscribes, one while the server is being told, and the one with the push service that never answers. While the
+key is being asked for, stopping at the next step is enough; with that taken out too, all three steps fail. Each other
+new rule was taken out once and a test failed.
+
+**In a real browser** (Chromium, a throwaway server, invented account, the browser's subscription replaced): after a 503
+push is on again with a new row; offline the notice reads as in the Acceptance and lies inside 390x844 in light and dark.
+
+**Left as it is:**
+
+- Two tabs. A tab that signs out while another turns push on ends it: the server refuses the save and the browser is
+  unsubscribed. But a save that reaches the server between the other tab's delete and its logout stays, with the
+  subscription. It takes a lock shared by the tabs, in the notifications card too.
+- A page closed or reloaded in the middle leaves push off with the person signed in. Only the card in Settings says so.
+
+**Checks run:** typecheck, lint, format and conventions pass. Of 1224 tests one failed, so `npm run check` exited 1: a test
+of linked calendars (`server/src/features/links/routes.test.ts:147`) takes today in UTC and the server takes it in
+Bucharest time, so it fails between 00:00 and 02:00. It fails the same on the commit before. Not tried on a real phone or
+with a real push service.
+**Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout (web only).

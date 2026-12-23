@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "../../vendor/ward/ward-auth-react.js";
-import { signOut } from "../account/actions";
+import { signOut, SignOutError } from "../account/actions";
 import { AlertIcon } from "../components/Field";
 import { Menu, type MenuSection } from "../components/ui/Menu";
 import { cn } from "../lib/cn";
 import { navigate, SETTINGS } from "../router";
 
 const NOTICE_MS = 6000;
+const PUSH_OFF = "Notifications are off in this browser now.";
 
 const NOTICE_CLASS =
   "absolute top-[calc(100%+8px)] right-0 z-float w-max max-w-[min(300px,calc(100vw-32px))] text-meta leading-tight text-ink data-shown:rounded-control data-shown:bg-surface data-shown:px-3 data-shown:py-2.5 data-shown:shadow-float data-shown:motion-safe:animate-float-in";
@@ -20,16 +21,34 @@ export function AccountMenu() {
   const username = session.status === "signed_in" ? session.user.username : "";
   const [notice, setNotice] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastPress = useRef(0);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const run = (action: () => Promise<void>) => () => {
+  const forgetNotice = () => {
+    lastPress.current += 1;
     clearTimeout(timer.current);
+  };
+  useEffect(() => forgetNotice, []);
+
+  const show = (text: string) => {
+    clearTimeout(timer.current);
+    setNotice(text);
+    timer.current = setTimeout(() => setNotice(""), NOTICE_MS);
+  };
+
+  const pressSignOut = async () => {
+    forgetNotice();
     setNotice("");
-    action().catch((error: unknown) => {
-      setNotice(error instanceof Error ? error.message : "That didn't work. Try again.");
-      timer.current = setTimeout(() => setNotice(""), NOTICE_MS);
-    });
+    const press = lastPress.current;
+    try {
+      await signOut();
+    } catch (error) {
+      if (press !== lastPress.current) return;
+      const message = error instanceof Error ? error.message : "That didn't work. Try again.";
+      show(message);
+      if (!(error instanceof SignOutError) || error.pushBack === undefined) return;
+      const isBack = await error.pushBack;
+      if (!isBack && press === lastPress.current) show(`${message} ${PUSH_OFF}`);
+    }
   };
 
   const sections: MenuSection[] = [
@@ -37,7 +56,7 @@ export function AccountMenu() {
       label: username === "" ? "Account" : username,
       items: [{ label: "Settings", onSelect: () => navigate(SETTINGS) }],
     },
-    { items: [{ label: "Sign out", onSelect: run(signOut) }] },
+    { items: [{ label: "Sign out", onSelect: () => void pressSignOut() }] },
   ];
 
   return (
