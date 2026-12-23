@@ -682,3 +682,10 @@ Not tried on a real phone yet. [Brief](briefs/done/32-back-on-android-closes-wha
 
 The notifications card turns push on and off through the shared `push` 1.1.0 library, and a sign-out unsubscribes
 the browser and deletes its row first. [Brief](briefs/done/29-push-1-1-0-and-a-sign-out-that-ends-the-reminders.md).
+
+## [2026-12-23] todo | Briefs 35, 36 and 37, from the owner's answers
+
+A linked event with no length shows as 15 minutes and a new end date keeps the deleted days
+([35](briefs/todo/35-no-length-shows-and-a-new-end-keeps-deleted-days.md)). The event form asks before it drops what was typed
+([36](briefs/todo/36-the-event-form-asks-before-it-drops-what-you-typed.md)). A sign-out that fails turns the reminders on
+again ([37](briefs/todo/37-a-failed-sign-out-keeps-the-reminders.md)).
