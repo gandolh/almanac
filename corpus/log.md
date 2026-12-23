@@ -712,3 +712,9 @@ second "Sign out" waits for that, five seconds at most.
 `server/src/features/links/routes.test.ts` compared the window's first day with today in UTC, while the server takes
 the day in the person's time zone, so the gate failed from 00:00 to 02:00 in Bucharest. The test now takes the day
 from the sync time the server answers with. No server code changed.
+
+## [2026-12-24] todo | Three sign-out cases that brief 37 left
+
+Two tabs can leave the reminders on after a sign-out, Settings has the same race inside one tab, and an answer that
+comes after five seconds can turn them on although the notice said off. Filed as
+[a todo](todos/three-sign-out-cases-brief-37-left.md).
