@@ -31,6 +31,11 @@ Fastify and SQLite. Read [corpus/index.md](corpus/index.md) first.
   [docs/getting-started.md](docs/getting-started.md).
 - A browser has one push subscription for Almanac: undoing one turning on of
   the reminders undoes every other one in that browser.
+- Reminders are turned on only through `turnPushOn()` in
+  `web/src/account/actions.ts`, which holds the lock a sign-out waits for.
+- `actions.ts` keeps state between tests: one hanging sign-out makes the later
+  tests of the file hang too, so read the first failure only. Node's Web Locks
+  belong to the whole process: each test takes a lock name of its own.
 - `corpus/wiki/notifications.md` and `corpus/wiki/decisions.md` are at the
   corpus lint's 200 lines: rewrite a paragraph in place, or split first.
 - `vendor/house-style/`, `server/vendor/` and `web/vendor/` are generated
