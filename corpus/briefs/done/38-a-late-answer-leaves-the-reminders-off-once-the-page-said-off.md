@@ -88,3 +88,31 @@ All settled. None is open.
   seconds later the card in Settings reads "Off in this browser."
 - The browser specs pass (`npm run test:e2e`). They were not run after brief 37.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+The commit ending `(brief 38)`. When the five seconds of a turning on after a failed sign-out are over, it stops at its
+next step. If its save had already left, `forgetPush` takes it back. Only the newest turning on is undone, and the card
+in Settings turns the reminders on through `turnPushOn` in `web/src/account/actions.ts`, so a newer one is known there.
+
+**Shown first.** With "key", "subscribe" or "save" held past the five seconds, the browser ended subscribed with a new
+row before this change. All three tests failed, and pass now.
+
+**Each new rule was taken out once, and a test failed:** the rule about the newest turning on (both tests of step 3),
+the card's part in it, giving up after five seconds, stopping at the next step, and the taking back. So did a wait
+without an end, which keeps a person from signing out, and a taking back that ends the session.
+
+**In a real browser** (Chromium, a throwaway server, an invented account, the browser's subscription replaced): the
+logout answers 503 and the subscribe is held for six seconds. The notice has the second sentence, and ten seconds later
+the card reads "Off in this browser.", also after a reload. With the switch pressed meanwhile the reminders stay on.
+
+**Left as it is:**
+
+- While a save is still on its way after the five seconds, the browser has its subscription for that long, so the card,
+  opened just then, can say "On" until it looks again.
+- Turning the reminders on and off again in Settings while the late attempt still hangs leaves that attempt free to turn
+  them on: a newer turning on had begun.
+
+**Checks run:** `npm run check` exits 0, and `npm run test:e2e` passes (172 passed, 224 picture specs skipped). The tests
+that were there pass unchanged. Not tried on a real phone or with a real push service.
+**Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout (web only).

@@ -1,5 +1,5 @@
 import { useSession, useWardResult, type AuthError, type SessionState } from "../../vendor/ward/ward-auth-react.js";
-import { enablePush, forgetPush, type PushApp } from "../../vendor/push/push.js";
+import { enablePush, forgetPush, type PushApp, type PushEnableResult } from "../../vendor/push/push.js";
 import { accountMessage } from "../auth/messages";
 import { authClient } from "../auth/session";
 import { appBase } from "../base";
@@ -63,10 +63,29 @@ export class SignOutError extends Error {
 let signingOut: Promise<void> | undefined;
 let turningOn: Promise<boolean> | undefined;
 
-function falseWhenLate(answer: Promise<boolean>): Promise<boolean> {
+interface Attempt {
+  isGivenUp: boolean;
+}
+
+let newest: Attempt | undefined;
+
+function startAttempt(): Attempt {
+  newest = { isGivenUp: false };
+  return newest;
+}
+
+export function turnPushOn(): Promise<PushEnableResult> {
+  startAttempt();
+  return enablePush(push);
+}
+
+function falseWhenLate(answer: Promise<boolean>, onLate?: () => void): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<boolean>((resolve) => {
-    timer = setTimeout(() => resolve(false), PUSH_WAIT_MS);
+    timer = setTimeout(() => {
+      onLate?.();
+      resolve(false);
+    }, PUSH_WAIT_MS);
   });
   return Promise.race([answer, late]).finally(() => clearTimeout(timer));
 }
@@ -82,33 +101,45 @@ async function hasPush(): Promise<boolean> {
   }
 }
 
-function stopWhenSigningOut(): void {
-  if (signingOut !== undefined) throw new Error("A sign-out is under way.");
+const isToUndo = (attempt: Attempt) => attempt.isGivenUp && attempt === newest;
+
+function pushUnlessOver(attempt: Attempt): PushApp {
+  const stopWhenOver = () => {
+    if (signingOut !== undefined) throw new Error("A sign-out is under way.");
+    if (isToUndo(attempt)) throw new Error("The page has said that the reminders are off.");
+  };
+  return {
+    ...push,
+    key: async () => {
+      const key = await push.key();
+      stopWhenOver();
+      return key;
+    },
+    save: async (subscription) => {
+      stopWhenOver();
+      await push.save(subscription);
+    },
+  };
 }
 
-const pushUnlessSigningOut: PushApp = {
-  ...push,
-  key: async () => {
-    const key = await push.key();
-    stopWhenSigningOut();
-    return key;
-  },
-  save: async (subscription) => {
-    stopWhenSigningOut();
-    await push.save(subscription);
-  },
-};
-
-async function restorePush(): Promise<boolean> {
+async function restorePush(attempt: Attempt): Promise<boolean> {
   try {
-    return Notification.permission === "granted" && (await enablePush(pushUnlessSigningOut)) === "on";
+    if (Notification.permission !== "granted") return false;
+    if ((await enablePush(pushUnlessOver(attempt))) !== "on") return false;
   } catch {
     return false;
   }
+  if (!isToUndo(attempt)) return true;
+  await forgetPush(push);
+  return false;
 }
 
 function turnPushBackOn(): Promise<boolean> {
-  turningOn = falseWhenLate(restorePush()).finally(() => {
+  const attempt = startAttempt();
+  const giveUp = () => {
+    attempt.isGivenUp = true;
+  };
+  turningOn = falseWhenLate(restorePush(attempt), giveUp).finally(() => {
     turningOn = undefined;
   });
   return turningOn;

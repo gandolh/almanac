@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { databasePath, openDb } from "../../../server/src/db/open";
 import { startSignedInApp, type SignedInTestApp } from "../../../server/src/testing/testApp";
 import { vapidEnv } from "../../../server/src/testing/vapid";
-import { signOut, SignOutError } from "./actions";
+import { signOut, SignOutError, turnPushOn } from "./actions";
 
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/this-browser";
 const OTHER_ENDPOINT = "https://fcm.googleapis.com/fcm/send/the-phone";
@@ -131,6 +131,7 @@ describe("a sign-out that fails", () => {
   let holds: Partial<Record<Step, ReturnType<typeof hold>>>;
   let failing: Partial<Record<Step, number | "offline">>;
   let logouts: number;
+  let saves: number;
   let questions: number;
   let permission: NotificationPermission;
   let scope: string;
@@ -147,6 +148,7 @@ describe("a sign-out that fails", () => {
   async function network(url: string, init: RequestInit = {}): Promise<Response> {
     const step = stepOf(url, init.method);
     if (step === "logout") logouts += 1;
+    if (step === "save") saves += 1;
     const fails = step && failing[step];
     if (step === "key" && fails === undefined) {
       const answer = await toServer(url, init);
@@ -163,6 +165,7 @@ describe("a sign-out that fails", () => {
     holds = {};
     failing = { logout: 503 };
     logouts = 0;
+    saves = 0;
     questions = 0;
     permission = "granted";
     scope = "https://almanac.example/";
@@ -292,9 +295,9 @@ describe("a sign-out that fails", () => {
     expect(subscribed).toBe(false);
   });
 
-  describe("and a second one while the reminders are being turned on", () => {
-    const STEPS: Step[] = ["key", "subscribe", "save"];
+  const STEPS: Step[] = ["key", "subscribe", "save"];
 
+  describe("and a second one while the reminders are being turned on", () => {
     async function stopAt(step: Step) {
       const held = (holds[step] = hold());
       const first = await failedSignOut();
@@ -364,6 +367,63 @@ describe("a sign-out that fails", () => {
       logout.open();
       await second;
       expect(await left()).toEqual(NOTHING);
+    });
+  });
+
+  describe("and an answer that comes after the page said that they are off", () => {
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      await save(OTHER_ENDPOINT);
+    });
+
+    const ON_IN_BOTH = { subscribed: true, rows: [OTHER_ENDPOINT, NEW_ENDPOINT], session: 200 };
+
+    async function stopAt(step: Step) {
+      const held = (holds[step] = hold());
+      const { pushBack } = await failedSignOut();
+      await held.reached;
+      return { held, pushBack };
+    }
+
+    it.each([
+      { step: "key" as const, saved: 0 },
+      { step: "subscribe" as const, saved: 0 },
+      { step: "save" as const, saved: 1 },
+    ])("leaves them off when '$step' ends too late", async ({ step, saved }) => {
+      const { held, pushBack } = await stopAt(step);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await pushBack).toBe(false);
+      failing = {};
+      held.open();
+      await asFarAsItGets();
+      expect(await left()).toEqual({ subscribed: false, rows: [OTHER_ENDPOINT], session: 200 });
+      expect(saves).toBe(saved);
+    });
+
+    it("leaves on what was turned on in Settings meanwhile", async () => {
+      const { held, pushBack } = await stopAt("subscribe");
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await pushBack).toBe(false);
+      failing = {};
+      const fromSettings = turnPushOn();
+      await asFarAsItGets();
+      held.open();
+      expect(await fromSettings).toBe("on");
+      await asFarAsItGets();
+      expect(await left()).toEqual(ON_IN_BOTH);
+    });
+
+    it("leaves on what a second sign-out that failed is turning on", async () => {
+      const { held, pushBack } = await stopAt("subscribe");
+      const second = failedSignOut();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await pushBack).toBe(false);
+      const { pushBack: secondPushBack } = await second;
+      await asFarAsItGets();
+      held.open();
+      expect(await secondPushBack).toBe(true);
+      await asFarAsItGets();
+      expect(await left()).toEqual(ON_IN_BOTH);
     });
   });
 

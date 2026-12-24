@@ -1,6 +1,6 @@
 ---
 summary: How Almanac's notifications work end to end, push built 2026-10-27 and the notification centre 2026-12-02. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Phone notifications card's states, what signing out does to push and what a sign-out that fails does, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send with the stored row, the message text, the centre's routes, store and poll, what comes from the vendored push library (2026-12-20), and what has not been tried on a real phone.
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Notifications
@@ -77,11 +77,11 @@ deletes the row at the same time, and gives up after two seconds. A session that
 ends any other way (it expires, or a Ward unlink ends it) leaves the
 subscription in place.
 
-**A sign-out that fails** turns push on again if the browser had it, without
-asking for permission. When that fails or takes over five seconds, the notice
-adds "Notifications are off in this browser now." A second "Sign out" waits for
-it. Closing the page meanwhile leaves push off; two tabs can still race
-([brief 37](../briefs/done/37-a-failed-sign-out-keeps-the-reminders.md)).
+**A sign-out that fails** turns push on again if the browser had it, without asking for permission. When that fails or
+takes over five seconds, the notice adds "Notifications are off in this browser now." and an answer that still comes is
+undone, unless a newer turning on has begun, such as the switch's (`turnPushOn` in `web/src/account/actions.ts`): a
+browser has one subscription. A second "Sign out" waits for it. Closing the page meanwhile leaves push off; two tabs
+can still race ([brief 38](../briefs/done/38-a-late-answer-leaves-the-reminders-off-once-the-page-said-off.md)).
 
 ## The reminder field
 

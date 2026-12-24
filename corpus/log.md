@@ -725,8 +725,15 @@ The owner had the Backlog's open todos read on 2026-12-24 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Brief 38](briefs/todo/38-a-late-answer-leaves-the-reminders-off-once-the-page-said-off.md), A late answer leaves
+- [Brief 38](briefs/done/38-a-late-answer-leaves-the-reminders-off-once-the-page-said-off.md), A late answer leaves
   the reminders off once the page said they are off: a turning on that ran out its five seconds stops, and an answer
   that still comes is taken back
 - [Brief 39](briefs/todo/39-turning-the-reminders-on-and-signing-out-take-turns.md), Turning the reminders on and
   signing out take turns: turning the reminders on and signing out take turns across the tabs of a browser
+
+## [2026-12-25] done | Brief 38: a late answer leaves the reminders off once the page said they are off
+
+Turning the reminders on again after a failed sign-out stops when its five seconds are over, and an answer that still
+comes is undone, unless a newer turning on has begun. The card in Settings turns them on through
+`web/src/account/actions.ts` now, so that a newer one is known.
+[Brief](briefs/done/38-a-late-answer-leaves-the-reminders-off-once-the-page-said-off.md).

@@ -4,8 +4,8 @@ import { Button } from "../components/Button";
 import { Switch } from "../components/ui/Switch";
 import { sendTestPush } from "../push/push-api";
 import { isIos, readEnvironment } from "../push/subscription";
-import { disablePush, enablePush, readPushState, type PushState } from "../../vendor/push/push.js";
-import { push } from "./actions";
+import { disablePush, readPushState, type PushState } from "../../vendor/push/push.js";
+import { push, turnPushOn } from "./actions";
 
 export type NotificationsView =
   | { kind: "loading" }
@@ -189,7 +189,7 @@ export function Notifications() {
   const turnOn = async () => {
     start();
     try {
-      const result = await enablePush(push);
+      const result = await turnPushOn();
       if (result === "no-worker") {
         setView({ kind: "unsupported" });
         return;
