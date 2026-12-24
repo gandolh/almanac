@@ -718,3 +718,15 @@ from the sync time the server answers with. No server code changed.
 Two tabs can leave the reminders on after a sign-out, Settings has the same race inside one tab, and an answer that
 comes after five seconds can turn them on although the notice said off. Filed as
 [a todo](todos/three-sign-out-cases-brief-37-left.md).
+
+## [2026-12-24] todo | Briefs 38 to 39 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-24 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Brief 38](briefs/todo/38-a-late-answer-leaves-the-reminders-off-once-the-page-said-off.md), A late answer leaves
+  the reminders off once the page said they are off: a turning on that ran out its five seconds stops, and an answer
+  that still comes is taken back
+- [Brief 39](briefs/todo/39-turning-the-reminders-on-and-signing-out-take-turns.md), Turning the reminders on and
+  signing out take turns: turning the reminders on and signing out take turns across the tabs of a browser

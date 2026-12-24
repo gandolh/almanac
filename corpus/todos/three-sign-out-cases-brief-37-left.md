@@ -1,11 +1,15 @@
 ---
 title: Three sign-out cases that brief 37 left
 created: 2026-12-24
-status: open
+status: promoted
 tags: [web, push, fix]
 ---
 
 # Three sign-out cases that brief 37 left
+
+Promoted on 2026-12-24 to [brief
+38](../briefs/todo/38-a-late-answer-leaves-the-reminders-off-once-the-page-said-off.md) and [brief
+39](../briefs/todo/39-turning-the-reminders-on-and-signing-out-take-turns.md).
 
 Found by the builder of brief 37. The first was reproduced in a walk with two tabs; the other two were read in the
 code.

@@ -29,6 +29,10 @@ Fastify and SQLite. Read [corpus/index.md](corpus/index.md) first.
 - Two dev ports: 8809 is the API, 5177 the web app. Vite forwards `/api`.
 - `npm run dev` stopping with `ENOSPC` is the file-watcher limit; the fix is in
   [docs/getting-started.md](docs/getting-started.md).
+- A browser has one push subscription for Almanac: undoing one turning on of
+  the reminders undoes every other one in that browser.
+- `corpus/wiki/notifications.md` and `corpus/wiki/decisions.md` are at the
+  corpus lint's 200 lines: rewrite a paragraph in place, or split first.
 - `vendor/house-style/`, `server/vendor/` and `web/vendor/` are generated
   copies. Never edit them; `npm run house-style:sync` refreshes the first.
 
