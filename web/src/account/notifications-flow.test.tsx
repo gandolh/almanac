@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { signOut, SignOutError } from "./actions";
 import { MESSAGES, Notifications, blockedHelp } from "./Notifications";
 
 const KEY = "AQID";
 
-function browser({ permission, subscribed }: { permission: NotificationPermission; subscribed: boolean }) {
+interface FakeBrowser {
+  permission: NotificationPermission;
+  subscribed: boolean;
+  subscribing?: () => Promise<void>;
+}
+
+function browser({ permission, subscribed, subscribing }: FakeBrowser) {
   let on = subscribed;
   const subscription = {
     endpoint: "https://push.example/this-browser",
@@ -19,7 +26,15 @@ function browser({ permission, subscribed }: { permission: NotificationPermissio
   };
   const registration = {
     scope: new URL("/", window.location.href).href,
-    pushManager: { getSubscription: async () => (on ? subscription : null) },
+    active: {},
+    pushManager: {
+      getSubscription: async () => (on ? subscription : null),
+      subscribe: async () => {
+        await subscribing?.();
+        on = true;
+        return subscription;
+      },
+    },
   };
   vi.stubGlobal("Notification", { permission, requestPermission: async () => permission });
   vi.stubGlobal("PushManager", class {});
@@ -28,6 +43,7 @@ function browser({ permission, subscribed }: { permission: NotificationPermissio
     configurable: true,
     value: { getRegistration: async () => registration },
   });
+  return { isSubscribed: () => on };
 }
 
 function server(answer: (method: string) => Response | Promise<Response>) {
@@ -38,6 +54,7 @@ function server(answer: (method: string) => Response | Promise<Response>) {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(navigator, "serviceWorker");
 });
@@ -66,5 +83,54 @@ describe("the Notifications dialog in a browser", () => {
     server(() => new Response(null, { status: 204 }));
     render(<Notifications />);
     expect(await screen.findByText(blockedHelp(false))).toBeTruthy();
+  });
+});
+
+describe("the Notifications dialog when a sign-out that fails comes in between", () => {
+  async function turnOnUntilItSubscribes() {
+    let letGo!: () => void;
+    let arrive!: () => void;
+    const held = new Promise<void>((resolve) => (letGo = resolve));
+    const reached = new Promise<void>((resolve) => (arrive = resolve));
+    const subscribing = () => (arrive(), held);
+    const { isSubscribed } = browser({ permission: "granted", subscribed: false, subscribing });
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.endsWith("/api/push/key")) return Response.json({ publicKey: KEY });
+      if (url.endsWith("/auth/logout")) return Response.json({ error: "internal" }, { status: 503 });
+      return new Response(null, { status: 204 });
+    });
+    render(<Notifications />);
+    fireEvent.click(await screen.findByRole("switch"));
+    await reached;
+    return { letGo, isSubscribed };
+  }
+
+  const asFarAsItGets = async () => {
+    for (let i = 0; i < 50; i += 1) await new Promise((resolve) => setImmediate(resolve));
+  };
+
+  it("shows that they are on when the sign-out waited for them", async () => {
+    const { letGo, isSubscribed } = await turnOnUntilItSubscribes();
+    const signedOut = signOut().catch((error: unknown) => error);
+    await asFarAsItGets();
+    letGo();
+    expect(await screen.findByText(MESSAGES.on)).toBeTruthy();
+    const error = await signedOut;
+    expect(error instanceof SignOutError && (await error.pushBack)).toBe(true);
+    expect(isSubscribed()).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says that it couldn't turn them on when the sign-out stopped waiting", async () => {
+    const { letGo, isSubscribed } = await turnOnUntilItSubscribes();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const signedOut = signOut().catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await signedOut).toBeInstanceOf(SignOutError);
+    vi.useRealTimers();
+    letGo();
+    expect((await screen.findByRole("alert")).textContent).toBe("Couldn't turn notifications on. Try again.");
+    expect(screen.getByText(MESSAGES.off)).toBeTruthy();
+    expect(isSubscribed()).toBe(false);
   });
 });

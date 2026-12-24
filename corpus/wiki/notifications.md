@@ -72,16 +72,16 @@ tells the server, so it works when the server can't be reached; a browser that
 can't unsubscribe shows an error and stays on. A subscription the server
 couldn't save again on opening the card still shows as on.
 
-Sign out ends push in that browser before the session ends: it unsubscribes and
-deletes the row at the same time, and gives up after two seconds. A session that
-ends any other way (it expires, or a Ward unlink ends it) leaves the
-subscription in place.
+Sign out ends push in that browser before the session ends: it unsubscribes and deletes the row at the same time, and
+gives up after two seconds. It takes turns with turning push on, across the browser's tabs, by one Web Lock: it waits
+five seconds at most, then takes the turn away, and that turning on stops or is undone. A session that ends any other
+way (it expires, or a Ward unlink ends it) leaves the subscription in place.
 
 **A sign-out that fails** turns push on again if the browser had it, without asking for permission. When that fails or
 takes over five seconds, the notice adds "Notifications are off in this browser now." and an answer that still comes is
 undone, unless a newer turning on has begun, such as the switch's (`turnPushOn` in `web/src/account/actions.ts`): a
-browser has one subscription. A second "Sign out" waits for it. Closing the page meanwhile leaves push off; two tabs
-can still race ([brief 38](../briefs/done/38-a-late-answer-leaves-the-reminders-off-once-the-page-said-off.md)).
+browser has one subscription. A second "Sign out" stops it. Closing the page meanwhile leaves push off
+([brief 39](../briefs/done/39-turning-the-reminders-on-and-signing-out-take-turns.md)).
 
 ## The reminder field
 

@@ -50,6 +50,7 @@ export const push: PushApp = {
 };
 
 const PUSH_WAIT_MS = 5000;
+const PUSH_LOCK = "almanac-push";
 
 export class SignOutError extends Error {
   readonly pushBack: Promise<boolean> | undefined;
@@ -63,20 +64,54 @@ export class SignOutError extends Error {
 let signingOut: Promise<void> | undefined;
 let turningOn: Promise<boolean> | undefined;
 
-interface Attempt {
+interface Turn {
+  ended: Promise<void>;
+  end: () => void;
+}
+
+interface Attempt extends Turn {
+  stopsForSignOut: boolean;
   isGivenUp: boolean;
 }
 
 let newest: Attempt | undefined;
+const underWay = new Set<Attempt>();
 
-function startAttempt(): Attempt {
-  newest = { isGivenUp: false };
+function startTurn(): Turn {
+  let end!: () => void;
+  const ended = new Promise<void>((resolve) => (end = resolve));
+  return { ended, end };
+}
+
+function startAttempt(stopsForSignOut: boolean): Attempt {
+  newest = { ...startTurn(), stopsForSignOut, isGivenUp: false };
   return newest;
 }
 
-export function turnPushOn(): Promise<PushEnableResult> {
-  startAttempt();
-  return enablePush(push);
+function endAttempt(attempt: Attempt): void {
+  underWay.delete(attempt);
+  attempt.end();
+}
+
+function giveUp(attempt: Attempt): void {
+  attempt.isGivenUp = true;
+  endAttempt(attempt);
+}
+
+async function holdPushLock(options: LockOptions, turn: Turn, onLost?: () => void): Promise<void> {
+  if (!("locks" in navigator)) return;
+  await new Promise<void>((resolve) => {
+    let isHeld = false;
+    const hold = () => {
+      isHeld = true;
+      resolve();
+      return turn.ended;
+    };
+    navigator.locks.request(PUSH_LOCK, options, hold).catch(() => {
+      if (isHeld) onLost?.();
+      resolve();
+    });
+  });
 }
 
 function falseWhenLate(answer: Promise<boolean>, onLate?: () => void): Promise<boolean> {
@@ -103,14 +138,17 @@ async function hasPush(): Promise<boolean> {
 
 const isToUndo = (attempt: Attempt) => attempt.isGivenUp && attempt === newest;
 
-function pushUnlessOver(attempt: Attempt): PushApp {
+function pushInTurn(attempt: Attempt): PushApp {
   const stopWhenOver = () => {
-    if (signingOut !== undefined) throw new Error("A sign-out is under way.");
-    if (isToUndo(attempt)) throw new Error("The page has said that the reminders are off.");
+    if (attempt.stopsForSignOut && signingOut !== undefined) throw new Error("A sign-out is under way.");
+    if (isToUndo(attempt)) throw new Error("This turning on was given up.");
   };
   return {
     ...push,
     key: async () => {
+      underWay.add(attempt);
+      await holdPushLock({ mode: "shared" }, attempt, () => giveUp(attempt));
+      stopWhenOver();
       const key = await push.key();
       stopWhenOver();
       return key;
@@ -122,38 +160,60 @@ function pushUnlessOver(attempt: Attempt): PushApp {
   };
 }
 
+async function turnOnInTurn(attempt: Attempt): Promise<PushEnableResult> {
+  try {
+    const result = await enablePush(pushInTurn(attempt));
+    if (result !== "on" || !isToUndo(attempt)) return result;
+    await forgetPush(push);
+    throw new Error("This turning on was given up.");
+  } finally {
+    endAttempt(attempt);
+  }
+}
+
+export function turnPushOn(): Promise<PushEnableResult> {
+  return turnOnInTurn(startAttempt(false));
+}
+
 async function restorePush(attempt: Attempt): Promise<boolean> {
   try {
-    if (Notification.permission !== "granted") return false;
-    if ((await enablePush(pushUnlessOver(attempt))) !== "on") return false;
+    return Notification.permission === "granted" && (await turnOnInTurn(attempt)) === "on";
   } catch {
     return false;
   }
-  if (!isToUndo(attempt)) return true;
-  await forgetPush(push);
-  return false;
 }
 
 function turnPushBackOn(): Promise<boolean> {
-  const attempt = startAttempt();
-  const giveUp = () => {
-    attempt.isGivenUp = true;
-  };
-  turningOn = falseWhenLate(restorePush(attempt), giveUp).finally(() => {
+  const attempt = startAttempt(true);
+  turningOn = falseWhenLate(restorePush(attempt), () => giveUp(attempt)).finally(() => {
     turningOn = undefined;
   });
   return turningOn;
 }
 
+async function takeSignOutTurn(turn: Turn): Promise<void> {
+  const before = Array.from(underWay);
+  const wait = new AbortController();
+  const timer = setTimeout(() => {
+    wait.abort();
+    before.forEach(giveUp);
+  }, PUSH_WAIT_MS);
+  await Promise.all([holdPushLock({ signal: wait.signal }, turn), ...before.map(({ ended }) => ended)]);
+  clearTimeout(timer);
+  if (wait.signal.aborted) await holdPushLock({ steal: true }, turn);
+}
+
 async function endPushAndSession(): Promise<{ hadPush: boolean; failure: string | undefined }> {
+  const turn = startTurn();
   try {
     const interrupted = turningOn !== undefined;
-    await turningOn;
+    await takeSignOutTurn(turn);
     const hadPush = interrupted || (await falseWhenLate(hasPush()));
     await forgetPush(push);
     const result = await authClient().logout();
     return { hadPush, failure: result.ok ? undefined : accountMessage(result.error) };
   } finally {
+    turn.end();
     signingOut = undefined;
   }
 }

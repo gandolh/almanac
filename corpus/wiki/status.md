@@ -158,8 +158,8 @@ three lanes.
     With notifications on, sign out and back in: the switch is off.
 17. The sign-out that fails (brief 37) is web-only, the same deploy. Sign out
     with notifications on and no connection: the notice says they are off.
-18. The late answer after a failed sign-out (brief 38) is web-only, the same
-    deploy. Nothing to look at: the card in Settings agrees with the notice.
+18. Briefs 38 and 39 (a late answer after a failed sign-out; turning reminders
+    on and signing out take turns) are web-only, the same deploy. No new look.
 
 ## Open
 

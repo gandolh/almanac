@@ -100,3 +100,41 @@ All settled. None is open.
   has no row of the browser and the browser no subscription.
 - The browser specs pass (`npm run test:e2e`).
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+The commit ending `(brief 39)`. One Web Lock, `almanac-push`, for all tabs of the browser. A turning on takes it `shared`
+in the `key` step and holds it until it has ended. A sign-out holds it alone, from its look for a subscription until the
+logout is answered. It waits five seconds at most, together with the turnings on of its own tab, then takes the lock
+away. A turning on that lost it stops at its next step, and one whose save had left is taken back and counts as failed.
+
+**Shown first.** Both orders were forced, with "key", "subscribe" and "save" held: the row was left after the sign-out
+from another tab, and from the same tab. All of them failed before and pass now. The groups of `sign-out.test.ts` run
+twice, without Web Locks and with Node's own, each test under a lock name of its own.
+
+**Small calls of this build:**
+
+- A turning on in Settings that came after the sign-out began keeps its place, also when that sign-out had to take the
+  lock from an older one.
+- A turning on that lost its turn shows the card's own "Couldn't turn notifications on. Try again."
+- When the browser refuses the lock itself, both go on without it, so a sign-out is never kept waiting for it.
+
+**Each new rule was broken once, and a test failed.** Among them: no limit to the wait and a refused lock that is waited
+for, which keep a person from signing out, and a lost turning on that ends the session. Two breaks passed at first: the
+lock taken before the browser's question, and the attempt after a failed sign-out that doesn't stop at once. The first
+one's test got a clock that stands still, the second got a test of its own.
+
+**In a real browser** (Chromium, two tabs, a throwaway server, an invented account, the browser's subscription replaced):
+the first tab's save is held back, the second signs out, the save is let through. Before, the store kept the browser's
+row; now neither has anything. The same in one tab. With a subscribe that never answers the sign-out took 5.4 s and left
+nothing. A switch pressed while another tab's logout is on its way waits for it.
+
+**Left as it is:**
+
+- A turning on in one tab that lost its turn, with its save on its way, takes back the browser's one subscription when
+  the answer comes. If the other tab's sign-out failed meanwhile and turned push on again, that goes too.
+- Without Web Locks a sign-out waits for a turning on in its tab, but one that starts during the logout isn't held back.
+
+**Checks run:** `npm run check` exits 0, and `npm run test:e2e` passes (172 passed, 224 picture specs skipped). The tests that were there pass
+unchanged. Not tried on a real phone or with a real push service.
+**Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout (web only).
