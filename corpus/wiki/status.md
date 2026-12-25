@@ -88,7 +88,7 @@ reviewers and browser walkthroughs on 2026-10-16, the findings fixed in
 three lanes.
 745 tests; typecheck, lint and build clean.
 
-- **Ward 1.3.0 vendored** (2026-12-21, brief 26; 1.1.0 came with brief 07). The sign-in words, the sign-in form and the origin check come from the library. Live in the build of 2026-12-22.
+- **Ward 1.4.0 vendored** (2026-12-25, not deployed; 1.3.0 on 2026-12-21, brief 26; 1.1.0 came with brief 07). The sign-in words, the sign-in form and the origin check come from the library: live, with 1.3.0, in the build of 2026-12-22.
 - **Ward 1.1.0 vendored** (2026-11-19, brief 07). Linking or unlinking Ward asks
   for the account's password; a username can be changed from the account menu,
   and a new or changed name that looks like another user's (`AIice` against

@@ -750,3 +750,9 @@ lost it stops or is taken back. Without Web Locks the wait holds inside one tab,
 [status.md](wiki/status.md) still said nothing was deployed. The web app being served was built on 2026-12-22: it has the
 calendar feed, the import, the linked calendars and Ward 1.3.0's sign-in words, and not brief 36's question about a
 changed form. The API answers; the commit it runs wasn't checked.
+
+## [2026-12-25] maintenance | ward-auth 1.4.0
+
+`server/vendor/ward/` and `web/vendor/ward/` hold ward-auth 1.4.0, byte for byte the libraries repository's copy. No
+code of Almanac changed: its public routes are named by their patterns. A session answer that isn't JSON, such as a
+proxy's own page, shows "Almanac can't be reached" with Try again. It deploys with the next change.
