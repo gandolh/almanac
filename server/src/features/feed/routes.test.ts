@@ -11,7 +11,6 @@ import {
 import ICAL from "ical.js";
 import type { InjectOptions, LightMyRequestResponse } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { LOG_REDACT } from "../../lib/log.js";
 import { featureApp } from "../../testing/featureApp.js";
 import { startSignedInApp, startTestApp, type SignedInTestApp } from "../../testing/testApp.js";
 import type { EventStore } from "../events/index.js";
@@ -270,7 +269,7 @@ describe("the feed's token in the log", () => {
         done();
       },
     });
-    const logged = await startTestApp({}, { server: { logger: { level: "info", stream, redact: LOG_REDACT } } });
+    const logged = await startTestApp({}, { server: { logger: { level: "info", stream } } });
     try {
       const cookie = await logged.signIn();
       const res = await logged.app.inject({ method: "POST", url: "/api/feed", headers: { cookie } });
@@ -281,8 +280,14 @@ describe("the feed's token in the log", () => {
       expect((await logged.app.inject({ method: "GET", url: `${path.slice(0, -4)}` })).statusCode).toBe(401);
       const long = `${token}${"x".repeat(80)}`;
       expect((await logged.app.inject({ method: "GET", url: `/api/feed/${long}/almanac.ics` })).statusCode).toBe(414);
+      expect((await logged.app.inject({ method: "GET", url: `${path}?from=wombat` })).statusCode).toBe(200);
+      const headers = { cookie, origin: "https://example.net" };
+      expect((await logged.app.inject({ method: "POST", url: `${path}?from=wombat`, headers })).statusCode).toBe(403);
       const log = lines.join("");
-      expect(log).toContain('"url":"/api/feed/<token>/almanac.ics"');
+      const feedUrls = [...log.matchAll(/"url":"(\/api\/feed\/[^"]*)"/g)].map((match) => match[1]);
+      const hidden = "/api/feed/<token>/almanac.ics";
+      expect(feedUrls).toEqual([hidden, "/api/feed/<token>/almanac", hidden, hidden, hidden]);
+      expect(log).not.toMatch(/wombat|\?/);
       expect(token).toHaveLength(43);
       expect(log).not.toContain(token);
       expect(log).not.toContain(long);

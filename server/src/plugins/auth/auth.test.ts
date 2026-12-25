@@ -352,6 +352,17 @@ describe("Sign in with Ward", () => {
     expect(start.json()).toEqual({ error: "ward_unavailable" });
   });
 
+  it("logs the way back from Ward without its one-time code", async () => {
+    const lines: string[] = [];
+    const logger = { level: "info", stream: { write: (line: string) => void lines.push(line) } };
+    t = await startTestApp(wardSettings(), { server: { logger } });
+    lines.length = 0;
+    const res = await t.app.inject({ method: "GET", url: "/auth/ward/callback?code=wombat&state=wombat" });
+    expect(res.statusCode).toBe(303);
+    expect(JSON.parse(lines[0] ?? "")).toMatchObject({ req: { method: "GET", url: "/auth/ward/callback" } });
+    expect(lines.join("")).not.toMatch(/wombat|\?/);
+  });
+
   it("asks for the current password to link: none is 400, a wrong one 401, the right one goes on to Ward", async () => {
     const app = await signedIn(wardSettings());
     const link = (payload?: object) =>

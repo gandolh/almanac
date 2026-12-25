@@ -1,7 +1,6 @@
 import closeWithGrace from "close-with-grace";
 import { buildApp } from "./app.js";
 import { ConfigError, loadConfig, loadEnvFile, resolveDataDir, type Config } from "./config.js";
-import { LOG_REDACT } from "./lib/log.js";
 
 const envFile = loadEnvFile();
 
@@ -18,7 +17,7 @@ const app = await buildApp(
   { ...config, dataDir: resolveDataDir(config.dataDir) },
   {
     server: {
-      logger: { redact: LOG_REDACT },
+      logger: true,
       trustProxy: ["loopback", ...config.trustedProxies],
       connectionTimeout: 10_000,
       requestTimeout: 30_000,

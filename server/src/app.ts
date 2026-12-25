@@ -1,8 +1,9 @@
 import rateLimit from "@fastify/rate-limit";
 import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyServerOptions } from "fastify";
 import type { Config } from "./config.js";
 import { databasePath, openDb, type Db } from "./db/open.js";
+import { loggedPath } from "./lib/log.js";
 import { auth } from "./plugins/auth/index.js";
 import { errors } from "./plugins/errors.js";
 import { jsonBodyParser } from "./plugins/json-body.js";
@@ -67,8 +68,25 @@ export interface BuildAppOptions {
   fetchCalendar?: CalendarFetcher;
 }
 
+function loggedRequest(request: FastifyRequest) {
+  return {
+    method: request.method,
+    url: loggedPath(request.url),
+    version: request.headers["accept-version"]?.toString(),
+    host: request.host,
+    remoteAddress: request.ip,
+    remotePort: request.socket.remotePort,
+  };
+}
+
+function loggerSettings(logger: ServerOptions["logger"]): ServerOptions["logger"] {
+  if (logger === undefined || logger === false) return false;
+  const given = logger === true ? {} : logger;
+  return { ...given, serializers: { ...given.serializers, req: loggedRequest } };
+}
+
 export async function buildApp(config: Config, options: BuildAppOptions = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: false, ...options.server });
+  const app = Fastify({ ...options.server, logger: loggerSettings(options.server?.logger) });
 
   const db = openDb(databasePath(config.dataDir));
   app.addHook("onClose", async () => {

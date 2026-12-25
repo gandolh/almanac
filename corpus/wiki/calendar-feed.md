@@ -1,6 +1,6 @@
 ---
 summary: How Almanac's calendar feed works, built 2026-11-13. One private read-only .ics link per user that a phone's calendar app subscribes to; how rows become VEVENTs (UTC one-offs, series in their zone with RRULE, EXDATE and RECURRENCE-ID, dates for all-day, a VTIMEZONE from the runtime's zone data, no VALARM; linked calendars left out since 2026-12-02); the token (256 bits, kept as its SHA-256, shown once); the routes, the 404, the rate limit, the cache headers and the log redaction; the Settings card; subscribing on Android; the known edges.
-updated: 2026-12-02
+updated: 2026-12-25
 ---
 
 # Calendar feed
@@ -69,17 +69,17 @@ expands nothing.
 - `GET` and `HEAD` only. Another method finds no route; without a session the
   sign-in library's guard answers 401 first. A token over the router's
   100-character limit gets Fastify's own `414` (`FST_ERR_MAX_PARAM_LENGTH`),
-  whose body repeats the path to whoever sent it; the log still shows
-  `<token>`.
+  whose body repeats the path to whoever sent it; the log has no line for it.
 - 30 requests a minute per address (`@fastify/rate-limit`), wrong tokens
   included, then `429 rate_limited` with `Retry-After`.
 - `Content-Type: text/calendar; charset=utf-8`, `Cache-Control: private,
   no-cache`, a strong `ETag` over the body and `304` on a matching
   `If-None-Match`, `X-Content-Type-Options: nosniff`, `X-Robots-Tag: noindex,
   nofollow`. No `Access-Control-*` header, no `Set-Cookie`.
-- The process logs every request's URL; pino's `redact` (`server/src/lib/log.ts`)
-  writes `/api/feed/<token>/almanac.ics` instead. The Caddy block keeps no
-  access log.
+- The log has each request's path without its query, and this route's as
+  `/api/feed/<token>/almanac.ics`: `buildApp`'s request serializer and the
+  origin check both write `loggedPath` (`server/src/lib/log.ts`). The Caddy
+  block keeps no access log.
 
 ## The card
 

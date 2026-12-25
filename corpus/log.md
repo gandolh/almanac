@@ -756,3 +756,10 @@ changed form. The API answers; the commit it runs wasn't checked.
 `server/vendor/ward/` and `web/vendor/ward/` hold ward-auth 1.4.0, byte for byte the libraries repository's copy. No
 code of Almanac changed: its public routes are named by their patterns. A session answer that isn't JSON, such as a
 proxy's own page, shows "Almanac can't be reached" with Try again. It deploys with the next change.
+
+## [2026-12-25] maintenance | The log has each request's path, without its query
+
+A request's line has its method, path, host, caller, status and time. The query stays out, and with it what was typed
+into the search and the one-time code of the way back from Ward. The line for a refused write from another origin has the
+path too, and the calendar feed's address shows `<token>` in both ([calendar-feed.md](wiki/calendar-feed.md)). Server
+deploy.

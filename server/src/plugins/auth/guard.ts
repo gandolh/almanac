@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { sameOrigin, type AuthContext } from "../../../vendor/ward/ward-auth.js";
 import { ApiError } from "../../lib/api-error.js";
+import { loggedPath } from "../../lib/log.js";
 import { sendError } from "../errors.js";
 
 export function currentUserId(request: FastifyRequest): string {
@@ -24,7 +25,7 @@ export function registerOriginGuard(app: FastifyInstance, { publicOrigin, authRo
   app.addHook("onRequest", async (request, reply) => {
     if ((request.routeOptions.url ?? "").startsWith(`${authRoutePrefix}/`)) return;
     if (!crossOriginWrite(request, publicOrigin)) return;
-    request.log.warn({ method: request.method, url: request.url }, "cross-origin write refused");
+    request.log.warn({ method: request.method, url: loggedPath(request.url) }, "cross-origin write refused");
     return sendError(reply, "forbidden", "Almanac only accepts changes from its own pages.");
   });
 }

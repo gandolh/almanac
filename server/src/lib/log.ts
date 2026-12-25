@@ -1,10 +1,13 @@
 const REDACTED_TOKEN = "<token>";
 
-export function redactFeedToken(url: string): string {
+function withoutQuery(url: string): string {
+  return url.split("?", 1)[0] ?? url;
+}
+
+function redactFeedToken(url: string): string {
   return url.replace(/^(\/api\/feed\/)[^/?#]+/, `$1${REDACTED_TOKEN}`);
 }
 
-export const LOG_REDACT = {
-  paths: ["req.url"],
-  censor: (value: unknown): unknown => (typeof value === "string" ? redactFeedToken(value) : value),
-};
+export function loggedPath(url: string): string {
+  return redactFeedToken(withoutQuery(url));
+}
