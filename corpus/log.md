@@ -744,3 +744,9 @@ One Web Lock for all tabs of the browser: turning on holds it shared, a sign-out
 until the logout is answered. A sign-out waits five seconds at most, then takes the lock away, and the turning on that
 lost it stops or is taken back. Without Web Locks the wait holds inside one tab, for the card in Settings too.
 [Brief](briefs/done/39-turning-the-reminders-on-and-signing-out-take-turns.md).
+
+## [2026-12-25] fix | The status page says Almanac is live
+
+[status.md](wiki/status.md) still said nothing was deployed. The web app being served was built on 2026-12-22: it has the
+calendar feed, the import, the linked calendars and Ward 1.3.0's sign-in words, and not brief 36's question about a
+changed form. The API answers; the commit it runs wasn't checked.

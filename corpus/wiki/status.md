@@ -5,10 +5,11 @@ updated: 2026-12-25
 
 # Status
 
-_2026-11-09_. Everything below is on `main` and pushed to
-`https://github.com/<owner>/almanac.git` as of 2026-11-01. Nothing is
-deployed. Briefs 01-06 are built (01-03 on 2026-11-11, 04 on 2026-11-12, 05 and 06 on 2026-11-13); brief numbering
-restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
+_2026-11-09_. Everything below is on `main` and pushed to `https://github.com/<owner>/almanac.git` as of 2026-11-01.
+It's live, checked on 2026-12-25: the web app being served was built on 2026-12-22, with brief 26's sign-in words in it
+and without brief 36 (2026-12-23), and the API answers. The commit the server runs wasn't checked. Briefs 01-06 are built
+(01-03 on 2026-11-11, 04 on 2026-11-12, 05 and 06 on 2026-11-13); brief numbering restarted at 01 on 2026-11-01 (see
+[log.md](../log.md)).
 
 ## By area
 
@@ -30,13 +31,13 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   palette and the notifications switch, all wrapped under
   `web/src/components/ui/` ([overlays.md](overlays.md)). Since 2026-12-02
   (brief 15) they play an exit, the sidebar column tweens and view changes
-  fade ([web-app.md](web-app.md), "Motion"). Built, not deployed.
+  fade ([web-app.md](web-app.md), "Motion"). Live in the build of 2026-12-22.
 - **Notifications** (2026-10-27). Web Push plumbing, a reminder on each event,
   and the minute tick that sends them. A real push reached FCM from the built
   server on this machine; no browser or phone has shown one yet
   ([notifications.md](notifications.md)). The notification centre (brief 14,
   2026-12-02): a bell in the top bar over a stored list of sent reminders, fed
-  by the timer whether or not push is on. Built, not deployed. Since
+  by the timer whether or not push is on. Live in the build of 2026-12-22. Since
   2026-12-20 (brief 24) the sender, the delivery's outcome and the browser's
   helpers come from the vendored `push` library; nothing a user sees changed.
   Since 2026-12-22 (brief 29, `push` 1.1.0) turning push on and off is the
@@ -63,25 +64,22 @@ restarted at 01 on 2026-11-01 (see [log.md](../log.md)).
   the details as a bottom sheet on a phone, and the event form with visible
   labels. Recorded in [web/DESIGN.md](../../web/DESIGN.md) and
   [decisions.md](decisions.md). Playwright specs (`web/e2e`, three theme
-  projects) and `scripts/contrast.mjs` came with it. Built, not deployed.
+  projects) and `scripts/contrast.mjs` came with it. Live in the build of 2026-12-22.
 - **Calendar feed** (2026-11-13). Brief 06: Calendar feed… in the account
   menu turns on one private, read-only `.ics` link per user that a phone's
   calendar app subscribes to (every calendar but the linked ones since
   2026-12-02, no alarms, the link shown once
-  and kept as a hash, 30 fetches a minute per address). Built, not deployed;
+  and kept as a hash, 30 fetches a minute per address). Live in the build of 2026-12-22;
   no phone has subscribed yet ([calendar-feed.md](calendar-feed.md)).
 - **Import** (2026-12-02). Brief 16: a Settings card imports an `.ics` file
   (Google's export works) once into a calendar, after a review; a second
-  import of the same file adds nothing. Built, not deployed; no real export
+  import of the same file adds nothing. Live in the build of 2026-12-22; no real export
   tried yet ([features.md](features.md), "Import").
-- **Google calendars** (2026-12-02). Brief 17's research
-  ([google-calendar-sync.md](google-calendar-sync.md)): link a Google calendar
-  by its secret address, read-only, fetched every 15 minutes. Brief 18 built
-  the server half on 2026-12-02 (migration 8, the link routes, the tick,
-  linked calendars read-only and out of the feed), walked with the public
-  holidays address; not deployed, and no private address tried yet. Brief 19
-  built the web half on 2026-12-02 (the Settings card, Other calendars, the
-  read-only display), walked with the same address; deploys with 18.
+- **Google calendars** (2026-12-02). Brief 17's research ([google-calendar-sync.md](google-calendar-sync.md)): link a
+  Google calendar by its secret address, read-only, fetched every 15 minutes. Brief 18 built the server half on
+  2026-12-02 (migration 8, the link routes, the tick, linked calendars read-only and out of the feed), walked with the
+  public holidays address; no private address tried yet. Brief 19 built the web half on 2026-12-02 (the Settings card,
+  Other calendars, the read-only display), walked with the same address. Live in the build of 2026-12-22.
 - **Sibling repos** (2026-10-27). The stale app lists in `wzd_auth` and
   `shelfmark` that the deploy work left behind were fixed; both are pushed.
 
@@ -90,12 +88,12 @@ reviewers and browser walkthroughs on 2026-10-16, the findings fixed in
 three lanes.
 745 tests; typecheck, lint and build clean.
 
-- **Ward 1.3.0 vendored** (2026-12-21, brief 26; 1.1.0 came with brief 07). The sign-in words, the sign-in form and the origin check come from the library. Not deployed.
+- **Ward 1.3.0 vendored** (2026-12-21, brief 26; 1.1.0 came with brief 07). The sign-in words, the sign-in form and the origin check come from the library. Live in the build of 2026-12-22.
 - **Ward 1.1.0 vendored** (2026-11-19, brief 07). Linking or unlinking Ward asks
   for the account's password; a username can be changed from the account menu,
   and a new or changed name that looks like another user's (`AIice` against
   `alice`) is refused as taken. Nothing is keyed by the username (rows hang off
-  the user id), so the rename route stays on. Not deployed.
+  the user id), so the rename route stays on. Live in the build of 2026-12-22.
 
 ## Next (owner)
 
