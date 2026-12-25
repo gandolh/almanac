@@ -718,3 +718,9 @@ from the sync time the server answers with. No server code changed.
 Two tabs can leave the reminders on after a sign-out, Settings has the same race inside one tab, and an answer that
 comes after five seconds can turn them on although the notice said off. Filed as
 [a todo](todos/three-sign-out-cases-brief-37-left.md).
+
+## [2026-12-25] fix | The status page says Almanac is live
+
+[status.md](wiki/status.md) still said nothing was deployed. The web app being served was built on 2026-12-22: it has the
+calendar feed, the import, the linked calendars and Ward 1.3.0's sign-in words, and not brief 36's question about a
+changed form. The API answers; the commit it runs wasn't checked.
