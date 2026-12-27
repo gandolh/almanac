@@ -92,7 +92,13 @@ describe("the Notifications dialog when a sign-out that fails comes in between",
     let arrive!: () => void;
     const held = new Promise<void>((resolve) => (letGo = resolve));
     const reached = new Promise<void>((resolve) => (arrive = resolve));
-    const subscribing = () => (arrive(), held);
+    let isFirst = true;
+    const subscribing = async () => {
+      if (!isFirst) return;
+      isFirst = false;
+      arrive();
+      await held;
+    };
     const { isSubscribed } = browser({ permission: "granted", subscribed: false, subscribing });
     vi.stubGlobal("fetch", async (url: string) => {
       if (url.endsWith("/api/push/key")) return Response.json({ publicKey: KEY });
@@ -131,6 +137,24 @@ describe("the Notifications dialog when a sign-out that fails comes in between",
     letGo();
     expect((await screen.findByRole("alert")).textContent).toBe("Couldn't turn notifications on. Try again.");
     expect(screen.getByText(MESSAGES.off)).toBeTruthy();
+    expect(isSubscribed()).toBe(false);
+  });
+
+  it("stays off when the switch is pressed on and off and the old turning on ends after that", async () => {
+    const { letGo, isSubscribed } = await turnOnUntilItSubscribes();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const signedOut = signOut().catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await signedOut).toBeInstanceOf(SignOutError);
+    vi.useRealTimers();
+    cleanup();
+    render(<Notifications />);
+    fireEvent.click(await screen.findByRole("switch"));
+    expect(await screen.findByText(MESSAGES.on)).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch"));
+    expect(await screen.findByText(MESSAGES.off)).toBeTruthy();
+    letGo();
+    await asFarAsItGets();
     expect(isSubscribed()).toBe(false);
   });
 });

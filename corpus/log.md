@@ -770,6 +770,14 @@ The owner had the Backlog's open todos read on 2026-12-27 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Brief 40](briefs/todo/40-a-late-turning-on-takes-back-only-its-own-reminders.md), A turning on that comes too late
+- [Brief 40](briefs/done/40-a-late-turning-on-takes-back-only-its-own-reminders.md), A turning on that comes too late
   takes back only the reminders it turned on itself: a turning on that was given up takes back its own subscription
   alone, and turning off gives up every one under way.
+
+## [2026-12-27] done | Brief 40: a late turning on takes back only its own reminders
+
+A turning on whose answer comes late compares the address it saved with the one the browser has, and takes back only its
+own. So a failed sign-out in another tab keeps the reminders it turned on again, also when the late save fails. The
+switch turns off through `turnPushOff` in `web/src/account/actions.ts`, which gives up every turning on under way in the
+tab: on and then off ends off. Web only.
+[Brief](briefs/done/40-a-late-turning-on-takes-back-only-its-own-reminders.md).

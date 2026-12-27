@@ -7,7 +7,7 @@ tags: [web]
 
 # Three cases that briefs 38 and 39 left
 
-Promoted on 2026-12-27 to [brief 40](../briefs/todo/40-a-late-turning-on-takes-back-only-its-own-reminders.md).
+Promoted on 2026-12-27 to [brief 40](../briefs/done/40-a-late-turning-on-takes-back-only-its-own-reminders.md).
 
 All three were read in `web/src/account/actions.ts` by the builder and not run. Each needs two slow answers at once.
 

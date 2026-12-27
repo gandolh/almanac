@@ -1,6 +1,6 @@
 ---
 summary: How Almanac's notifications work end to end, push built 2026-10-27 and the notification centre 2026-12-02. The VAPID config and the push routes, why a push goes out at high urgency with a one-hour TTL, the push-only service worker and what a tap opens, the Phone notifications card's states, what signing out does to push and what a sign-out that fails does, the reminder field and how kind switches and edit scopes treat it, how a due time is worked out (all-day ones on the wall clock), the minute tick's window, claim-before-send with the stored row, the message text, the centre's routes, store and poll, what comes from the vendored push library (2026-12-20), and what has not been tried on a real phone.
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Notifications
@@ -79,9 +79,9 @@ way (it expires, or a Ward unlink ends it) leaves the subscription in place.
 
 **A sign-out that fails** turns push on again if the browser had it, without asking for permission. When that fails or
 takes over five seconds, the notice adds "Notifications are off in this browser now." and an answer that still comes is
-undone, unless a newer turning on has begun, such as the switch's (`turnPushOn` in `web/src/account/actions.ts`): a
-browser has one subscription. A second "Sign out" stops it. Closing the page meanwhile leaves push off
-([brief 39](../briefs/done/39-turning-the-reminders-on-and-signing-out-take-turns.md)).
+undone, unless a newer `turnPushOn` (`web/src/account/actions.ts`) has begun and no `turnPushOff` came after it. It takes
+back only its own subscription: another tab's stays. A second "Sign out" stops it. Closing the page meanwhile leaves push
+off ([brief 40](../briefs/done/40-a-late-turning-on-takes-back-only-its-own-reminders.md)).
 
 ## The reminder field
 

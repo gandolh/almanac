@@ -3,11 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { databasePath, openDb } from "../../../server/src/db/open";
 import { startSignedInApp, type SignedInTestApp } from "../../../server/src/testing/testApp";
 import { vapidEnv } from "../../../server/src/testing/vapid";
-import { signOut, SignOutError, turnPushOn } from "./actions";
+import { signOut, SignOutError, turnPushOff, turnPushOn } from "./actions";
 
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/this-browser";
 const OTHER_ENDPOINT = "https://fcm.googleapis.com/fcm/send/the-phone";
 const NEW_ENDPOINT = "https://fcm.googleapis.com/fcm/send/this-browser-again";
+const NEWER_ENDPOINT = "https://fcm.googleapis.com/fcm/send/this-browser-once-more";
 const keys = { p256dh: `B${"A".repeat(86)}`, auth: "A".repeat(22) };
 
 let server: SignedInTestApp;
@@ -160,6 +161,7 @@ describe.each(BROWSERS)("a sign-out that fails $kind", ({ hasLocks }) => {
   let permission: NotificationPermission;
   let scope: string;
   let pageGone: boolean;
+  let nextEndpoints: string[];
 
   const toPage = <T>(value: T): T | Promise<T> => (pageGone ? new Promise<T>(() => undefined) : value);
 
@@ -197,6 +199,7 @@ describe.each(BROWSERS)("a sign-out that fails $kind", ({ hasLocks }) => {
     permission = "granted";
     scope = "https://almanac.example/";
     pageGone = false;
+    nextEndpoints = [];
     subscribed = true;
     let endpoint = ENDPOINT;
     const subscription = () => ({
@@ -215,7 +218,7 @@ describe.each(BROWSERS)("a sign-out that fails $kind", ({ hasLocks }) => {
         subscribe: async () => {
           await holds.subscribe?.pass();
           if (failing.subscribe !== undefined) throw new DOMException("push service error", "AbortError");
-          endpoint = NEW_ENDPOINT;
+          endpoint = nextEndpoints.shift() ?? NEW_ENDPOINT;
           subscribed = true;
           return toPage(subscription());
         },
@@ -652,6 +655,109 @@ describe.each(BROWSERS)("a sign-out that fails $kind", ({ hasLocks }) => {
       expect(await turnPushOn()).toBe("on");
       await signOut();
       expect(await left()).toEqual({ subscribed: false, rows: [OTHER_ENDPOINT], session: 401 });
+    });
+  });
+
+  async function heldFirst(step: Step, turnOn: () => Promise<unknown>) {
+    const held = (holds[step] = hold());
+    const answer = turnOn();
+    await held.reached;
+    delete holds[step];
+    delete failing.save;
+    return { held, answer };
+  }
+
+  describe.runIf(hasLocks)("and turns on again what another tab was turning on, whose answer comes later", () => {
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      nextEndpoints = [NEW_ENDPOINT, NEWER_ENDPOINT];
+      await startWithRemindersOff();
+    });
+
+    it.each([
+      { what: "the answer to the save", step: "saved" as const, fails: {}, old: [] },
+      { what: "the save itself", step: "save" as const, fails: {}, old: [NEW_ENDPOINT] },
+      { what: "a save that fails", step: "save" as const, fails: { save: 500 }, old: [] },
+    ])("keeps its own subscription and row after $what", async ({ step, fails, old }) => {
+      failing = { ...failing, ...fails };
+      const there = await anotherTab();
+      const { held, answer } = await heldFirst(step, () => there.turnPushOn().catch(() => "failed"));
+      const failed = failedSignOut();
+      await asFarAsItGets();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await (await failed).pushBack).toBe(true);
+      held.open();
+      await asFarAsItGets();
+      expect(await left()).toEqual({ subscribed: true, rows: [OTHER_ENDPOINT, ...old, NEWER_ENDPOINT], session: 200 });
+      expect(await answer).toBe("on");
+    });
+  });
+
+  describe("and an answer that comes after the switch was used", () => {
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      await save(OTHER_ENDPOINT);
+    });
+
+    const OFF = { subscribed: false, rows: [OTHER_ENDPOINT], session: 200 };
+    const ON = { subscribed: true, rows: [OTHER_ENDPOINT, NEW_ENDPOINT], session: 200 };
+
+    async function givenUpAt(step: Step) {
+      const { held, answer } = await heldFirst(step, async () => (await failedSignOut()).pushBack);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await answer).toBe(false);
+      return held;
+    }
+
+    it.each<Step>(["key", "subscribe"])("leaves them off when '%s' ends after on and off", async (step) => {
+      const held = await givenUpAt(step);
+      expect(await turnPushOn()).toBe("on");
+      await turnPushOff();
+      held.open();
+      await asFarAsItGets();
+      expect(await left()).toEqual(OFF);
+    });
+
+    it.each<Step>(["key", "subscribe"])("leaves them on when '%s' ends after on, off and on", async (step) => {
+      const held = await givenUpAt(step);
+      expect(await turnPushOn()).toBe("on");
+      await turnPushOff();
+      expect(await turnPushOn()).toBe("on");
+      held.open();
+      await asFarAsItGets();
+      expect(await left()).toEqual(ON);
+    });
+
+    it("leaves them on when the old save fails after on", async () => {
+      failing.save = 500;
+      const held = await givenUpAt("save");
+      expect(await turnPushOn()).toBe("on");
+      held.open();
+      await asFarAsItGets();
+      expect(await left()).toEqual(ON);
+    });
+
+    it("says that turning on failed when the old save fails and nothing took its place", async () => {
+      await startWithRemindersOff();
+      failing.save = 500;
+      const { held, answer } = await heldFirst("save", () => turnPushOn().catch(() => "failed"));
+      failing.subscribe = 500;
+      const failed = failedSignOut();
+      await asFarAsItGets();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await (await failed).pushBack).toBe(false);
+      held.open();
+      expect(await answer).toBe("failed");
+      expect(await left()).toEqual(OFF);
+    });
+
+    it.each<Step>(["key", "subscribe"])("leaves them off when '%s' was under way at the off", async (step) => {
+      await startWithRemindersOff();
+      const { held, answer } = await heldFirst(step, () => turnPushOn().catch(() => "failed"));
+      await turnPushOff();
+      held.open();
+      expect(await answer).toBe("failed");
+      expect(await left()).toEqual(OFF);
     });
   });
 

@@ -79,3 +79,38 @@ All settled. None is open.
 - Walked in a real Chromium with two tabs and a server on this machine that holds the first save: the switch, the
   browser's own subscription and the server's row agree at the end. No real push service is asked.
 - `npm run test:e2e` passes, and `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+The commit ending `(brief 40)`. A turning on remembers the address it hands to `save`. When its answer comes late, it is
+taken back only if the browser still has that address; another one stays and the attempt ends as "on". The switch turns
+off through `turnPushOff` in `web/src/account/actions.ts`, which gives up every attempt under way in the tab, and no
+attempt from before counts as replaced any more.
+
+**Shown first.** Case 1 was forced with two tabs, the first one's save held before it reached the server and after: the
+second tab's subscription went. Case 2 was forced with the old attempt held at "key" and at "subscribe", with and without
+Web Locks, and through the card: the reminders ended on. All failed before and pass now.
+
+**One more late answer, forced and mended the same way: a save that fails.** The library answers a failed save with
+`unsubscribe()`, and in Chromium that ends the subscription the browser has now, not the one it was called on (read in
+Chromium's source). So a late save that failed took away the other tab's reminders, or what the switch had turned on
+meanwhile in the same tab. Now the failure is passed on only when what the browser has is the attempt's own, or nothing.
+
+**Each rule was broken once, fifteen breaks, and a test failed each time.**
+
+**In a real browser** (Chromium, two tabs, a throwaway server that holds the first save, an invented account, the
+browser's push manager replaced): in case 1 the switch, the subscription and its row agree on the second tab's address,
+at once and after a reload, with the save held before the server, after it, and failing. In case 2 all three are off. The
+row of the account's second browser was the same before and after every one.
+
+**Left as it is:**
+
+- A save that reaches the server after its subscription ended leaves a row for an address the browser no longer has, as
+  brief 39 decided. The walk showed one beside the second tab's row.
+- A first tab held at "subscribe", not at the save, while the second tab's failed sign-out turns the reminders on again:
+  the browser gives both tabs one subscription, so the first can't tell it is the other's and takes it back. Read in the
+  code, not run. The tabs share no list of attempts.
+
+**Checks run:** `npm run check` exits 0, and `npm run test:e2e` passes (172 passed, 224 picture specs skipped). The tests that were there
+pass unchanged. Not tried on a real phone or with a real push service.
+**Owner steps:** `node cli.ts almanac deploy` from the `vps-deploy` checkout (web only).

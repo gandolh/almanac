@@ -4,8 +4,8 @@ import { Button } from "../components/Button";
 import { Switch } from "../components/ui/Switch";
 import { sendTestPush } from "../push/push-api";
 import { isIos, readEnvironment } from "../push/subscription";
-import { disablePush, readPushState, type PushState } from "../../vendor/push/push.js";
-import { push, turnPushOn } from "./actions";
+import { readPushState, type PushState } from "../../vendor/push/push.js";
+import { push, turnPushOff, turnPushOn } from "./actions";
 
 export type NotificationsView =
   | { kind: "loading" }
@@ -207,7 +207,7 @@ export function Notifications() {
   const turnOff = async () => {
     start();
     try {
-      await disablePush(push);
+      await turnPushOff();
       setView({ ...view, on: false });
     } catch (failure) {
       if (!isApiError(failure, "signed_out")) setError(failureMessage(failure, "off"));

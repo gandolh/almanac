@@ -1,5 +1,5 @@
 import { useSession, useWardResult, type AuthError, type SessionState } from "../../vendor/ward/ward-auth-react.js";
-import { enablePush, forgetPush, type PushApp, type PushEnableResult } from "../../vendor/push/push.js";
+import { disablePush, enablePush, forgetPush, type PushApp, type PushEnableResult } from "../../vendor/push/push.js";
 import { accountMessage } from "../auth/messages";
 import { authClient } from "../auth/session";
 import { appBase } from "../base";
@@ -72,6 +72,7 @@ interface Turn {
 interface Attempt extends Turn {
   stopsForSignOut: boolean;
   isGivenUp: boolean;
+  endpoint?: string;
 }
 
 let newest: Attempt | undefined;
@@ -125,18 +126,28 @@ function falseWhenLate(answer: Promise<boolean>, onLate?: () => void): Promise<b
   return Promise.race([answer, late]).finally(() => clearTimeout(timer));
 }
 
+async function currentEndpoint(): Promise<string | undefined> {
+  const registration = await navigator.serviceWorker.getRegistration(push.scope);
+  if (registration?.scope !== new URL(push.scope, location.href).href) return undefined;
+  return (await registration.pushManager.getSubscription())?.endpoint;
+}
+
 async function hasPush(): Promise<boolean> {
   try {
-    if (Notification.permission !== "granted") return false;
-    const registration = await navigator.serviceWorker.getRegistration(push.scope);
-    if (registration?.scope !== new URL(push.scope, location.href).href) return false;
-    return (await registration.pushManager.getSubscription()) !== null;
+    return Notification.permission === "granted" && (await currentEndpoint()) !== undefined;
   } catch {
     return false;
   }
 }
 
-const isToUndo = (attempt: Attempt) => attempt.isGivenUp && attempt === newest;
+const isReplaced = (attempt: Attempt) => newest !== undefined && newest !== attempt;
+const isToUndo = (attempt: Attempt) => attempt.isGivenUp && !isReplaced(attempt);
+
+async function isPushOfAnother(attempt: Attempt): Promise<boolean> {
+  const endpoint = await currentEndpoint().catch(() => undefined);
+  if (endpoint === undefined) return false;
+  return endpoint !== attempt.endpoint || (attempt.isGivenUp && isReplaced(attempt));
+}
 
 function pushInTurn(attempt: Attempt): PushApp {
   const stopWhenOver = () => {
@@ -155,7 +166,13 @@ function pushInTurn(attempt: Attempt): PushApp {
     },
     save: async (subscription) => {
       stopWhenOver();
-      await push.save(subscription);
+      attempt.endpoint = subscription.endpoint;
+      try {
+        await push.save(subscription);
+      } catch (error) {
+        // enablePush() then calls unsubscribe(), which in Chromium ends the subscription the browser has now, not its own.
+        if (!(await isPushOfAnother(attempt))) throw error;
+      }
     },
   };
 }
@@ -163,7 +180,7 @@ function pushInTurn(attempt: Attempt): PushApp {
 async function turnOnInTurn(attempt: Attempt): Promise<PushEnableResult> {
   try {
     const result = await enablePush(pushInTurn(attempt));
-    if (result !== "on" || !isToUndo(attempt)) return result;
+    if (result !== "on" || !isToUndo(attempt) || (await isPushOfAnother(attempt))) return result;
     await forgetPush(push);
     throw new Error("This turning on was given up.");
   } finally {
@@ -173,6 +190,12 @@ async function turnOnInTurn(attempt: Attempt): Promise<PushEnableResult> {
 
 export function turnPushOn(): Promise<PushEnableResult> {
   return turnOnInTurn(startAttempt(false));
+}
+
+export function turnPushOff(): Promise<void> {
+  underWay.forEach(giveUp);
+  newest = undefined;
+  return disablePush(push);
 }
 
 async function restorePush(attempt: Attempt): Promise<boolean> {
