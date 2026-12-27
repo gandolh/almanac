@@ -763,3 +763,13 @@ A request's line has its method, path, host, caller, status and time. The query 
 into the search and the one-time code of the way back from Ward. The line for a refused write from another origin has the
 path too, and the calendar feed's address shows `<token>` in both ([calendar-feed.md](wiki/calendar-feed.md)). Server
 deploy.
+
+## [2026-12-27] todo | Brief 40 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-27 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Brief 40](briefs/todo/40-a-late-turning-on-takes-back-only-its-own-reminders.md), A turning on that comes too late
+  takes back only the reminders it turned on itself: a turning on that was given up takes back its own subscription
+  alone, and turning off gives up every one under way.
