@@ -47,10 +47,10 @@ Fastify and SQLite. Read [corpus/index.md](corpus/index.md) first.
   the repo. The seed values and the `WARD_OIDC_*` values live in `.env`
   (gitignored); name a secret by its file and key, never by its value.
 - **Placeholder contact.** Where an address is needed, use
-  `johndoe@example.com` until the owner's mail is live.
+  `johndoe@example.com`.
 - **No CI.** Don't add GitHub Actions, runners or other GitHub-specific
   automation.
-- **No pushes.** Commit locally on `main`. The owner pushes.
+- **Builders commit locally on `main`.** Pushing is the controller's job, after a secret scan.
 - **Deploys, git hooks and `npm link` are owner steps.** Write the exact
   commands down and hand them over.
 - Never write the production domain in the corpus or the docs.
