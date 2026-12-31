@@ -781,3 +781,8 @@ own. So a failed sign-out in another tab keeps the reminders it turned on again,
 switch turns off through `turnPushOff` in `web/src/account/actions.ts`, which gives up every turning on under way in the
 tab: on and then off ends off. Web only.
 [Brief](briefs/done/40-a-late-turning-on-takes-back-only-its-own-reminders.md).
+
+## [2026-12-31] maintenance | mise.toml beside .nvmrc
+
+`mise.toml` names Node 26.15.0 beside `.nvmrc`, because mise doesn't read that file by itself. `mise install` and
+`nvm install` now give the same Node, and a change of the version changes both files.
